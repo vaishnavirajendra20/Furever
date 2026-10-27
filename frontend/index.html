@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Dog Health & Vet Support — profile, daily mood tracking, AI symptom assistance, medical history and medication management for your dog."
+    />
+    <title>Dog Health &amp; Vet Support</title>
+    <script>
+      // Set the theme before first paint so there is no flash of the wrong palette.
+      // Light is the default even when the OS prefers dark.
+      (function () {
+        try {
+          var stored = localStorage.getItem("ivp-theme");
+          document.documentElement.setAttribute(
+            "data-theme",
+            stored === "dark" ? "dark" : "light"
+          );
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

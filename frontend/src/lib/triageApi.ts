@@ -1,0 +1,141 @@
+/**
+ * Triage conversation API client. PROJECT_ROADMAP.md Part 9.
+ *
+ * A standalone surface, not yet wired to a real analysis result - Track B is developed
+ * against mock verification results ahead of Part 6/7 (PROJECT_STATE.md section 3.4). The
+ * `mockVerification` field lets this page demonstrate breed-context gating (task 9) without
+ * a real breed prediction existing yet; it is replaced by the real thing at Part 11.
+ *
+ * Every call optionally carries the signed-in dog's bearer token (Task 2.5): when present,
+ * the backend attaches the dog's profile/medical context and saves the completed assessment
+ * to that dog's history. Without it the triage still runs (the demo path) but saves nothing.
+ */
+
+import { request } from "./api";
+
+export type UrgencyLevel = "emergency_now" | "urgent_24h" | "soon_routine" | "monitor_at_home";
+
+export type AgeGroup = "puppy" | "adult" | "senior" | "unknown";
+
+export type MockVerificationKey =
+  | "none"
+  | "verified_labrador"
+  | "provisional_beagle"
+  | "uncertain_mixed";
+
+export type SeverityTrend = "improving" | "stable" | "worsening" | "unknown";
+
+export interface SymptomEpisode {
+  onset?: string;
+  duration?: string;
+  severity_trend?: SeverityTrend;
+}
+
+export interface SymptomOption {
+  symptom_id: string;
+  label: string;
+  lay_description: string;
+}
+
+export interface PendingQuestion {
+  kind: "emergency_screen" | "single_symptom" | "open_text";
+  prompt: string;
+  options: SymptomOption[];
+}
+
+export interface PossibleExplanation {
+  label: string;
+  supporting_observations: string[];
+  certainty: "possible";
+}
+
+export interface TriageResultPayload {
+  urgency: UrgencyLevel;
+  triggered_red_flags: string[];
+  possible_explanations: PossibleExplanation[];
+  recommended_next_steps: string[];
+  what_to_monitor: string[];
+  disclaimer: string;
+  breed_context: string[];
+}
+
+export interface TriageState {
+  session_id: string;
+  urgency: UrgencyLevel;
+  is_complete: boolean;
+  pending_question: PendingQuestion | null;
+  result: TriageResultPayload | null;
+}
+
+function authHeaders(token?: string): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export const triageApi = {
+  createSession: (
+    options: {
+      ageGroup?: AgeGroup;
+      isPregnantOrRecentlyWhelped?: boolean;
+      mockVerification?: MockVerificationKey;
+    },
+    token?: string,
+  ) =>
+    request<TriageState>("/triage/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({
+        age_group: options.ageGroup ?? "unknown",
+        is_pregnant_or_recently_whelped: options.isPregnantOrRecentlyWhelped ?? false,
+        mock_verification: options.mockVerification ?? "none",
+      }),
+    }),
+
+  submitScreen: (sessionId: string, presentSymptomIds: string[], note?: string, token?: string) =>
+    request<TriageState>(`/triage/sessions/${sessionId}/screen`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({
+        present_symptom_ids: presentSymptomIds,
+        note: note || undefined,
+      }),
+    }),
+
+  submitOpenText: (
+    sessionId: string,
+    text?: string,
+    episode?: SymptomEpisode,
+    token?: string,
+  ) =>
+    request<TriageState>(`/triage/sessions/${sessionId}/describe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({
+        text: text || undefined,
+        onset: episode?.onset || undefined,
+        duration: episode?.duration || undefined,
+        severity_trend: episode?.severity_trend || undefined,
+      }),
+    }),
+
+  submitAnswer: (
+    sessionId: string,
+    symptomId: string,
+    present: boolean | null,
+    freeText?: string,
+    token?: string,
+  ) =>
+    request<TriageState>(`/triage/sessions/${sessionId}/answer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({
+        symptom_id: symptomId,
+        present,
+        free_text: freeText || undefined,
+      }),
+    }),
+
+  getSession: (sessionId: string, token?: string) =>
+    request<TriageState>(`/triage/sessions/${sessionId}`, {
+      headers: authHeaders(token),
+    }),
+};

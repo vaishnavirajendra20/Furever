@@ -1,0 +1,232 @@
+/**
+ * Backend API client.
+ *
+ * Requests go to /api, which Vite proxies to FastAPI in development (see vite.config.ts).
+ * That keeps the frontend free of absolute URLs so the same build works behind a reverse
+ * proxy later.
+ */
+
+import type { EvidencePacket } from "../types/evidence";
+
+export interface HealthResponse {
+  status: string;
+  app: string;
+  version: string;
+  environment: string;
+  evidence_schema_version: string;
+  database: { ok: boolean; error?: string };
+  compute: {
+    torch_installed: boolean;
+    cuda_available: boolean;
+    device: string;
+    device_name?: string;
+    total_vram_mb?: number;
+    torch_version?: string;
+    cuda_version?: string;
+  };
+  ollama: {
+    ok: boolean;
+    url: string;
+    model: string;
+    models?: string[];
+    model_pulled?: boolean;
+    error?: string;
+  };
+}
+
+export interface PipelineStage {
+  name: string;
+  label: string;
+}
+
+/** Mirrors JobState in the backend. */
+export type AnalysisState = "running" | "complete" | "rejected" | "failed";
+
+export interface AnalysisResult {
+  analysis_id: string;
+  state: AnalysisState;
+  message: string | null;
+  packet: EvidencePacket | null;
+}
+
+export interface ProgressUpdate {
+  stage: string;
+  label: string;
+  state: "pending" | "running" | "done" | "skipped" | "failed";
+  detail?: string | null;
+}
+
+const BASE = "/api";
+
+/**
+ * An error carrying a message meant for the user.
+ *
+ * The backend returns specific, actionable text for every rejection, so the frontend's
+ * job is to display it rather than to invent its own wording.
+ */
+export class ApiError extends Error {
+  status?: number;
+  code?: string;
+
+  constructor(message: string, status?: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const UNREACHABLE =
+  "The analysis service is not responding. It may still be starting up — wait a moment and " +
+  "try again. If it keeps happening, restart it with scripts/dev.ps1.";
+
+const SERVER_ERROR =
+  "Something went wrong on the server while handling that photo. Please try again.";
+
+const BAD_REQUEST =
+  "That photo could not be sent for analysis. Please choose it again.";
+
+/**
+ * Turn any error response into a sentence a person can act on.
+ *
+ * UI_SPEC.md section 7 forbids generic copy, and "Request to /analysis failed" was
+ * exactly that: it told the user nothing and it told them nothing *specific*. It reached
+ * the screen whenever the body was not the shape this function now handles - most often
+ * a 502 from the Vite dev proxy with an empty body, which means the backend is not
+ * running. That is a completely diagnosable situation and the user should be told it.
+ *
+ * The backend sends `{detail: {code, message}}` for every failure it authors. Everything
+ * else - FastAPI's own list-shaped validation errors, a bare string detail, a proxy error
+ * page, an empty body - is somebody else's shape and gets copy chosen from the status.
+ */
+function describeFailure(status: number, body: unknown): { message: string; code?: string } {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+
+  if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+    const shaped = detail as { message?: unknown; code?: unknown };
+    if (typeof shaped.message === "string" && shaped.message.length > 0) {
+      return {
+        message: shaped.message,
+        code: typeof shaped.code === "string" ? shaped.code : undefined,
+      };
+    }
+  }
+
+  // 502/503/504 through the dev proxy, or a gateway in front of a deployment, all mean
+  // the same thing: the application is up, the backend behind it is not.
+  if (status === 502 || status === 503 || status === 504) {
+    return { message: UNREACHABLE, code: "backend_unavailable" };
+  }
+  if (status >= 500) return { message: SERVER_ERROR, code: "server_error" };
+  if (status === 404) {
+    return {
+      message: "That analysis no longer exists. Uploads are deleted automatically.",
+      code: "not_found",
+    };
+  }
+  return { message: BAD_REQUEST, code: "bad_request" };
+}
+
+/** Exported so other API modules (e.g. lib/triageApi.ts) share the same error handling. */
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, init);
+  } catch {
+    // "The server is not running" is by far the most common failure in development, and
+    // a generic network error would send someone hunting in the wrong place.
+    throw new ApiError(UNREACHABLE, undefined, "backend_unavailable");
+  }
+
+  if (!response.ok) {
+    let body: unknown = null;
+    try {
+      body = await response.json();
+    } catch {
+      // Not JSON - a proxy error page, or an empty body. describeFailure handles it.
+    }
+    const { message, code } = describeFailure(response.status, body);
+    throw new ApiError(message, response.status, code);
+  }
+
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export const api = {
+  health: () => request<HealthResponse>("/health"),
+
+  stages: () => request<PipelineStage[]>("/pipeline/stages"),
+
+  /** Upload a photo and start the analysis. Returns the analysis id. */
+  async upload(file: Blob, filename: string): Promise<string> {
+    const form = new FormData();
+    form.append("file", file, filename);
+    const body = await request<{ analysis_id: string }>("/analysis", {
+      method: "POST",
+      body: form,
+    });
+    return body.analysis_id;
+  },
+
+  result: (analysisId: string) => request<AnalysisResult>(`/analysis/${analysisId}`),
+
+  remove: (analysisId: string) => request<void>(`/analysis/${analysisId}`, { method: "DELETE" }),
+
+  /**
+   * The analysed photo with the detection box and mask drawn on it.
+   *
+   * A URL rather than a fetch: the browser can load it straight into an <img>, and the
+   * response is marked no-store so it never outlives the session in a cache.
+   */
+  overlayUrl: (analysisId: string) => `${BASE}/analysis/${analysisId}/overlay`,
+
+  /** Re-run the analysis about a different dog in the same photo. */
+  chooseSubject: (analysisId: string, subjectIndex: number) =>
+    request<AnalysisResult>(`/analysis/${analysisId}/subject`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject_index: subjectIndex }),
+    }),
+};
+
+/**
+ * Subscribe to pipeline progress.
+ *
+ * Returns an unsubscribe function. The stream ends with a `complete` event, so the caller
+ * never has to guess when to fetch the result.
+ */
+export function subscribeToProgress(
+  analysisId: string,
+  onProgress: (update: ProgressUpdate) => void,
+  onComplete: (state: AnalysisState) => void,
+  onError: () => void,
+): () => void {
+  const source = new EventSource(`${BASE}/analysis/${analysisId}/progress`);
+
+  source.addEventListener("progress", (event) => {
+    try {
+      onProgress(JSON.parse((event as MessageEvent).data) as ProgressUpdate);
+    } catch {
+      // A malformed event should not tear down the stream.
+    }
+  });
+
+  source.addEventListener("complete", (event) => {
+    let state: AnalysisState = "complete";
+    try {
+      state = (JSON.parse((event as MessageEvent).data).state ?? "complete") as AnalysisState;
+    } catch {
+      // Fall back to the default.
+    }
+    source.close();
+    onComplete(state);
+  });
+
+  source.onerror = () => {
+    source.close();
+    onError();
+  };
+
+  return () => source.close();
+}

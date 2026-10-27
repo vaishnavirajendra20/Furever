@@ -1,0 +1,618 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import { ClinicList } from "../components/ClinicList";
+import { Strands } from "../components/Strands";
+import { UrgencyBadge } from "../components/UrgencyBadge";
+import { useAuth } from "../hooks/useAuth";
+import { useTriage } from "../hooks/useTriage";
+import { useVetLocator } from "../hooks/useVetLocator";
+import type { AgeGroup, SeverityTrend } from "../lib/triageApi";
+
+/** A processing indicator shown while an AI turn is in flight. */
+function ProcessingPanel({ busy }: { busy: boolean }) {
+  if (!busy) return null;
+  return (
+    <div className="strands-panel" role="status">
+      <Strands count={20} speed={1} />
+      <p className="strands-status">Analysing your dog&apos;s information…</p>
+    </div>
+  );
+}
+
+/**
+ * The triage conversation. UI_SPEC.md section 5.7: chat column, one question at a time,
+ * tappable answer chips plus free text, sticky urgency indicator once determined, an
+ * emergency banner the instant a red flag fires.
+ *
+ * Standalone for now, reachable from the header nav rather than appended to the (not yet
+ * built) real results screen - Track B is developed against a chosen mock verification
+ * result ahead of Part 6/7/8 (PROJECT_STATE.md section 3.4), and this page's setup step is
+ * where that choice is made explicit rather than hidden. Part 11 is what points this flow
+ * at a real breed result instead.
+ */
+export function TriagePage() {
+  const { token } = useAuth();
+  const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
+    useTriage(token);
+
+  if (phase === "setup") return <SetupStep onStart={start} busy={busy} />;
+
+  if (phase === "error") {
+    return (
+      <div className="page">
+        <div className="flow-panel">
+          <div className="flow-text" role="alert">
+            <h1 className="flow-heading">Something went wrong</h1>
+            <p className="muted">{error ?? "The conversation could not continue."}</p>
+          </div>
+          <div className="flow-actions">
+            <button type="button" className="btn btn-primary" onClick={reset}>
+              Start over
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!state) return null;
+
+  if (phase === "screen" && state.pending_question) {
+    return (
+      <div className="page">
+        <ProcessingPanel busy={busy} />
+        <ScreenStep
+          prompt={state.pending_question.prompt}
+          options={state.pending_question.options}
+          busy={busy}
+          onSubmit={(ids, note) => void submitScreen(ids, note)}
+        />
+      </div>
+    );
+  }
+
+  if (phase === "describe" && state.pending_question) {
+    return (
+      <div className="page">
+        <ProcessingPanel busy={busy} />
+        <DescribeStep
+          prompt={state.pending_question.prompt}
+          busy={busy}
+          onSubmit={(text, episode) => void submitOpenText(text, episode)}
+        />
+      </div>
+    );
+  }
+
+  if (phase === "conversation" && state.pending_question) {
+    return (
+      <div className="page">
+        <ProcessingPanel busy={busy} />
+        <UrgencyBadge level={state.urgency} sticky />
+        <ConversationStep
+          key={state.pending_question.options[0]?.symptom_id ?? state.pending_question.prompt}
+          prompt={state.pending_question.prompt}
+          busy={busy}
+          onAnswer={(present, freeText) =>
+            void submitAnswer(state.pending_question!.options[0].symptom_id, present, freeText)
+          }
+        />
+      </div>
+    );
+  }
+
+  if (phase === "complete" && state.result) {
+    return (
+      <div className="page">
+        <ResultStep result={state.result} onRestart={reset} />
+      </div>
+    );
+  }
+
+  return null;
+}
+
+function SetupStep({
+  onStart,
+  busy,
+}: {
+  onStart: (options: {
+    ageGroup?: AgeGroup;
+    isPregnantOrRecentlyWhelped?: boolean;
+  }) => void;
+  busy: boolean;
+}) {
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
+  const [pregnant, setPregnant] = useState(false);
+
+  return (
+    <div className="page">
+      <div className="card flow-panel">
+        <div className="flow-text">
+          <h1 className="flow-heading">Health conversation</h1>
+          <p className="muted">
+            A few questions about your dog&apos;s condition, so we can suggest how urgently
+            they may need to see a vet.
+          </p>
+        </div>
+
+        <label className="field">
+          <span className="field-label">Dog&apos;s age</span>
+          <select
+            className="field-input"
+            value={ageGroup}
+            onChange={(e) => setAgeGroup(e.target.value as AgeGroup)}
+          >
+            <option value="unknown">Not sure</option>
+            <option value="puppy">Puppy (under 1 year)</option>
+            <option value="adult">Adult</option>
+            <option value="senior">Senior</option>
+          </select>
+        </label>
+
+        <label className="field-checkbox">
+          <input
+            type="checkbox"
+            checked={pregnant}
+            onChange={(e) => setPregnant(e.target.checked)}
+          />
+          <span>Pregnant or recently whelped</span>
+        </label>
+
+        <div className="flow-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() =>
+              onStart({
+                ageGroup,
+                isPregnantOrRecentlyWhelped: pregnant,
+              })
+            }
+          >
+            Start
+          </button>
+          <Link to="/assist" className="btn btn-secondary">
+            Back to AI Assist
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScreenStep({
+  prompt,
+  options,
+  busy,
+  onSubmit,
+}: {
+  prompt: string;
+  options: { symptom_id: string; label: string; lay_description: string }[];
+  busy: boolean;
+  onSubmit: (presentSymptomIds: string[], note?: string) => void;
+}) {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState("");
+
+  const toggle = (symptomId: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(symptomId)) next.delete(symptomId);
+      else next.add(symptomId);
+      return next;
+    });
+  };
+
+  return (
+    <div className="card flow-panel">
+      <div className="flow-text">
+        <h1 className="flow-heading">{prompt}</h1>
+        <p className="muted">Select anything that applies. This comes first, before anything else.</p>
+      </div>
+
+      <ul className="symptom-list">
+        {options.map((option) => (
+          <li key={option.symptom_id} className="symptom-item">
+            <label>
+              <input
+                type="checkbox"
+                checked={selected.has(option.symptom_id)}
+                onChange={() => toggle(option.symptom_id)}
+              />
+              <span className="symptom-label">{option.label}</span>
+              <span className="symptom-description muted">{option.lay_description}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+
+      <label className="field">
+        <span className="field-label">
+          Describe what's going on, in your own words (optional)
+        </span>
+        <textarea
+          className="field-input field-textarea"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={3}
+          placeholder="e.g. it started yesterday after she got into the trash..."
+        />
+        <span className="muted field-hint">
+          We read this too - anything you describe here that matches a known symptom is
+          taken into account exactly like ticking a box above, including anything urgent.
+        </span>
+      </label>
+
+      <div className="flow-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => onSubmit(Array.from(selected), note)}
+        >
+          Continue
+        </button>
+      </div>
+
+      <p className="disclaimer">
+        This is an AI-assisted support tool, not a substitute for a veterinarian.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Offered once, right after the emergency screen and before any specific yes/no question -
+ * a real description here can answer several of the fixed questions at once (read by the
+ * same free-text extraction as every other note), so the questions that follow only ever
+ * cover what this didn't. Skippable: "Continue" works with nothing typed, same as the
+ * fixed questions' "Not sure / skip" chip.
+ */
+function DescribeStep({
+  prompt,
+  busy,
+  onSubmit,
+}: {
+  prompt: string;
+  busy: boolean;
+  onSubmit: (
+    text?: string,
+    episode?: { onset?: string; duration?: string; severity_trend?: SeverityTrend },
+  ) => void;
+}) {
+  const [text, setText] = useState("");
+  const [onset, setOnset] = useState("");
+  const [duration, setDuration] = useState("");
+  const [severityTrend, setSeverityTrend] = useState<SeverityTrend | "">("");
+
+  const episode =
+    onset || duration || severityTrend
+      ? {
+          onset: onset.trim() || undefined,
+          duration: duration.trim() || undefined,
+          severity_trend: (severityTrend || undefined) as SeverityTrend | undefined,
+        }
+      : undefined;
+
+  return (
+    <div className="card flow-panel">
+      <div className="flow-text">
+        <h1 className="flow-heading">{prompt}</h1>
+      </div>
+
+      <label className="field">
+        <textarea
+          className="field-input field-textarea"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={5}
+          autoFocus
+          placeholder="e.g. she's been throwing up since last night, barely ate this morning, and seems more tired than usual..."
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-label">When did it start? (optional)</span>
+        <input
+          className="field-input"
+          value={onset}
+          onChange={(e) => setOnset(e.target.value)}
+          placeholder="e.g. this morning, or about 3 days ago"
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-label">How long has it lasted? (optional)</span>
+        <input
+          className="field-input"
+          value={duration}
+          onChange={(e) => setDuration(e.target.value)}
+          placeholder="e.g. a few hours, or 2 days"
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-label">Is it changing? (optional)</span>
+        <select
+          className="field-input"
+          value={severityTrend}
+          onChange={(e) => setSeverityTrend(e.target.value as SeverityTrend | "")}
+        >
+          <option value="">Not sure</option>
+          <option value="improving">Getting better</option>
+          <option value="stable">About the same</option>
+          <option value="worsening">Getting worse</option>
+        </select>
+      </label>
+
+      <div className="flow-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => onSubmit(text, episode)}
+        >
+          Continue
+        </button>
+      </div>
+
+      <p className="disclaimer">
+        This is an AI-assisted support tool, not a substitute for a veterinarian.
+      </p>
+    </div>
+  );
+}
+
+function ConversationStep({
+  prompt,
+  busy,
+  onAnswer,
+}: {
+  prompt: string;
+  busy: boolean;
+  onAnswer: (present: boolean | null, freeText?: string) => void;
+}) {
+  const [freeText, setFreeText] = useState("");
+
+  return (
+    <div className="card flow-panel">
+      <div className="flow-text">
+        <h1 className="flow-heading">{prompt}</h1>
+      </div>
+
+      <div className="chip-row">
+        <button
+          type="button"
+          className="chip"
+          disabled={busy}
+          onClick={() => onAnswer(true, freeText)}
+        >
+          Yes
+        </button>
+        <button
+          type="button"
+          className="chip"
+          disabled={busy}
+          onClick={() => onAnswer(false, freeText)}
+        >
+          No
+        </button>
+        <button
+          type="button"
+          className="chip"
+          disabled={busy}
+          onClick={() => onAnswer(null, freeText)}
+        >
+          Not sure / skip
+        </button>
+      </div>
+
+      <label className="field">
+        <span className="field-label">
+          Anything else to describe about this, in your own words? (optional)
+        </span>
+        <textarea
+          className="field-input field-textarea"
+          value={freeText}
+          onChange={(e) => setFreeText(e.target.value)}
+          rows={2}
+        />
+        <span className="muted field-hint">
+          We read this too, including anything that suggests another symptom.
+        </span>
+      </label>
+    </div>
+  );
+}
+
+function ResultStep({
+  result,
+  onRestart,
+}: {
+  result: {
+    urgency: "emergency_now" | "urgent_24h" | "soon_routine" | "monitor_at_home";
+    triggered_red_flags: string[];
+    possible_explanations: { label: string; supporting_observations: string[] }[];
+    recommended_next_steps: string[];
+    what_to_monitor: string[];
+    disclaimer: string;
+    breed_context: string[];
+  };
+  onRestart: () => void;
+}) {
+  return (
+    <div className="flow-panel">
+      <UrgencyBadge level={result.urgency} />
+
+      {result.triggered_red_flags.length > 0 && (
+        <div className="card urgency-callout">
+          <p>
+            Based on what you reported, this may be an emergency. Please seek veterinary
+            care right away rather than waiting for the rest of this guidance.
+          </p>
+        </div>
+      )}
+
+      <div className="card">
+        <h2 className="feature-heading">Recommended next steps</h2>
+        <ul className="next-list">
+          {result.recommended_next_steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ul>
+      </div>
+
+      <VetFinder emergencyOnly={result.urgency === "emergency_now"} />
+
+      {result.possible_explanations.length > 0 && (
+        <div className="card">
+          <h2 className="feature-heading">Possible explanations</h2>
+          <p className="muted">
+            These are possibilities to raise with a veterinarian, not a diagnosis.
+          </p>
+          <ul className="next-list">
+            {result.possible_explanations.map((explanation) => (
+              <li key={explanation.label}>
+                <strong>Possible: {explanation.label}</strong>
+                {explanation.supporting_observations.length > 0 && (
+                  <ul className="sub-list">
+                    {explanation.supporting_observations.map((observation) => (
+                      <li key={observation}>{observation}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="card">
+        <h2 className="feature-heading">What to watch for</h2>
+        <ul className="next-list">
+          {result.what_to_monitor.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      {result.breed_context.length > 0 && (
+        <div className="card">
+          <h2 className="feature-heading">Breed-linked context</h2>
+          <ul className="next-list">
+            {result.breed_context.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="disclaimer">{result.disclaimer}</p>
+
+      <div className="flow-actions">
+        <button type="button" className="btn btn-primary" onClick={onRestart}>
+          Start a new conversation
+        </button>
+        <Link to="/assist" className="btn btn-secondary">
+          Back to AI Assist
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * PROJECT_ROADMAP.md Part 10, task 10: when urgency is EMERGENCY_NOW this must be
+ * reachable "without requiring the user to navigate anywhere" - it's rendered directly in
+ * the result screen (not a separate page) and styled more prominently in that case, but
+ * geolocation is still only ever requested from a real click (§8's consent requirement) -
+ * never fired automatically just because urgency is high.
+ */
+function VetFinder({ emergencyOnly }: { emergencyOnly: boolean }) {
+  const { phase, clinics, searchedRadiusKm, attribution, error, locateMe, searchByAddress, reset } =
+    useVetLocator();
+  const [manualEntryOpen, setManualEntryOpen] = useState(false);
+  const [manualQuery, setManualQuery] = useState("");
+
+  const heading = emergencyOnly ? "Find emergency vets near you" : "Find a vet near you";
+
+  if (phase === "idle") {
+    return (
+      <div className={emergencyOnly ? "card vet-finder vet-finder-emergency" : "card vet-finder"}>
+        <h2 className="feature-heading">{heading}</h2>
+        <p className="muted">
+          We ask your browser for your location and send it to OpenStreetMap&apos;s free clinic
+          lookup, rounded to about 100 m - never stored precisely, never shared for anything
+          else.
+        </p>
+        <div className="flow-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => locateMe(emergencyOnly)}
+          >
+            Use my location
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setManualEntryOpen(true)}
+          >
+            Enter an address instead
+          </button>
+        </div>
+        {manualEntryOpen && (
+          <div className="field vet-manual-entry">
+            <input
+              className="field-input"
+              value={manualQuery}
+              onChange={(e) => setManualQuery(e.target.value)}
+              placeholder="Area, city, or address"
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!manualQuery.trim()}
+              onClick={() => void searchByAddress(manualQuery, emergencyOnly)}
+            >
+              Search
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (phase === "locating" || phase === "searching") {
+    return (
+      <div className="card vet-finder">
+        <p className="muted">Looking for nearby vets…</p>
+      </div>
+    );
+  }
+
+  if (phase === "error") {
+    return (
+      <div className="card vet-finder">
+        <p role="alert">{error}</p>
+        <button type="button" className="btn btn-secondary" onClick={reset}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card vet-finder">
+      <h2 className="feature-heading">{heading}</h2>
+      <ClinicList clinics={clinics} searchedRadiusKm={searchedRadiusKm ?? 0} />
+      {attribution && <p className="muted vet-attribution">{attribution}</p>}
+      <button type="button" className="btn btn-secondary" onClick={reset}>
+        Search again
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,1430 @@
+/* Component styles. Every colour comes from a token in theme.css - none are hard-coded. */
+
+/* --- header ------------------------------------------------------------------------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+}
+
+.site-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* --- page --------------------------------------------------------------------------- */
+
+.page {
+  padding: var(--space-12) 0 var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* --- drop zone (UI_SPEC section 5.2) ------------------------------------------------ */
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 280px;
+  padding: var(--space-8);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dropzone-disabled {
+  opacity: 0.72;
+}
+
+.dropzone .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dropzone-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.intro {
+  text-align: center;
+  margin: 0;
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+  margin: 0;
+}
+
+/* --- system status ------------------------------------------------------------------ */
+
+.status-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.status-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-ok {
+  background: var(--urgency-monitor);
+}
+
+.status-down {
+  background: var(--text-muted);
+}
+
+.status-label {
+  min-width: 80px;
+  font-weight: 500;
+}
+
+.status-detail {
+  overflow-wrap: anywhere;
+}
+
+.status-error {
+  color: var(--urgency-emergency);
+  font-size: var(--text-sm);
+}
+
+.status-footnote {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+/* --- result ------------------------------------------------------------------------- */
+
+.result-heading {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+
+.back-link {
+  align-self: flex-start;
+}
+
+/* --- utilities ---------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- analysis flow (Part 2) --------------------------------------------------------- */
+
+.dropzone {
+  cursor: pointer;
+}
+
+.dropzone-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.flow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.flow-text {
+  text-align: center;
+}
+
+.flow-heading {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+
+.flow-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Side by side once there is room; stacked on a phone, which is the primary device. */
+@media (min-width: 480px) {
+  .flow-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+.preview-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-height: 60vh;
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  display: block;
+}
+
+/* The analysing and rejected screens. Lifted from 0.55 now that the scan sweep carries
+   the "working" signal on the first of them: at 0.55 the photo washed out on the light
+   theme, and the point of keeping it on screen is that the user can still see which
+   photo is being talked about. */
+.preview-dimmed {
+  opacity: 0.72;
+}
+
+/* --- stage list --------------------------------------------------------------------- */
+
+.stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stage-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.stage-row.stage-running {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.stage-row.stage-done {
+  color: var(--text);
+}
+
+.stage-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.stage-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: stage-spin 0.7s linear infinite;
+}
+
+@keyframes stage-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- quality report ----------------------------------------------------------------- */
+
+.metric-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.metric-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.warning-list {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.next-card {
+  background: var(--surface);
+}
+
+.next-heading {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+/* --- detection overlay (Part 3) ------------------------------------------------------ */
+
+.overlay-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.overlay-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-height: 60vh;
+}
+
+.overlay-image {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  display: block;
+}
+
+/* One hit area per unselected dog, positioned as a percentage of the frame so it stays
+   aligned at any displayed size. Transparent until hovered: the boxes are already drawn
+   into the image, and drawing them twice made the photo look cluttered. */
+.overlay-pick {
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.overlay-pick:hover:not(:disabled),
+.overlay-pick:focus-visible {
+  border-color: var(--overlay-alternate);
+  background: var(--overlay-scrim);
+  outline: none;
+}
+
+.overlay-pick:disabled {
+  cursor: default;
+}
+
+.overlay-pick-label {
+  opacity: 0;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--accent-contrast);
+  background: var(--overlay-subject);
+  border-radius: var(--radius-sm);
+  transition: opacity 120ms ease;
+}
+
+.overlay-pick:hover:not(:disabled) .overlay-pick-label,
+.overlay-pick:focus-visible .overlay-pick-label {
+  opacity: 1;
+}
+
+.overlay-caption {
+  text-align: center;
+}
+
+/* --- ambient background waves (upload screen) ---------------------------------------- */
+
+/* The layer lives at the root of the app, as a sibling of the header and the content -
+   NOT inside them. That is the whole point of it: a positioned element inside
+   `.container` (which carries z-index: 1) joins that stacking context, and then paints
+   over every static card and paragraph in it, however low its own z-index. Being outside
+   is what puts it behind. */
+.ambient-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.container,
+.site-header {
+  position: relative;
+  z-index: 1;
+}
+
+.waves-layer {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 58vh;
+  /* Fades out upwards, so the field has no edge. A hard top line would be the first
+     thing the eye finds, which is the opposite of the intent. */
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 92%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 92%);
+}
+
+.waves-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- click paw print ------------------------------------------------------------------ */
+
+.paw-print-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.paw-print {
+  position: absolute;
+  /* The click point is the middle of the pad, not the corner of the box. */
+  translate: -50% -50%;
+  background-color: var(--paw-print);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23000%22%3E%3Cellipse%20cx%3D%226.9%22%20cy%3D%228.6%22%20rx%3D%222.6%22%20ry%3D%223.3%22%2F%3E%3Cellipse%20cx%3D%2212.6%22%20cy%3D%226.0%22%20rx%3D%222.6%22%20ry%3D%223.4%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.9%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2220.7%22%20cy%3D%2215.0%22%20rx%3D%222.2%22%20ry%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M12.3%2011.6c3.4%200%206.3%202.7%206.3%205.7%200%202.4-2%203.8-4.4%203.8-1.3%200-2.3-.5-3.5-.5s-2.2.5-3.5.5c-2.4%200-4.4-1.4-4.4-3.8%200-3%202.9-5.7%206.3-5.7z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23000%22%3E%3Cellipse%20cx%3D%226.9%22%20cy%3D%228.6%22%20rx%3D%222.6%22%20ry%3D%223.3%22%2F%3E%3Cellipse%20cx%3D%2212.6%22%20cy%3D%226.0%22%20rx%3D%222.6%22%20ry%3D%223.4%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.9%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2220.7%22%20cy%3D%2215.0%22%20rx%3D%222.2%22%20ry%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M12.3%2011.6c3.4%200%206.3%202.7%206.3%205.7%200%202.4-2%203.8-4.4%203.8-1.3%200-2.3-.5-3.5-.5s-2.2.5-3.5.5c-2.4%200-4.4-1.4-4.4-3.8%200-3%202.9-5.7%206.3-5.7z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation-name: paw-press;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+/* Lands quickly, holds most of its life, then fades. Held flat in the middle so the
+   print is legible for the moment the user is actually looking at it - a symmetrical
+   fade in and out never resolves into a shape. */
+@keyframes paw-press {
+  0% {
+    opacity: 0;
+    scale: 0.72;
+  }
+  18% {
+    opacity: 1;
+    scale: 1;
+  }
+  62% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+
+/* --- paw cursor ----------------------------------------------------------------------- */
+
+/* `, auto` is the fallback: Safari has never handled SVG cursors reliably, and a browser
+   that cannot render this must still show a usable pointer. */
+body {
+  cursor: var(--cursor-paw), auto;
+}
+
+a,
+button,
+label,
+summary,
+[role="button"],
+input[type="file"],
+.dropzone {
+  cursor: var(--cursor-paw-active), pointer;
+}
+
+/* Text entry keeps the I-beam. A paw over a text field hides where the caret will land,
+   and that is a real cost for a decorative gain. */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="number"],
+textarea {
+  cursor: text;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: var(--cursor-paw), default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The wave field still renders - the component draws it once and leaves it alone.
+     Paw prints are not created at all, so there is nothing to disable here. */
+  .waves-layer {
+    opacity: 0.7;
+  }
+}
+
+/* --- scan (analysing screen) --------------------------------------------------------- */
+
+/* The sweep is an affordance, not a readout. It says "working" and nothing more: the
+   stage list beside it is the honest account of what is actually happening, driven by
+   server-sent events. Nothing here is allowed to imply progress the backend has not
+   reported - a bar that fills on a timer would be exactly that lie. */
+.scan-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.scan-sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--scan-glow) 72%, transparent 100%);
+  animation: scan-sweep 2s ease-in-out infinite;
+}
+
+/* The leading edge. A band alone reads as a shadow; the line is what makes it a scan. */
+.scan-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--scan-line);
+  box-shadow: 0 0 14px 2px var(--scan-glow);
+}
+
+/* Travels from fully above the frame to fully below it. 394% is 100% of its own height
+   to clear the top, plus the ~294% of itself that spans the frame. */
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(394%);
+  }
+}
+
+/* Corner brackets. Cheap, and they do the heavy lifting: they are what make the frame
+   read as something being examined rather than an image that is merely loading. */
+.scan-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--scan-frame);
+  pointer-events: none;
+}
+
+.scan-corner-tl {
+  top: 10px;
+  left: 10px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: var(--radius-sm);
+}
+
+.scan-corner-tr {
+  top: 10px;
+  right: 10px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: var(--radius-sm);
+}
+
+.scan-corner-bl {
+  bottom: 10px;
+  left: 10px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.scan-corner-br {
+  bottom: 10px;
+  right: 10px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sweep. The corner brackets stay, so the frame still reads as "being looked at",
+     and the stage list still says what is happening in words. */
+  .scan-sweep {
+    display: none;
+  }
+}
+
+
+/* -- Part 4: the pose skeleton and the feature panel ------------------------------------ */
+
+/* The skeleton sits exactly over the photo. The 0-1 viewBox means keypoint fractions map
+   straight to SVG coordinates, so nothing here needs the image's real resolution.
+   `preserveAspectRatio: none` is correct *because* the image is object-fit: contain inside
+   a frame the SVG matches - both are stretched by the same box. */
+.pose-skeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pose-bone {
+  stroke: var(--pose-bone);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.pose-joint {
+  fill: var(--pose-joint);
+  stroke: var(--pose-joint-stroke);
+  stroke-width: 0.002;
+}
+
+/* Decoration never carries meaning: everything the skeleton shows is also written out in
+   the feature panel, so hiding it costs the user nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .pose-skeleton {
+    display: none;
+  }
+}
+
+.feature-panel .feature-block {
+  margin-top: var(--space-4);
+}
+
+.feature-heading {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+}
+
+.colour-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.colour-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.colour-name {
+  font-weight: 500;
+}
+
+.metric-confidence {
+  font-size: var(--text-xs);
+}
+
+/* --- breed result (Part 6) ----------------------------------------------------------- */
+
+.breed-eyebrow {
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.breed-name {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.breed-confidence {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  margin: var(--space-1) 0 0;
+}
+
+.breed-card-unsure .flow-heading {
+  margin-bottom: var(--space-2);
+}
+
+.breed-card-unsure .btn {
+  margin-top: var(--space-3);
+}
+
+.breed-alternatives {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.breed-alternative-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem 2.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.breed-alternative-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breed-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.breed-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.breed-alternative-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-caveat {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* --- header nav (Part 9) -------------------------------------------------------------- */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-nav-link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.site-nav-link:hover {
+  color: var(--text);
+}
+
+.site-nav-link-active {
+  color: var(--text);
+}
+
+/* --- form fields (Part 9 setup step) --------------------------------------------------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-align: left;
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field-input {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.field-textarea {
+  resize: vertical;
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+/* --- triage conversation (Part 9) ------------------------------------------------------ */
+
+.symptom-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.symptom-item label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.symptom-item input[type="checkbox"] {
+  margin-top: 0.2em;
+}
+
+.symptom-label {
+  font-weight: 500;
+}
+
+.symptom-description {
+  grid-column: 2;
+  font-size: var(--text-sm);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.next-list,
+.sub-list {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.sub-list {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+}
+
+/* Urgency indicator - UI_SPEC.md section 3.3. Colour is reserved to these four levels
+   and is never the only signal: each also carries an icon and its exact required label. */
+.urgency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  align-self: center;
+}
+
+.urgency-badge-sticky {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+}
+
+.urgency-emergency {
+  color: var(--urgency-emergency);
+  background: color-mix(in srgb, var(--urgency-emergency) 12%, var(--bg));
+}
+
+.urgency-urgent {
+  color: var(--urgency-urgent);
+  background: color-mix(in srgb, var(--urgency-urgent) 12%, var(--bg));
+}
+
+.urgency-soon {
+  color: var(--urgency-soon);
+  background: color-mix(in srgb, var(--urgency-soon) 12%, var(--bg));
+}
+
+.urgency-monitor {
+  color: var(--urgency-monitor);
+  background: color-mix(in srgb, var(--urgency-monitor) 12%, var(--bg));
+}
+
+.urgency-callout {
+  border-color: var(--urgency-emergency);
+  color: var(--urgency-emergency);
+}
+
+/* --- vet locator (Part 10) -------------------------------------------------------------- */
+
+.vet-finder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.vet-finder-emergency {
+  border-color: var(--urgency-emergency);
+  border-width: 2px;
+}
+
+.vet-manual-entry {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.vet-manual-entry .field-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.vet-attribution {
+  font-size: var(--text-xs);
+}
+
+.clinic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.clinic-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.clinic-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.clinic-name {
+  font-weight: 600;
+}
+
+.clinic-emergency-badge {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--urgency-emergency);
+  border: 1px solid var(--urgency-emergency);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+}
+
+.clinic-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.clinic-card-actions .btn {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+}
+
+/* --- dog accounts & profile (Part 2, Task 2.1) ------------------------------------------ */
+
+.site-nav-button {
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.auth-error {
+  color: var(--urgency-emergency);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.auth-saved {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.profile-grid {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-field:last-child {
+  border-bottom: none;
+}
+
+.profile-value {
+  color: var(--text);
+}
+
+/* --- veterinary visit history (Part 2, Task 2.3) ---------------------------------------- */
+
+.visit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.visit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.visit-card:hover {
+  border-color: var(--border-strong);
+}
+
+.visit-card-date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.visit-card-main {
+  font-weight: 500;
+}
+
+.visit-card-vet {
+  font-size: var(--text-sm);
+}
+
+.document-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.document-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.document-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.document-upload-input {
+  display: none;
+}
+
+.badge-ai {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  white-space: nowrap;
+}
+
+/* --- empty states (Part 2, Task 2.2) -------------------------------------------------- */
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-8) var(--space-6);
+}
+
+.empty-state .feature-heading {
+  margin-bottom: var(--space-2);
+}
+
+/* --- medications (Part 2, Task 2.4) ---------------------------------------------------- */
+
+.med-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.med-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.med-card:hover {
+  border-color: var(--border-strong);
+}
+
+.med-card-main {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.med-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Medication status. Colour is a secondary signal; the text label carries the meaning, and
+   the urgency tokens are reserved for the triage result so are deliberately NOT used here. */
+.med-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.med-status-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.med-status-completed,
+.med-status-discontinued {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.med-status-unconfirmed {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+}
+
+.med-review {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+/* --- document scanner (Part 3, Task 3.2) ------------------------------------------------ */
+
+.doc-page-grid {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.doc-page-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.doc-page-thumb {
+  max-width: 220px;
+  max-height: 160px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.doc-page-name {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.doc-page-remove {
+  align-self: flex-start;
+}
+
+.doc-page-number {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.doc-page-conf {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.doc-ocr-text {
+  margin: 0;
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* --- extraction review (Part 3, Task 3.3) ---------------------------------------------- */
+
+.doc-mismatch {
+  border-color: var(--urgency-emergency);
+}
+
+.doc-mismatch p {
+  margin: 0;
+  color: var(--urgency-emergency);
+}
+
+.doc-medication {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* --- veterinarians (Part 3, Task 3.5) -------------------------------------------------- */
+
+.rating-stars {
+  color: var(--accent);
+  letter-spacing: 0.15em;
+}
+
+.rating-empty {
+  color: var(--border-strong);
+}
+
+.review-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-item:last-child {
+  border-bottom: none;
+}
+
+.review-ratings {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.review-text {
+  margin: 0;
+  color: var(--text-muted);
+}

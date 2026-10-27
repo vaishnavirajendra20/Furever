@@ -1,0 +1,292 @@
+/* Design tokens - the single source of truth for colour, type and spacing.
+ *
+ * Redesign palette (warm ivory / pale gold / gold / bronze / deep brown):
+ *   --color-ivory   #f9eed9
+ *   --color-palegold #f0e4b1
+ *   --color-gold    #ceaf67
+ *   --color-bronze  #987f50
+ *   --color-brown   #5a3a1a
+ *
+ * Dark mode uses TRUE black (#000000) as its primary background - never navy, charcoal or
+ * a blue-tinted black. Light remains the primary experience and the default on first load.
+ */
+
+:root {
+  /* Palette */
+  --color-ivory: #f9eed9;
+  --color-palegold: #f0e4b1;
+  --color-gold: #ceaf67;
+  --color-bronze: #987f50;
+  --color-brown: #5a3a1a;
+  --color-black: #000000;
+
+  /* Surfaces (light: warm, near-opaque) */
+  --bg: #f9eed9;
+  --surface: #f2e5c9;
+  --surface-raised: #fffdf7;
+  --border: rgba(90, 58, 26, 0.18);
+  --border-strong: rgba(90, 58, 26, 0.38);
+
+  /* Text */
+  --text: #4a2f13;
+  --text-muted: #7a612f;
+
+  /* Accent (gold) - decorative: links, focus, active indicators, badges. */
+  --accent: #a9832f;
+  --accent-hover: #8c6d22;
+  --accent-soft: rgba(206, 175, 103, 0.22);
+  --accent-contrast: #2a1c08;
+
+  /* Primary action - a deep-brown button in light, gold in dark. */
+  --primary: #5a3a1a;
+  --primary-hover: #6f4a22;
+  --primary-contrast: #f9eed9;
+
+  /* Urgency - RESERVED for the triage result. Never the sole signal. */
+  --urgency-emergency: #dc2626;
+  --urgency-urgent: #ea580c;
+  --urgency-soon: #b7791f;
+  --urgency-monitor: #2f855a;
+
+  /* Detection overlay (retained for the removed breed-id pipeline; unused but kept in
+     case any straggler references them). */
+  --pose-bone: rgba(169, 131, 47, 0.85);
+  --pose-joint: #f9eed9;
+  --pose-joint-stroke: rgba(42, 28, 8, 0.75);
+  --overlay-subject: #a9832f;
+  --overlay-alternate: rgba(249, 238, 217, 0.9);
+  --overlay-scrim: rgba(42, 28, 8, 0.55);
+
+  /* Ambient background (unused once the breed-id upload screen is removed). */
+  --wave-far: #f3e7cc;
+  --wave-mid: #ecdcb4;
+  --wave-near: #e2ce9d;
+  --wave-crest: #fffdf7;
+  --wave-opacity: 0.55;
+  --wave-grain: #987f50;
+
+  /* Click paw print (gold). */
+  --paw-print: rgba(169, 131, 47, 0.32);
+
+  /* Scan / analysing sweep (gold). */
+  --scan-line: rgba(169, 131, 47, 0.9);
+  --scan-glow: rgba(169, 131, 47, 0.16);
+  --scan-frame: rgba(169, 131, 47, 0.6);
+
+  /* Paw cursor. */
+  --cursor-paw: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%234a2f13%22%20stroke%3D%22%23f9eed9%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%227.4%22%20cy%3D%228.2%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2213.1%22%20cy%3D%226.1%22%20rx%3D%222.4%22%20ry%3D%223.2%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.8%22%20rx%3D%222.3%22%20ry%3D%222.9%22%2F%3E%3Cellipse%20cx%3D%2220.4%22%20cy%3D%2214.6%22%20rx%3D%222.1%22%20ry%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12.6%2011.4c3.3%200%206.1%202.6%206.1%205.5%200%202.3-1.9%203.6-4.2%203.6-1.3%200-2.2-.5-3.4-.5s-2.1.5-3.4.5c-2.3%200-4.2-1.3-4.2-3.6%200-2.9%202.8-5.5%206.1-5.5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 4 4;
+  --cursor-paw-active: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23a9832f%22%20stroke%3D%22%23f9eed9%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%227.4%22%20cy%3D%228.2%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2213.1%22%20cy%3D%226.1%22%20rx%3D%222.4%22%20ry%3D%223.2%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.8%22%20rx%3D%222.3%22%20ry%3D%222.9%22%2F%3E%3Cellipse%20cx%3D%2220.4%22%20cy%3D%2214.6%22%20rx%3D%222.1%22%20ry%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12.6%2011.4c3.3%200%206.1%202.6%206.1%205.5%200%202.3-1.9%203.6-4.2%203.6-1.3%200-2.2-.5-3.4-.5s-2.1.5-3.4.5c-2.3%200-4.2-1.3-4.2-3.6%200-2.9%202.8-5.5%206.1-5.5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 4 4;
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+
+  /* Spacing - 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+
+  --shadow-card: 0 8px 24px rgba(90, 58, 26, 0.08), 0 2px 6px rgba(90, 58, 26, 0.05);
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --content-width: 1180px;
+}
+
+/* Dark mode. TRUE black background, ivory/pale-gold text, gold/bronze accents, and
+ * translucent glass surfaces. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  /* Glass surfaces: translucent ivory over black, kept opaque enough to stay readable. */
+  --surface: rgba(249, 238, 217, 0.06);
+  --surface-raised: rgba(249, 238, 217, 0.09);
+  --border: rgba(249, 238, 217, 0.14);
+  --border-strong: rgba(249, 238, 217, 0.30);
+
+  --text: #f9eed9;
+  --text-muted: rgba(240, 228, 177, 0.68);
+
+  --accent: #ceaf67;
+  --accent-hover: #f0e4b1;
+  --accent-soft: rgba(206, 175, 103, 0.14);
+  --accent-contrast: #1c1204;
+
+  --primary: #ceaf67;
+  --primary-hover: #f0e4b1;
+  --primary-contrast: #1c1204;
+
+  --urgency-emergency: #f87171;
+  --urgency-urgent: #fb923c;
+  --urgency-soon: #facc15;
+  --urgency-monitor: #34d399;
+
+  --shadow-card: none;
+
+  --pose-bone: rgba(206, 175, 103, 0.9);
+  --pose-joint: #f9eed9;
+  --pose-joint-stroke: rgba(0, 0, 0, 0.8);
+
+  --wave-far: #14100a;
+  --wave-mid: #1c150a;
+  --wave-near: #261c0d;
+  --wave-crest: #3a2c14;
+  --wave-opacity: 0.5;
+  --wave-grain: #987f50;
+
+  --paw-print: rgba(206, 175, 103, 0.3);
+
+  --scan-line: rgba(206, 175, 103, 0.9);
+  --scan-glow: rgba(206, 175, 103, 0.14);
+  --scan-frame: rgba(206, 175, 103, 0.6);
+
+  --cursor-paw: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23f0e4b1%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%227.4%22%20cy%3D%228.2%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2213.1%22%20cy%3D%226.1%22%20rx%3D%222.4%22%20ry%3D%223.2%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.8%22%20rx%3D%222.3%22%20ry%3D%222.9%22%2F%3E%3Cellipse%20cx%3D%2220.4%22%20cy%3D%2214.6%22%20rx%3D%222.1%22%20ry%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12.6%2011.4c3.3%200%206.1%202.6%206.1%205.5%200%202.3-1.9%203.6-4.2%203.6-1.3%200-2.2-.5-3.4-.5s-2.1.5-3.4.5c-2.3%200-4.2-1.3-4.2-3.6%200-2.9%202.8-5.5%206.1-5.5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 4 4;
+  --cursor-paw-active: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23ceaf67%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%227.4%22%20cy%3D%228.2%22%20rx%3D%222.5%22%20ry%3D%223.1%22%2F%3E%3Cellipse%20cx%3D%2213.1%22%20cy%3D%226.1%22%20rx%3D%222.4%22%20ry%3D%223.2%22%2F%3E%3Cellipse%20cx%3D%2218.2%22%20cy%3D%228.8%22%20rx%3D%222.3%22%20ry%3D%222.9%22%2F%3E%3Cellipse%20cx%3D%2220.4%22%20cy%3D%2214.6%22%20rx%3D%222.1%22%20ry%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12.6%2011.4c3.3%200%206.1%202.6%206.1%205.5%200%202.3-1.9%203.6-4.2%203.6-1.3%200-2.2-.5-3.4-.5s-2.1.5-3.4.5c-2.3%200-4.2-1.3-4.2-3.6%200-2.9%202.8-5.5%206.1-5.5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 4 4;
+}
+
+/* --- reset / base ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- shared primitives -------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+/* Glass surface - the shared translucent panel treatment. */
+.glass {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
