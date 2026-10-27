@@ -1,0 +1,111 @@
+[project]
+name = "ivp-backend"
+version = "0.1.0"
+description = "AI-assisted dog identification and veterinary support - backend and CV pipeline"
+requires-python = ">=3.12,<3.13"
+
+# NOTE: torch and torchvision are deliberately NOT listed here. They must be installed
+# from the PyTorch CUDA index, not PyPI, or pip will silently fetch the CPU-only build:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+# scripts/setup.ps1 does this for you.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "python-multipart>=0.0.12",
+    "sse-starlette>=2.1",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "httpx>=0.27",
+    # Part 10's only outbound HTTPS calls (Nominatim/Overpass) fail CERTIFICATE_VERIFY_FAILED
+    # on this machine otherwise - Norton intercepts TLS with a root only Windows' own trust
+    # store knows about, and no static CA bundle file (however it's assembled) can replicate
+    # the AIA chain-building that verification needs, the same root cause CLAUDE.md documents
+    # for huggingface_hub. truststore patches ssl to defer to the OS's own verification
+    # instead of a bundled one, which is the actual fix - see app/vet/osm_provider.py.
+    "truststore>=0.9",
+    "structlog>=24.4",
+    # Imaging (Part 2). opencv-python-headless rather than opencv-python: the GUI bindings
+    # are dead weight on a server and pull in extra system libraries on Windows.
+    "pillow>=11",
+    "pillow-heif>=0.20",
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+    # Model runtime (Part 3 onward). These were installed by hand during Part 3 but never
+    # declared, so a fresh setup.ps1 produced a venv that could not import the detector.
+    "transformers>=5.0",
+    "huggingface-hub>=0.26",
+    "timm>=1.0",
+    # Feature extraction (Part 4). scipy for contour/signal work, scikit-image for LBP and
+    # texture, scikit-learn for the CIELAB k-means the colour vocabulary is built on.
+    "scipy>=1.14",
+    "scikit-image>=0.24",
+    "scikit-learn>=1.5",
+    # Breed dataset & training (Part 5 onward). imagehash for near-duplicate detection
+    # across split boundaries; albumentations for the augmentation policy; tensorboard for
+    # local experiment tracking (chosen over Weights & Biases - no external account needed,
+    # consistent with the local-first design). torch/torchvision cover the training loop
+    # itself and are already installed per the note above.
+    "imagehash>=4.3",
+    "albumentations>=1.4",
+    "tensorboard>=2.18",
+    "matplotlib>=3.9",
+    # Document scanning (Part 3, Task 3.2). RapidOCR is the ONNX-Runtime port of
+    # PaddleOCR's PP-OCR models - local, CPU-only, no paddlepaddle dependency. onnxruntime
+    # is listed explicitly because the base rapidocr package does not pull an inference
+    # engine by itself. Both are imported lazily (app.scans.ocr) so the rest of the app and
+    # the test suite run without them.
+    "rapidocr>=2.0",
+    "onnxruntime>=1.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "protected: invariant tests that must never be skipped or deleted",
+    "gpu: requires a working CUDA device",
+    "ollama: requires a running Ollama server",
+    "real_models: opts out of the stubbed CV models and loads the real weights",
+    "network: hits a real external API (Nominatim/Overpass) - not run by default",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = [
+    "E501",
+    # B027: PipelineStage.warmup and .release are deliberately concrete no-ops.
+    # They are optional lifecycle hooks - most stages need neither, and forcing every
+    # subclass to implement them would add noise to every future stage for no benefit.
+    "B027",
+    # B008: `def endpoint(file: UploadFile = File(...))` is FastAPI's documented way to
+    # declare a multipart parameter. The rule targets accidental mutable defaults, which
+    # this is not.
+    "B008",
+]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_ignores = true
+ignore_missing_imports = true
