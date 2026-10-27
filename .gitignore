@@ -34,6 +34,7 @@ datasets/
 # Runtime data. Uploads are ephemeral by design (see PROJECT_ROADMAP.md).
 uploads/
 sessions/
+documents/
 *.db
 *.sqlite
 *.sqlite3
