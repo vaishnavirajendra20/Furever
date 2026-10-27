@@ -1,0 +1,64 @@
+{
+  "run": "checkpoint:convnext_tiny_finetuned.pt",
+  "split": "val",
+  "n": 3059,
+  "top1": 0.8679,
+  "top3": 0.9634,
+  "top5": 0.9745,
+  "macro_f1": 0.8638,
+  "ece": 0.0231,
+  "ood_auroc": 0.9861,
+  "worst_10_classes_by_f1": {
+    "eskimo_dog": {
+      "precision": 0.4375,
+      "recall": 0.3182,
+      "f1": 0.3684
+    },
+    "collie": {
+      "precision": 0.5882,
+      "recall": 0.4545,
+      "f1": 0.5128
+    },
+    "miniature_poodle": {
+      "precision": 0.7059,
+      "recall": 0.5217,
+      "f1": 0.6
+    },
+    "english_foxhound": {
+      "precision": 0.625,
+      "recall": 0.6522,
+      "f1": 0.6383
+    },
+    "siberian_husky": {
+      "precision": 0.6552,
+      "recall": 0.6552,
+      "f1": 0.6552
+    },
+    "shetland_sheepdog": {
+      "precision": 0.7143,
+      "recall": 0.625,
+      "f1": 0.6667
+    },
+    "lhasa": {
+      "precision": 0.72,
+      "recall": 0.6429,
+      "f1": 0.6792
+    },
+    "standard_schnauzer": {
+      "precision": 0.6667,
+      "recall": 0.6957,
+      "f1": 0.6809
+    },
+    "walker_hound": {
+      "precision": 0.6667,
+      "recall": 0.6957,
+      "f1": 0.6809
+    },
+    "yorkshire_terrier": {
+      "precision": 0.7895,
+      "recall": 0.6,
+      "f1": 0.6818
+    }
+  },
+  "reliability_diagram": "..\\docs\\part6_final_val_report.reliability.png"
+}

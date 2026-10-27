@@ -1,0 +1,1528 @@
+================================================================================
+AI_PROJECT_TECHNICAL_REFERENCE.txt
+AI-BASED DOG HEALTH ASSESSMENT AND VETERINARY RECORD MANAGEMENT APPLICATION
+================================================================================
+
+Purpose of this file
+---------------------
+This document is a technical reference for a separate report-writing agent that
+does NOT have access to the source code. It describes, with verified evidence
+(filename, class, function, model, test result), how the application actually
+works. Every "implemented" claim below is backed by code inspected in the
+repository `E:\AI\N085,N091_AI_Project`; every measurement is quoted from
+in-repo evidence, never invented. Where a capability was not verified on the
+machine this inspection ran on, that is stated explicitly.
+
+Governing plan: `PROJECT_STRUCTURES.txt` (the master prompt) defines a three-part
+build — Part 1 (copy the existing "IVP" project), Part 2 (six tasks: core app +
+medical records), Part 3 (six tasks: AI/OCR/extraction/veterinarian tracking).
+The inherited "IVP" project's own 11-part roadmap (`PROJECT_ROADMAP.md`,
+`PROJECT_STATE.md`) documents the computer-vision pipeline and triage engine that
+this project reuses. Both are in-repo.
+
+IMPLEMENTATION STATUS KEY (used throughout)
+-------------------------------------------
+A. IMPLEMENTED AND VERIFIED  — code exists AND behaviour was tested (test/log evidence cited).
+B. IMPLEMENTED BUT NOT VERIFIED — code exists, not adequately tested on this machine.
+C. PARTIALLY IMPLEMENTED      — part of the workflow exists; the rest is unfinished.
+D. PLANNED / DISCUSSED        — designed but not built.
+E. NOT FOUND                  — could not be identified in the codebase.
+
+A critical environment caveat that scopes every test number below: the current
+working copy contains the SOURCE and the trained breed-classifier checkpoint
+(`models/breed_classifier/`), but NOT the Python virtual environment, the
+downloadable CV weights (`backend/.cache/`), the Stanford Dogs dataset, or a
+running Ollama server. Therefore the ML/OCR/LLM INFERENCE paths could not be
+executed during this inspection; they were verified on the original development
+machine and are cited from in-repo evidence (`TEST_REPORT.md`,
+`docs/part6_final_test_report.json`, `MODEL_CARD.md`, `HARDWARE_BASELINE.md`).
+The LOGIC layer (auth, records, triage rules, extraction validation, matching,
+ranking) was fully testable and its results are quoted directly.
+
+================================================================================
+SECTION 1 — PROJECT OVERVIEW
+================================================================================
+
+1.1 Problem addressed
+---------------------
+A dog owner has no reliable way to (a) identify a dog's breed from a photo,
+(b) understand whether a dog's symptoms warrant urgent veterinary care,
+(c) keep a coherent per-dog medical record built from both manual entry and
+scanned veterinary documents (prescriptions, discharge summaries), or
+(d) find nearby veterinary clinics. The application provides all four as
+decision support. It is explicitly NOT a diagnosis and NOT a substitute for a
+veterinarian — that framing is enforced in code (copy rules in `UI_SPEC.md` §7,
+the triage output filter, and the breed-decision rule).
+
+1.2 Intended users
+------------------
+Individual dog owners, running the application locally on their own machine.
+Each dog is its own login identity (see Section 2/11), so a household with
+several dogs keeps each dog's records isolated. This is a single-user,
+local-first application; there are no owner-level accounts, no cloud sync.
+
+1.3 Main objectives (as designed vs. as built)
+----------------------------------------------
+Intended (master prompt `PROJECT_STRUCTURES.txt`):
+  - Continue/complete an existing dog-health app without rebuilding it (Rule 1).
+  - Per-dog authentication and isolated profiles (Task 2.1).
+  - Four-section navigation: AI Assist, History, Current Medication, Profile (2.2).
+  - Veterinary visit history + medical record management (2.3).
+  - Medication management (2.4).
+  - Symptom-based disease assessment (2.5).
+  - Shared medical context across all sections (2.6).
+  - On-device OCR + local-AI document interpretation (3.1–3.4).
+  - Veterinarian profiles, owner feedback, treatment-outcome tracking (3.5).
+  - Testing, reliability, documentation (3.6).
+
+Confirmed to exist (from `IMPLEMENTATION_CHECKLIST.md` and code inspection):
+  - All of the above except Task 2.2, which is marked IN PROGRESS (the
+    four-section navigation shell and section scaffolding exist; it is the only
+    task not marked VERIFIED). See Section 16 for the status table.
+
+1.4 Major features (what the application actually does)
+-------------------------------------------------------
+1. Breed identification from a photo — a computer-vision pipeline (detection →
+   segmentation → pose → appearance → breed classification), with calibrated
+   confidence, ranked alternatives, open-set (out-of-distribution) rejection,
+   and a mixed-breed heuristic. STATUS A (verified on the dev machine:
+   86.8% top-1 on the held-out test split).
+2. Adaptive symptom conversation ("AI Assist") — a deterministic red-flag
+   emergency screen, then an LLM-adaptive question flow over a fixed symptom
+   ontology, producing a risk/urgency level and grounded "possible explanations".
+   STATUS A.
+3. Per-dog medical records — authenticated dog profiles, veterinary visits
+   (manual or document-extracted), medications, saved AI assessments.
+   STATUS A.
+4. Document scanning + OCR + structured extraction — photograph/upload a
+   prescription or vet document, OCR it locally (RapidOCR), convert to
+   structured fields with a local LLM, review and confirm, then persist to
+   History and Current Medication in one transaction. STATUS A.
+5. Veterinarian profiles, owner ratings, treatment-outcome tracking — normalized
+   vet identity, visit-linked reviews and outcomes, a cautious owner-reported
+   effectiveness summary (never a ranking). STATUS A.
+6. Nearby veterinary clinic lookup — OpenStreetMap Nominatim geocoding +
+   Overpass POI search, distance-ranked, consent-gated. STATUS A (inherited from
+   the IVP project; Part 10).
+
+1.5 How AI contributes
+----------------------
+- Computer vision (deep learning) identifies the breed and extracts visual
+  features — no LLM involved, and the LLM is structurally prevented from seeing
+  the image.
+- A locally-run large language model (Ollama, `qwen2.5:3b-instruct-q4_K_M`)
+  phrases explanations, selects adaptive questions, and maps free text and OCR
+  text onto structured schemas.
+- A locally-run embedding model (`nomic-embed-text`) provides semantic retrieval
+  over a curated condition knowledge base.
+- A deterministic rule engine (not AI) computes triage urgency — the LLM may
+  escalate above it but never below it.
+- RapidOCR (PaddleOCR PP-OCR on ONNX Runtime) performs document OCR on CPU.
+
+1.6 Expected input and output of the AI system
+----------------------------------------------
+- Input (breed path): a dog photograph. Output: a structured `EvidencePacket`
+  (see Section 4) containing quality, detection, segmentation, pose,
+  appearance, and breed-prediction measurements — never the image itself.
+- Input (triage path): symptom answers + free text + the dog's medical context.
+  Output: a `TriageResult` (urgency level, triggered red flags, possible
+  explanations, recommended next steps, monitoring advice, disclaimer).
+- Input (document path): an image of a veterinary document. Output: OCR text
+  per page, then a validated `ExtractionData` structure reviewed and saved as
+  visit + medication records.
+
+1.7 Limitations of using AI for animal-health assessment
+--------------------------------------------------------
+Documented in `KNOWN_LIMITATIONS.md`: the LLM is a small 3B model (reliable on
+tested sentences, weakest at free-text extraction); the LLM never sees the
+image; breed accuracy (86.8%) is on the held-out Stanford Dogs test split, not
+an uncontrolled real-world set; the OOD/rejection set and ~200-photo real-world
+set remain smaller than the project's own targets; body-proportion measurement
+(inherited Part 4) is deferred; handwriting OCR is not claimed; owner-reported
+outcomes are not clinical evidence.
+
+================================================================================
+SECTION 2 — COMPLETE TECHNICAL ARCHITECTURE
+================================================================================
+
+2.1 Languages, frameworks, runtimes
+-----------------------------------
+- Backend: Python 3.12, FastAPI (async), uvicorn, Pydantic v2, SQLAlchemy 2.0,
+  Alembic (migrations), structlog (structured logging).
+- Machine learning / CV: PyTorch 2.13.0+cu126 (CUDA), `transformers`
+  (HuggingFace), `timm`, `torchvision`, `onnxruntime` (OCR), `rapidocr`
+  (PaddleOCR PP-OCR port), scikit-learn/scikit-image (data/eval utilities).
+- Local LLM: Ollama, invoked over HTTP at `http://127.0.0.1:11434`.
+- Frontend: React 19 + TypeScript + Vite, react-router, plain CSS with
+  custom-property design tokens (no component library, no Tailwind).
+- Database: SQLite via SQLAlchemy; migrations through Alembic only
+  (never `create_all()` in production code).
+- External services: OpenStreetMap (Nominatim geocoding, Overpass POI search) —
+  the only outbound HTTPS call in the backend. HuggingFace Hub is used only for
+  one-time model downloads (cached locally thereafter).
+
+2.2 Architecture shape
+----------------------
+A local-first client/server web application. The React frontend (Vite dev server
+on port 5173) talks to the FastAPI backend (port 8000) via a dev proxy. All AI
+processing — CV models, the LLM, embeddings, and OCR — runs on the local
+machine. The only outbound network calls are the consent-gated vet-locator
+OSM lookups.
+
+The architecture is split into two deliberately separated domains (documented in
+root `ARCHITECTURE.md` §3):
+
+  CV DOMAIN (sees pixels)            REASONING DOMAIN (never sees pixels)
+  detector → segmenter → pose →      OllamaClient (text-only, guard-checked)
+    appearance → breed               triage knowledge base + LLM phrasing
+  produces the structured            embeddings (nomic-embed-text)
+  EvidencePacket
+
+The single most important architectural rule: **the LLM never sees the image.**
+Breed identification is the CV pipeline's job; the reasoning layer receives a
+structured `EvidencePacket` and nothing else. Enforced at three levels:
+  - Type level: `app/llm/client.py` `OllamaClient` accepts prompts built from
+    structured data; there is no code path from image storage to a prompt.
+  - Runtime level: `app/llm/guard.py` recursively scans every outbound payload
+    for image bytes, `data:image/` URIs, base64 blobs, image file paths, and
+    multimodal keys (`MULTIMODAL_KEYS`), and refuses vision-model tags
+    (`assert_text_only_model`, `VISION_MODEL_MARKERS`).
+  - Test level: `tests/test_llm_guard.py`, a protected test that must never be
+    skipped or deleted.
+
+This rule also shapes Part 3: OCR (which MUST see the image) and interpretation
+(the LLM, which MUST NOT) are separate stages.
+
+2.3 Backend module layout (verified via `backend/app/`)
+-------------------------------------------------------
+  app/
+    main.py               FastAPI app; registers all routers.
+    config.py             `Settings` (pydantic-settings), `IVP_` env prefix.
+    db/                   `base.py` (Base), `session.py` (get_db).
+    api/                  Routers: analysis, progress, health, dogs, visits,
+                          medications, assessments, triage, scans, extractions,
+                          veterinarians, vet.
+    schemas/              evidence.py (EvidencePacket), triage.py, vet.py,
+                          verification.py.
+    imaging/              normalize.py, validation.py, metrics.py, thresholds.py
+                          (quality gate, magic-byte/format validation).
+    storage/              session_store.py (ephemeral upload storage + TTL sweep).
+    cv/                   detector, segmenter, pose, depth, morphometrics,
+                          colour, coat, pattern, contour_features, crops,
+                          masks, subject, geometry, view_posture, feature_vector,
+                          coco, energy, breed_classifier, breed_decision.
+    pipeline/             base.py (PipelineStage), context.py (PipelineContext),
+                          model_manager.py (GPU lease), runner.py, progress.py,
+                          stages/ (quality, detection, segmentation,
+                          subject_quality, pose, appearance, breed, depth).
+    llm/                  client.py (OllamaClient), guard.py (image isolation).
+    triage/               ontology.py, red_flags.py, state_machine.py,
+                          question_selector.py, assessment.py, conditions.py,
+                          embeddings.py, text_extraction.py, output_filter.py,
+                          breed_context.py, mock_verification.py.
+    vet/                  osm_provider.py, ranking.py, geo.py, opening_hours.py,
+                          rate_limiter.py, cache.py, models.py, provider.py.
+    dogs/                 models.py, security.py, schemas.py (auth + profile).
+    visits/               models.py, schemas.py, storage.py (durable documents).
+    medications/          models.py, schemas.py.
+    assessments/          models.py, schemas.py, context.py (gather_dog_context).
+    scans/                models.py, schemas.py, storage.py, ocr.py (RapidOCR).
+    extractions/          models.py, schemas.py, extractor.py, save.py.
+    veterinarians/        models.py, schemas.py, matching.py.
+    services/             analysis_service.py, triage_service.py.
+  alembic/versions/       10 migrations (see Section 11).
+  tests/                  ~50 test files (see Section 14).
+  scripts/                training/eval/measurement scripts (see Section 5).
+
+2.4 Frontend layout (verified via `frontend/src/`)
+--------------------------------------------------
+  App.tsx                 routes + RequireAuth guard.
+  pages/                  UploadPage, ResultPage, TriagePage, AssistPage,
+                          ScanPage, ExtractionReviewPage, HistoryPage,
+                          HistoryDetailPage, NewVisitPage, MedicationPage,
+                          MedicationDetailPage, NewMedicationPage, ProfilePage,
+                          LoginPage, AssessmentDetailPage, VetProfilePage.
+  components/             AuthProvider, Header, Dropzone, PreviewConfirm,
+                          AnalysingProgress, BreedResult, DetectionOverlay,
+                          PoseSkeleton, FeaturePanel, QualityReport,
+                          RejectionNotice, UrgencyBadge, ClinicList, VisitForm,
+                          MedicationForm, VetLinkSection,
+                          TreatmentOutcomeSection, ThemeToggle, SystemStatus,
+                          ambient-effect components.
+  hooks/                  useAuth, useAnalysis, useTriage, useVetLocator,
+                          useTheme, useAmbientRoot.
+  lib/                    API clients: dogsApi, visitsApi, medicationsApi,
+                          assessmentsApi, triageApi, scansApi, extractionsApi,
+                          veterinariansApi, vetApi, api (request helper),
+                          downscale.
+  styles/                 theme.css (design tokens), app.css.
+  types/evidence.ts       generated from the EvidencePacket JSON Schema.
+
+2.5 Local vs. remote processing
+-------------------------------
+- LOCAL: CV models (CUDA), the LLM (Ollama), embeddings, OCR (CPU ONNX
+  Runtime), all database/file operations. No cloud inference.
+- REMOTE (the only outbound call): the vet-locator's OpenStreetMap Nominatim/
+  Overpass lookups, gated by explicit user consent and rate-limited.
+- One-time downloads: model weights from HuggingFace Hub (cached in
+  `backend/.cache/`); RapidOCR's PP-OCR models are fetched once by the library.
+
+2.6 Database / persistence
+--------------------------
+SQLite file (default `ivp.db` at repo root) via SQLAlchemy 2.0. All schema
+changes go through Alembic migrations. Two filesystem stores:
+  - Ephemeral: `uploads/` (analysis images), TTL-swept and cleared on delete.
+  - Durable: `documents/` (preserved veterinary visit documents and scanned
+    pages), never swept.
+Both derive paths from UUIDs, never from client-supplied filenames.
+
+2.7 AI model loading & inference
+--------------------------------
+CV models load lazily through `app/pipeline/model_manager.py` (`ModelManager`),
+which enforces a phase-exclusive GPU lease: the CV stack and the LLM cannot be
+VRAM-resident at once (6 GB card). The breed classifier loads its checkpoint,
+temperature, and OOD threshold all from one file (`models/breed_classifier/
+convnext_tiny_finetuned.pt`) — swapping the file swaps the model. The LLM is a
+thin async HTTP client (`OllamaClient`) whose every call passes the guard.
+
+2.8 Folder structure (omitting generated/cache/secret files)
+------------------------------------------------------------
+  E:\AI\N085,N091_AI_Project\
+    PROJECT_STRUCTURES.txt        # master prompt / governing plan
+    IMPLEMENTATION_CHECKLIST.md   # task-by-task status + evidence
+    ARCHITECTURE.md               # current project architecture
+    TEST_REPORT.md  SETUP.md  KNOWN_LIMITATIONS.md
+    PROJECT_INVENTORY.md          # Part 1 baseline
+    PROJECT_STATE.md  PROJECT_ROADMAP.md  # inherited IVP plan (reference)
+    MODEL_CARD.md  DATASET_CARD.md  HARDWARE_BASELINE.md  UI_SPEC.md  README.md
+    backend/   (app/, alembic/, tests/, scripts/, .venv [absent here], .cache [absent])
+    frontend/  (src/, public/, node_modules [absent], dist)
+    models/breed_classifier/      # trained .pt checkpoints (483 MB, present)
+    shared/                        # generated evidence_packet.schema.json
+    scripts/                       # setup.ps1, dev.ps1, check.ps1, setup_certs.ps1
+    certs/                         # machine-local CA bundle (Norton TLS)
+    documents/  uploads/  ivp.db   # runtime data
+
+================================================================================
+SECTION 3 — AI AGENT AND ENVIRONMENT
+================================================================================
+
+3.1 Is the application an "intelligent agent"?
+----------------------------------------------
+The application as a whole is a software system, not a single autonomous agent.
+However, two of its sub-systems can legitimately be characterised as agents in
+the textbook (Russell & Norvig) sense, and the rest are reactive pipelines. The
+most agent-like component is the triage conversation. The most clearly non-agent
+components are the CV pipeline and the OCR/extraction pipeline, which are
+stateless, stimulus-response transforms.
+
+3.2 Agent 1: the triage conversation (the closest match)
+--------------------------------------------------------
+- Agent: the triage conversation system — `app/triage/state_machine.py`
+  (`TriageSession`) plus its selectors (`app/triage/question_selector.py`) and
+  explanation generator (`app/triage/assessment.py`).
+- Environment: a single dog owner reporting symptoms (partially observable —
+  the system sees only what the owner states or types; it has no independent
+  sensors on the dog's actual condition).
+- Inputs/observations (percepts): structured symptom answers (`TriageAnswer`
+  present booleans), free-text notes, onset/duration/severity-trend strings,
+  and (when authenticated) the dog's medical context
+  (`app/assessments/context.gather_dog_context`).
+- Internal state / stored context: `TriageSession.answers`,
+  `_emergency_screen_done`, `_open_text_offered`, `_history_order`, `_notes`,
+  onset/duration/severity_trend, and `AnimalContext` (age group, etc.).
+- Decision-making / inference process: a two-phase deterministic policy — an
+  emergency screen first (all red-flag symptoms in one batched turn), then
+  history-taking. Which benign symptom to ask next is chosen either by the
+  deterministic `FixedOrderSelector` (first remaining in ontology order) or by
+  `LLMQuestionSelector` (an LLM picks one of the still-unanswered symptom IDs);
+  the LLM may only reorder the fixed candidate set, never invent a question.
+- Outputs/actions: the next `Question` to present, and finally a `TriageResult`
+  (urgency, red flags, explanations, next steps, disclaimer).
+- Feedback/updating: none in the online sense — no learning from user
+  interactions (explicitly confirmed; see Section 9). The medical context is
+  refreshed from the database each session, but that is state refresh, not
+  learning.
+- Degree of autonomy: low but non-trivial. It autonomously selects the next
+  question (within a constrained set) and phrases explanations, but urgency and
+  red-flag detection are fully deterministic and can never be overridden by the
+  model (`escalate_only` in `app/triage/red_flags.py`).
+- Characterisation: stateful (conversation carries state across turns),
+  goal-directed (converge to a safe urgency verdict), sequential (each turn
+  depends on prior answers), partially observable, deterministic at the safety
+  core with a stochastic LLM layer on top.
+
+3.3 Agent 2 (weakly): the breed-classification pipeline
+-------------------------------------------------------
+Reactive, episodic, stateless between requests: photograph in → `EvidencePacket`
+out. It does not maintain state across photos and does not choose actions; it
+executes a fixed stage sequence. It is better described as a perception
+pipeline than an agent. STATUS: implemented, not agent-like.
+
+3.4 Environment characteristics (where meaningful)
+--------------------------------------------------
+- Observability: partial (the system only knows what the owner reports).
+- Determinism vs. stochasticity: the safety-relevant decisions (red flags,
+  urgency floor, output filter, breed decision rule) are deterministic; the LLM
+  phrasing/selection layer is stochastic but constrained by schema and
+  fallback-to-deterministic on any failure.
+- Episodic vs. sequential: the CV pipeline is episodic; the triage conversation
+  is sequential.
+- User interaction role: central — the owner is both the information source and
+  the ultimate decision-maker; the system is decision support, never autonomous.
+
+================================================================================
+SECTION 4 — COMPLETE AI DATA FLOW
+================================================================================
+
+There are four distinct pipelines. Each is traced below with actual function/
+class/file names.
+
+4.1 Pipeline 1 — Photo → breed identification (CV)
+--------------------------------------------------
+1. User uploads a photo (frontend `UploadPage` → `Dropzone`); the image is
+   downscaled client-side (`lib/downscale.ts`) and POSTed.
+2. Backend validation: `app/imaging/validation.py` magic-byte/format checks,
+   decode-bomb guard, HEIC decode, EXIF orientation, GPS stripping.
+3. Quality gate: `app/imaging/metrics.py` + `thresholds.py` compute blur
+   (`edge_sharpness`), exposure, contrast, noise, colour cast → `ImageQuality`.
+   A frame-level marginal rejection is deferred until the dog is located.
+4. The pipeline runs in `app/services/analysis_service.py`
+   (`build_pipeline()`), each stage implementing `PipelineStage`
+   (`app/pipeline/base.py`), with live SSE progress.
+5. Stage sequence: Quality → Detection (`cv/detector.py`, RT-DETR) →
+   Segmentation (`cv/segmenter.py`, SAM 2.1) → SubjectQuality →
+   Pose (`cv/pose.py`, ViTPose+) → Appearance (`cv/colour.py`, `coat.py`,
+   `pattern.py`) → Breed (`app/pipeline/stages/breed.py` → `cv/breed_classifier.py`)
+   → Depth (disabled).
+6. Breed inference: `BreedClassifier.predict()` runs the ConvNeXt-Tiny model on
+   the background-suppressed crop (`dog_crop_clean`), producing raw logits;
+   `logits_to_output()` applies temperature scaling and computes the energy
+   score (`cv/energy.py`); `cv/breed_decision.decide()` converts this to a
+   `BreedDecision` (CONFIDENT / PROVISIONAL / INSUFFICIENT_EVIDENCE) using the
+   checkpoint's OOD threshold, calibrated top-1 probability, margin to the
+   runner-up, and quality/mask gates; `is_possible_mixed_breed()` flags the
+   mixed-breed heuristic.
+7. Output: an `EvidencePacket` (`app/schemas/evidence.py`) — structured only,
+   no pixels — returned to the frontend and rendered by `BreedResult.tsx`,
+   `FeaturePanel.tsx`, `DetectionOverlay.tsx`, `PoseSkeleton.tsx`.
+
+4.2 Pipeline 2 — Symptom assessment (triage)
+--------------------------------------------
+1. User opens `/triage` (`TriagePage.tsx`) and starts a session
+   (`POST /triage/sessions` → `app/services/triage_service.py` →
+   `app/api/triage.py`).
+2. Answers are collected as structured `TriageAnswer` objects (present booleans
+   + optional free text), plus onset/duration/severity-trend, and (when logged
+   in) the dog context.
+3. Internal representation: `TriageSession.answers: dict[str, TriageAnswer]`
+   keyed by symptom ID from `app/triage/ontology.py` (`ONTOLOGY`, 41 symptoms).
+4. Feature preparation: `_present_map()` reduces answers to
+   `{symptom_id: bool|None}` — the deterministic engine reads ONLY these
+   booleans, never free text.
+5. Processing: `app/triage/red_flags.evaluate_red_flags()` (hard-coded rule
+   table + two combination rules) and `compute_urgency_floor()` (red flag →
+   EMERGENCY_NOW, else highest severity weight banded to URGENT_24H /
+   SOON_ROUTINE / MONITOR_AT_HOME).
+6. Possible conditions are generated by retrieval, not the LLM alone:
+   `app/triage/conditions.matching_conditions()` (exact symptom-ID overlap,
+   specificity-weighted) and `app/triage/embeddings.semantic_matches()`
+   (`nomic-embed-text` cosine similarity over the owner's free text), merged
+   in `assessment._matched_conditions()` (semantic-first, exact backfills).
+7. Severity/urgency: deterministic (step 5); the LLM may only escalate via
+   `escalate_only(floor, proposed)` — there is no code path below the floor.
+8. Results presented: `TriageResult` → `UrgencyBadge.tsx`, explanation list,
+   next steps, monitoring, disclaimer; the vet-locator is offered on the result
+   screen (`ClinicList.tsx`, `useVetLocator.ts`).
+9. Storage: a completed assessment is persisted via
+   `_persist_assessment` (`app/api/triage.py`) as an `Assessment` row
+   (`source="ai_assessment"`, `verification_status="unconfirmed"`), shown in
+   History beside vet-confirmed visits.
+10. Influence on later interactions: yes — `gather_dog_context()` attaches the
+    dog's recent visits/medications/assessments to the next session's prompt
+    (but context never changes urgency or red flags).
+
+4.3 Pipeline 3 — Document scan → OCR → extraction → save
+--------------------------------------------------------
+1. User selects/photo-captures a document (`ScanPage.tsx`, `POST /scans`).
+2. Validation: per-file type (magic-byte, JPEG/PNG/WebP/GIF/BMP/TIFF/HEIC),
+   size, emptiness, 20-page cap.
+3. OCR: `app/scans/ocr.ocr_document()` runs RapidOCR (PP-OCR on ONNX Runtime,
+   CPU) off the event loop; per-page text + confidence + `unreadable` flag are
+   stored on `ScanPage` rows.
+4. Extraction: `POST /scans/{id}/extract` → `app/extractions/extractor.py`
+   `extract_fields()` sends the OCR text to the local LLM with a JSON schema
+   (`_RESPONSE_SCHEMA`), re-validates against `ExtractionData`, then
+   `deterministic_fill()` recovers labelled header fields the LLM dropped, and
+   `detect_mismatches()` flags patient name/breed disagreements with the dog.
+5. Review: `ExtractionReviewPage.tsx` shows the original document beside
+   grouped editable fields; the owner edits/confirms/cancels.
+6. Save: `app/extractions/save.save_confirmed_extraction()` writes, in one
+   transaction, the `VeterinaryVisit` (`source="document_extraction"`,
+   `verification_status="verified"`), preserves each page as a `VisitDocument`,
+   creates `Medication` rows (activated only when name+dose+frequency are
+   complete, else `status="unconfirmed"`/`verification_status="unverified"`),
+   and stamps the extraction `confirmed` (idempotent).
+7. Result stored; the new visit/medications are reflected in the AI context on
+   the next triage session (context is gathered fresh each session).
+
+4.4 Pipeline 4 — Veterinary clinic lookup (consent-gated, remote)
+----------------------------------------------------------------
+1. User clicks a "use my location" (browser geolocation) or types an address.
+2. `app/vet/osm_provider.py` `OSMLocationProvider.geocode()` (Nominatim) →
+   `find_veterinary()` (Overpass POI search with a 5/15/50 km radius ladder),
+   `_request()` using `truststore` for TLS (Norton interception workaround).
+3. `app/vet/ranking.rank_clinics()` sorts emergency-first, then distance, with
+   completeness as a tiebreaker; `geo.haversine_km()` computes distance;
+   results are cached (`app/vet/cache.py`, Alembic-migrated) and rate-limited.
+4. Presented on the triage result screen. See Section 12 for detail.
+================================================================================
+SECTION 5 — AI MODELS, MACHINE LEARNING AND DEEP LEARNING
+================================================================================
+
+5.1 Model inventory at a glance
+-------------------------------
+| Model / system               | Type                  | Role                       | Runs     |
+|------------------------------|-----------------------|----------------------------|----------|
+| RT-DETR r50vd (DETR)         | Object detection CNN/transformer | Find & box dog(s)  | local GPU|
+| SAM 2.1 tiny                 | Segment-anything model| Isolate dog from background| local GPU|
+| ViTPose+ base, AP-10K expert | Pose (ViT, MoE head) | 17 keypoints, view/posture | local GPU|
+| ConvNeXt-Tiny (fine-tuned)   | CNN classifier        | 120-breed classification   | local GPU|
+| Depth Anything V2 Small      | Monocular depth (ViT) | Built but DISABLED (gated) | local GPU|
+| qwen2.5:3b-instruct-q4_K_M   | LLM (decoder)         | triage phrasing/selection/extraction | local Ollama|
+| nomic-embed-text             | Embedding model       | semantic retrieval over KB | local Ollama|
+| qwen2.5:7b-instruct-q4_K_M   | LLM (reserved)        | Part 8 verification (not pulled/used)| (none)  |
+| RapidOCR (PP-OCR, ONNX)      | OCR (DET+CLS+REC)     | document text extraction   | local CPU|
+
+5.2 Detection model — RT-DETR r50vd
+-----------------------------------
+- Name/architecture: `PekingU/rtdetr_r50vd_coco_o365` (RT-DETR = Real-Time
+  DEtection TRansformer, ResNet-50 backbone, "vd" variant), Apache-2.0.
+- Type: object-detection deep network (DETR family).
+- Purpose: locate animals/dogs in the uploaded photo; produce dog/non-dog
+  verdicts that NAME what was seen instead.
+- Source: pretrained weights from HuggingFace (`RTDetrForObjectDetection.from_
+  pretrained` in `app/cv/detector.py`); NO training in this repo.
+- Input/preprocessing: image via `AutoImageProcessor`.
+- Output: bounding boxes + class labels + scores; converted to `Detection`
+  (normalised `BoundingBox`, `dog_boxes`, `subject_index`, truncation/
+  occlusion flags) in the EvidencePacket.
+- Inference: `transformers` on CUDA, loaded through `ModelManager`.
+- Status: A (VERIFIED) — Part 3 measured precision 1.000, recall 1.000 on a
+  45-image labelled COCO set (`docs/part3_measurements.md`).
+
+5.3 Segmentation model — SAM 2.1 tiny
+-------------------------------------
+- Name/architecture: `facebook/sam2.1-hiera-tiny` (Segment Anything Model 2.1,
+  Hiera tiny backbone), Apache-2.0.
+- Type: promptable segmentation foundation model.
+- Purpose: isolate the dog from the background; produce the
+  background-suppressed crop (`dog_crop_clean`) the breed classifier is trained
+  on.
+- Source: pretrained weights (HuggingFace); no training in repo.
+- Output: mask; post-processed in `app/cv/masks.py` with an INDEPENDENTLY
+  measured quality score (SAM's own IoU estimate is a prior, not trusted).
+  Mean mask IoU 0.870 measured on the Part 3 set.
+- Status: A (VERIFIED).
+
+5.4 Pose model — ViTPose+ base, AP-10K expert
+---------------------------------------------
+- Name/architecture: `usyd-community/vitpose-plus-base`, run through
+  `transformers`, selecting the AP-10K mixture-of-experts head via
+  `dataset_index=3` (`app/cv/pose.py`, `AP10K_DATASET_INDEX = 3`). The
+  checkpoint's own `id2label` describes COCO humans; the correct 17 animal
+  keypoints are `AP10K_KEYPOINTS`.
+- Type: vision-transformer pose estimator with a mixture-of-experts head.
+- Purpose: 17 landmarks → view (profile/frontal/etc.) and posture
+  (standing/sitting/…) gates, plus morphometric ratios (Section: Part 4).
+- Status: A for the pose model itself; but the DOWNSTREAM view/posture
+  classification and morphometrics are C (code-complete but DEFERRED — see
+  5.11). 478 MB VRAM, ~26 ms/photo (measured).
+
+5.5 Breed classifier — ConvNeXt-Tiny (fine-tuned)
+-------------------------------------------------
+- Name/architecture: ConvNeXt-Tiny (timm `convnext_tiny`), final classification
+  head over 120 Stanford Dogs breeds. Checkpoint:
+  `models/breed_classifier/convnext_tiny_finetuned.pt`.
+- Type: supervised CNN classifier.
+- Purpose: predict the "closest purebred match" from a photo.
+- Training: fine-tuned in this repo — `backend/scripts/train_breed_finetune.py`.
+  Two-stage schedule: stage A (frozen backbone, head only, ~95 s/epoch) then
+  stage B (unfreeze, discriminative LR backbone 1e-5 / head 1e-4), label
+  smoothing 0.1, AMP, cosine schedule. Dataset: Stanford Dogs, 120 breeds,
+  20,360 deduplicated images, preprocessed through the real Part 3
+  detector→segmenter→crop path (20,113 crops kept), frozen 70/15/15 splits
+  (`fixtures/part5/` manifests; `DATASET_CARD.md`).
+- Pretrained source: ImageNet-1k / timm-pretrained ConvNeXt-Tiny weights,
+  then fine-tuned. A DINOv2 ViT-S/14 frozen linear-probe baseline (83.9% val
+  top-1) was the floor every experiment had to beat.
+- Input: background-suppressed, margin-cropped RGB image, resized to 224,
+  ImageNet-normalised (`IMAGENET_MEAN`/`STD` in `cv/breed_classifier.py`).
+- Output: 120-class logits → temperature-scaled softmax + energy score.
+- Inference: `BreedClassifier.load()` (loads checkpoint: `state_dict`,
+  `arch`, `classes`, `input_size`, `temperature`, `ood_energy_threshold`) →
+  `predict()` → `logits_to_output()` → `breed_decision.decide()`.
+- Calibration: temperature scaling (Guo et al. 2017), single scalar `T=0.7238`
+  fit on val logits (`backend/scripts/calibrate_breed_classifier.py`);
+  ECE 0.1276 → 0.0231 (val), 0.0286 (test).
+- Open-set rejection: energy score `E(x) = -T·logsumexp(logits/T)` (Liu et al.
+  2020), `cv/energy.py`; threshold chosen by `tune_ood_rejection.py` to catch
+  all 14 known OOD images; OOD AUROC 0.986 (val) / 0.982 (test).
+- Measured results (harness-verified, test split touched once): **86.8% top-1,
+  96.2% top-3, 97.2% top-5, macro-F1 0.8645, ECE 0.0286, OOD AUROC 0.9818**
+  (n=3005). `MODEL_CARD.md` documents this. Two candidate alternatives were
+  measured and REJECTED: EfficientNetV2-S (78.6%) and 320px progressive resize
+  (86.3%, no gain). A Part-4 feature-fusion experiment also did not help
+  (86.66% vs 86.79%, within noise).
+- Hardware: CUDA; classifier itself ~15–20 ms of an ~0.80 s median full
+  pipeline; ~950 MB resident VRAM, clean release.
+- Status: A (VERIFIED on the dev machine).
+
+5.6 Depth model — Depth Anything V2 Small (DISABLED)
+----------------------------------------------------
+- `depth-anything/Depth-Anything-V2-Small-hf`; built, wired, but gated OFF by
+  default (roadmap §5.4 go/no-go experiment unresolved because view/posture are
+  deferred). STATUS: C (implemented, disabled, undecided).
+
+5.7 Local LLM — qwen2.5:3b-instruct-q4_K_M
+-------------------------------------------
+- Name/architecture: Qwen2.5 3B instruct, 4-bit quantized (q4_K_M), served by
+  local Ollama (`http://127.0.0.1:11434`).
+- Type: autoregressive decoder LLM, text-only (vision models are refused).
+- Purpose: (1) adaptive question selection (`question_selector.py`),
+  (2) explanation phrasing (`assessment.py`), (3) free-text symptom extraction
+  (`text_extraction.py`), (4) structured medical extraction from OCR
+  (`extractions/extractor.py`).
+- Source: pretrained/pulled locally (`ollama pull qwen2.5:3b-instruct-q4_K_M`);
+  NOT trained or fine-tuned in this repo.
+- Input/preprocessing: text prompts; structured output is constrained by a JSON
+  schema passed as Ollama's `format` parameter (`OllamaClient.generate(...
+  format_schema=...)`), then re-validated in code.
+- Output: JSON matching the requested schema (or a fallback path on any
+  malformed/unreachable result).
+- Inference: local, via `app/llm/client.py`; every call guarded.
+- Status: A (VERIFIED live on the dev machine across all four roles).
+- Known limitation: it is the SMALLEST model measured reliable at extraction;
+  free-text extraction remains the weakest link (misses possible, not
+  safety-relevant because the deterministic red-flag floor is independent).
+
+5.8 Embedding model — nomic-embed-text
+--------------------------------------
+- Type: embedding neural network (produces vectors, not text).
+- Purpose: semantic retrieval over the 95-condition knowledge base
+  (`app/triage/embeddings.py`). Condition embeddings are computed once and
+  cached per process; an owner's free text is embedded per query and matched by
+  cosine similarity (`_cosine_similarity`).
+- Status: A (VERIFIED live). Failures degrade to exact-match-only, never raise.
+
+5.9 OCR — RapidOCR (PaddleOCR PP-OCR on ONNX Runtime)
+-----------------------------------------------------
+- Models: `PP-OCRv6_det_small.onnx` (detection), `ch_ppocr_mobile_v2.0_cls_
+  mobile.onnx` (classification), `PP-OCRv6_rec_small.onnx` (recognition),
+  run by `rapidocr` on ONNX Runtime, CPU only (`app/scans/ocr.py`).
+- Type: printed-text OCR pipeline (DET → CLS → REC), NOT handwriting.
+- Purpose: convert document images to per-page text + confidence.
+- Selection rationale: same PP-OCR models as PaddleOCR but avoids the heavy
+  `paddlepaddle` dependency; ML Kit (Android/iOS only) and Tesseract (separate
+  binary) rejected (`ARCHITECTURE.md` §6.1).
+- Measured: a synthetic printed prescription recovered all 14 lines at per-line
+  confidence 0.976–1.000 (`backend/scripts/ocr_test.py`).
+- Status: A (VERIFIED on dev machine). Handwriting NOT claimed.
+
+5.10 Training vs. inference distinction
+---------------------------------------
+- The ONLY model trained in this repo is the ConvNeXt-Tiny breed classifier
+  (`train_breed_finetune.py`, plus `train_breed_baseline.py` for the DINOv2
+  linear probe and `train_breed_fusion.py` for the rejected fusion experiment).
+  Training data (Stanford Dogs) is NOT present in this copy; it is re-fetched
+  by `scripts/fetch_breed_dataset.py` if re-training is ever needed.
+- RT-DETR, SAM 2.1, ViTPose+, Depth Anything, qwen2.5, nomic-embed-text, and
+  RapidOCR's PP-OCR models are ALL used inference-only; no training code or
+  training data for them exists in this repo.
+- The triage knowledge base (95 conditions) and the red-flag rules are
+  hand-authored, not learned.
+
+5.11 Inherited Part 4 (pose/morphometrics) — deferred
+-----------------------------------------------------
+`cv/morphometrics.py`, `cv/view_posture.py`, `cv/contour_features.py`,
+`cv/coat.py`, `cv/colour.py`, `cv/pattern.py`, `cv/feature_vector.py` are
+code-complete but the view/posture gates and morphometric ratios were measured
+NOT to work reliably on real photos (0 of 31 real photos classified
+"measurable" during Part 4). Colour/coat/pattern DO work. This is STATUS C for
+the proportion-measurement portion; it does NOT block breed identification
+(which reads pixels directly). See `PROJECT_STATE.md` §3.2.
+
+================================================================================
+SECTION 6 — PROBLEM SOLVING, SEARCH AND DECISION-MAKING
+================================================================================
+
+6.1 Named search algorithms — NOT FOUND
+---------------------------------------
+The codebase implements NONE of the classical search algorithms. Specifically,
+there is no BFS, DFS, uniform-cost search, greedy best-first search, A*,
+hill climbing, genetic algorithm, minimax, or alpha-beta pruning anywhere in
+the inspected source. This is stated explicitly so the report writer does not
+misrepresent disease prediction or clinic lookup as "search" in the AI
+textbook sense.
+
+6.2 What is actually used instead (rule-based selection, filtering, ranking)
+----------------------------------------------------------------------------
+1. Breed decision rule — `app/cv/breed_decision.py` `decide()` is an explicit,
+   ordered rule (not search): (a) OOD energy score vs. checkpoint threshold →
+   INSUFFICIENT_EVIDENCE; (b) calibrated top-1 below 0.35 → INSUFFICIENT_
+   EVIDENCE; (c) top-1 ≥ 0.70 AND margin ≥ 0.15 AND quality/mask OK → CONFIDENT;
+   else PROVISIONAL. Each step can only make the result more cautious.
+   `is_possible_mixed_breed()` is a separate heuristic over FCI-group spread.
+2. Question selection — `app/triage/question_selector.py` `LLMQuestionSelector`
+   asks the LLM to pick ONE symptom ID from the still-unanswered candidates;
+   the choice is validated against that exact set and falls back to
+   `FixedOrderSelector` (first remaining) on any invalid/unreachable response.
+   This is constrained selection, not graph search.
+3. Condition matching — `app/triage/conditions.matching_conditions()` ranks the
+   95 conditions by specificity-weighted symptom overlap (each shared symptom
+   weighted by 1/(number of conditions referencing it)); this is a scoring/
+   ranking function, not search.
+4. Semantic retrieval — `app/triage/embeddings.semantic_matches()` ranks
+   conditions by cosine similarity to the owner's free text; nearest-neighbour
+   retrieval, not search.
+5. Clinic ranking — `app/vet/ranking.rank_clinics()` is a sort (emergency-first,
+   then haversine distance, then completeness), not an optimisation/search.
+6. Radius ladder — `app/vet/osm_provider.py` `find_veterinary()` tries Overpass
+   at 5, then 15, then 50 km until enough results; a bounded retry ladder, not
+   search.
+7. Veterinarian matching — `app/veterinarians/matching.match_veterinarians()`
+   is a fixed-priority lookup (registration id → clinic+name → name), not
+   search.
+
+The report writer may draw a *conceptual comparison* (e.g. "the system performs
+heuristic, rule-based decision-making rather than graph search"), but must not
+claim any of these are BFS/A*/hill-climbing/etc.
+
+================================================================================
+SECTION 7 — KNOWLEDGE REPRESENTATION AND INFERENCE
+================================================================================
+
+7.1 What kind of knowledge representation exists
+------------------------------------------------
+The project uses STRUCTURED DATA + EXPLICIT RULES + A CURATED KNOWLEDGE BASE,
+not a formal logical knowledge base. There is no propositional/first-order
+logic engine, no forward/backward chaining framework, and no resolution
+procedure in the code.
+
+7.2 The symptom ontology (facts + controlled vocabulary)
+--------------------------------------------------------
+`app/triage/ontology.py` defines `ONTOLOGY`, a dict of 41 `Symptom` objects
+(13 red-flag + 28 non-red-flag). Each symptom carries: `id`, `label`,
+`lay_description`, `body_system` (a `BodySystem` enum), `severity_weight`
+(0.0–1.0), and optionally `is_red_flag` + `red_flag_category`. This is a
+hand-authored fact base (declarative), not learned.
+
+7.3 The rule engine (deterministic inference)
+---------------------------------------------
+`app/triage/red_flags.py` is a hard-coded forward rule evaluation:
+  - `evaluate_red_flags(answers, context)` reads ONLY structured present
+    booleans (never free text) and applies a rule table
+    `_SINGLE_SYMPTOM_RED_FLAGS` (11 single-symptom categories) plus two
+    combination rules: BLOAT/GDV (distended_abdomen AND unproductive_retching)
+    and PROTRACTED_PUPPY_VOMITING (vomiting_repeated AND age_group==PUPPY).
+    This is a form of forward-chaining over a fixed fact set, though it is a
+    hand-coded function, not a generic rule engine.
+  - `compute_urgency_floor()` maps red flags → EMERGENCY_NOW, else bands the
+    highest present severity weight (≥0.7 → URGENT_24H; ≥0.35 → SOON_ROUTINE;
+    else MONITOR_AT_HOME).
+  - `escalate_only(floor, proposed)` is the single legal way to combine the
+    deterministic floor with an LLM's opinion — it can only return a level at
+    or above the floor. There is no code path to a lower level.
+
+7.4 The condition knowledge base
+--------------------------------
+`app/triage/conditions.py` defines `CONDITIONS`, a tuple of 95 `Condition`
+objects (`id`, `name`, `body_system`, `description`, `associated_symptom_ids`).
+Each is written in the project's own words from public veterinary references
+(VCA, Merck/MSD Veterinary Manual, Cornell, ACVS, AKC, PetMD) — facts, not
+copied prose. This is a curated knowledge base used for RETRIEVAL, not a
+diagnosis engine. It never touches urgency or red-flag detection.
+
+7.5 The distinction the report must make
+----------------------------------------
+The system combines a TRAINED MODEL (the breed CNN — implicit, learned
+representation) with an EXPLICIT, CURATED knowledge base + deterministic rules
+(the triage side — symbolic, hand-authored). This is a hybrid, not a pure
+expert system and not a pure ML system. There is no formal logic (no FOL, no
+resolution); "inference" on the triage side is direct rule evaluation and
+similarity-based retrieval.
+
+7.6 Representative inference rules (actual, from code)
+------------------------------------------------------
+- IF "distended_abdomen" present AND "unproductive_retching" present THEN
+  BLOAT_GDV red flag (→ EMERGENCY_NOW).
+- IF "collapse" present THEN COLLAPSE red flag (→ EMERGENCY_NOW).
+- IF "vomiting_repeated" present AND age_group == PUPPY THEN
+  PROTRACTED_PUPPY_VOMITING red flag.
+- IF any red flag THEN urgency = EMERGENCY_NOW, regardless of any model
+  probability.
+- IF a proposed explanation names a drug alongside a dosage, OR uses definitive
+  diagnosis phrasing, OR advises delaying care while a red flag is active,
+  THEN it is rejected (`app/triage/output_filter.check_output`).
+
+================================================================================
+SECTION 8 — CONSTRAINT SATISFACTION AND OPTIMIZATION
+================================================================================
+
+8.1 Constraint satisfaction problems — NOT FOUND
+------------------------------------------------
+There is no CSP formulation in the code: no explicit variables/domains/
+constraints model, no backtracking search, no variable/value-ordering
+heuristics, no constraint propagation, no intelligent backtracking, and no
+local search for constraint satisfaction.
+
+8.2 Is veterinarian discovery a CSP? No.
+----------------------------------------
+Vet clinic lookup is ordinary FILTERING + SORTING + a RETRY LADDER, not a
+constraint-satisfaction or optimization problem:
+  - `app/vet/osm_provider.find_veterinary()` queries Overpass at increasing
+    radii (5/15/50 km) — a bounded retry ladder.
+  - `app/vet/ranking.rank_clinics()` sorts by (emergency-first, distance,
+    completeness) — a single-pass comparator sort.
+  - `app/vet/geo.haversine_km()` computes distance; `round_coordinate()`
+    rounds coordinates at every boundary that leaves the process (privacy).
+  - No variable assignment, no search over a constraint graph, no objective
+    being optimised beyond a sort key.
+
+8.3 What optimisation-like behaviour DOES exist
+-----------------------------------------------
+- Temperature-scaling calibration (`calibrate_breed_classifier.py`) fits a
+  single scalar T by LBFGS to minimise NLL on the val split — a genuine
+  numerical optimisation, but it is a TRAINING/calibration step, not a runtime
+  decision procedure.
+- OOD threshold selection (`tune_ood_rejection.py`) sweeps candidate energy
+  thresholds to pick the tightest one that catches all known OOD images — a
+  simple one-dimensional sweep (exhaustive over distinct scores), not a
+  general optimization.
+- `matching_conditions` specificity weighting is a scoring heuristic, not
+  optimisation.
+
+The report writer may note these as "lightweight optimisation steps used
+offline during model calibration", but must state clearly that the runtime
+system does no CSP and no search-based optimisation.
+================================================================================
+SECTION 9 — LEARNING APPROACHES
+================================================================================
+
+9.1 Supervised learning / deep learning (the breed classifier)
+--------------------------------------------------------------
+- Method: supervised classification via transfer learning — fine-tune a
+  pretrained ConvNeXt-Tiny on 120 dog breeds (Stanford Dogs).
+- Training: `backend/scripts/train_breed_finetune.py` (two-stage: head-only
+  then full fine-tune with discriminative LR, label smoothing 0.1, AMP,
+  cosine schedule). A frozen DINOv2 ViT-S/14 linear probe
+  (`train_breed_baseline.py`) established the baseline.
+- Evaluation: `backend/scripts/evaluate_breed_classifier.py` computes top-1/3/5,
+  macro-F1, per-class P/R, confusion matrix, ECE + reliability diagram, OOD
+  AUROC — the harness was verified against trivial baselines before any real
+  model.
+- Status: A (VERIFIED). This is the ONLY trained ML model in the repo.
+
+9.2 Unsupervised learning (k-means colour clustering)
+-----------------------------------------------------
+- `app/cv/colour.py` extracts coat colours by clustering pixels in CIELAB
+  space with k-means; the clusters are then MERGED by vocabulary term (a solid
+  coat split into several shade clusters still names to one colour — a real
+  Part-4 bug fixed this way). This is genuine unsupervised clustering used at
+  inference time for feature extraction. STATUS: A for the mechanism (colour/
+  coat/pattern work on real photos), though it feeds the deferred Part-4
+  morphometrics path.
+
+9.3 Inductive learning from data — limited to the classifier
+------------------------------------------------------------
+There is NO online learning, no learning from user interactions, no model that
+improves over time as the application is used, and no retraining from user
+data. This is explicitly confirmed in the code/docs (image/conversation data
+is ephemeral; `KNOWN_LIMITATIONS.md`; the system "does not learn from users").
+The report writer must NOT claim the application learns from usage.
+
+9.4 Pretrained vs. developed — the crucial distinction
+------------------------------------------------------
+- DEVELOPED (trained) here: only the ConvNeXt-Tiny breed classifier head/weights.
+- USED (pretrained, inference-only): RT-DETR, SAM 2.1, ViTPose+, Depth
+  Anything V2, qwen2.5:3b, nomic-embed-text, PP-OCR.
+- Hand-authored (not learned): the 41-symptom ontology, the 95-condition
+  knowledge base, the red-flag rules, the output filter patterns, the breed
+  decision rule, the veterinarian matching rules.
+
+9.5 Decision trees / other classical ML — NOT FOUND
+---------------------------------------------------
+No decision tree, random forest, SVM, logistic regression, or Naive Bayes is
+used anywhere in the application code (scikit-learn appears only in the
+data/eval scripts for dataset processing and metrics, not for a deployed
+model). The "decision" components are hand-written rule functions, not learned
+trees.
+
+================================================================================
+SECTION 10 — EXPERT SYSTEM CHARACTERISTICS
+================================================================================
+
+10.1 Is this an expert system?
+------------------------------
+It is a HYBRID: a deterministic, hand-authored rule base + curated knowledge
+base (classical expert-system elements) combined with machine learning (the
+breed CNN) and a generative LLM (phrasing/selection/extraction). It is not a
+pure/traditional expert system, because the "knowledge" that identifies breeds
+is learned in neural-network weights, not encoded as rules.
+
+10.2 Expert-system elements — present, partial, or absent
+---------------------------------------------------------
+| Element                       | Status   | Evidence                                            |
+|-------------------------------|----------|-----------------------------------------------------|
+| Knowledge base                | PRESENT  | 95-condition `CONDITIONS` + 41-symptom `ONTOLOGY`   |
+| Inference engine              | PARTIAL  | `red_flags.py` rule functions (forward rule eval, hand-coded, not a generic engine) |
+| User interface                | PRESENT  | React triage flow, review screens, results panels   |
+| Explanation facility          | PRESENT  | `assessment.py` grounded explanations + deterministic KB fallback |
+| Knowledge acquisition         | PARTIAL  | manual curation by developers (each condition researched from public sources, own words); no automated acquisition |
+| Fact/rule representation      | PARTIAL  | facts as Python data structures/enums; rules as hard-coded functions (no Datalog/Prolog/CLIPS) |
+| Uncertainty handling          | PRESENT  | `None` = unmeasured (never a guess); calibrated probabilities; OOD energy score; confidence fields; `uncertain_fields` in extraction |
+
+10.3 The hybrid design, accurately
+----------------------------------
+- Deterministic safety floor (expert-system-like): red-flag rules + urgency
+  floor are hard-coded and run FIRST; the LLM can escalate but never lower
+  them (`escalate_only`).
+- ML (not expert-system): breed identification via fine-tuned CNN.
+- LLM as a constrained assistant: phrases explanations grounded in the curated
+  KB (retrieval), selects questions from a fixed candidate set, maps free text
+  and OCR text onto schemas — never decides urgency, never diagnoses.
+- The system's guarantees come from the deterministic layers; the LLM is
+  explicitly treated as unreliable and always has a safe fallback.
+
+10.4 Expert-system limitations (applicable)
+-------------------------------------------
+Knowledge-base completeness is bounded (95 conditions; some gradual-onset
+conditions deliberately excluded); the rules encode judgement calls that have
+NOT been reviewed by a veterinarian (documented in the code — bloat/GDV
+combination, puppy-vomiting age gate, bite-exposure severity); the inference
+engine is not general and cannot chain arbitrary rules; and the knowledge base
+is static (updated only by developers).
+
+================================================================================
+SECTION 11 — DATA STRUCTURES AND KNOWLEDGE STORAGE
+================================================================================
+
+11.1 Database tables (SQLAlchemy models + Alembic migrations)
+-------------------------------------------------------------
+| Table / model                 | Module                         | Migration (head chain)      |
+|-------------------------------|--------------------------------|-----------------------------|
+| dogs (Dog)                    | app/dogs/models.py             | 7a1c9f3d5b2e (create dogs)  |
+| visits (VeterinaryVisit)      | app/visits/models.py           | 9f3e5d7b1c2a                |
+| visit_documents (VisitDocument)| app/visits/models.py           | 9f3e5d7b1c2a                |
+| visit_audit (VisitAuditEntry) | app/visits/models.py           | 9f3e5d7b1c2a                |
+| medications (Medication)      | app/medications/models.py      | 1d8c4a2e6f9b                |
+| assessments (Assessment)      | app/assessments/models.py      | 6b2d8e4a0f3c                |
+| document_scans (DocumentScan) | app/scans/models.py            | 4c8f2a9e6d1b                |
+| scan_pages (ScanPage)         | app/scans/models.py            | 4c8f2a9e6d1b                |
+| extractions (Extraction)      | app/extractions/models.py      | b7e3d9f2a1c4                |
+|   (+extractions.visit_id)     |                                | 8f4d2c6a1e9b (add visit_id) |
+| veterinarians (Veterinarian)  | app/veterinarians/models.py    | e5a7c3d9f1b4                |
+| vet_reviews (VetReview)       | app/veterinarians/models.py    | e5a7c3d9f1b4                |
+| treatment_outcomes (TreatmentOutcome) | app/veterinarians/models.py | e5a7c3d9f1b4             |
+|   (+visits.veterinarian_id)   | app/visits/models.py           | e5a7c3d9f1b4                |
+| vet geocode/clinic cache      | app/vet/models.py              | 5fdd28feb7ee                |
+| baseline (empty)              | —                              | c05eaefd4197                |
+
+11.2 Key structures and relationships
+-------------------------------------
+- Dog: UUID `id` (PK), `login_id` (unique), `password_hash` + `password_salt`
+  (hex), profile fields (`name`, `breed`, `date_of_birth`, `sex`, `weight_kg`,
+  `allergies`, `medical_conditions`), timestamps.
+- Every dog-scoped table carries a `dog_id` FK to `dogs.id` (indexed), and
+  every `_get_owned_*` helper 404s on cross-dog access.
+- VeterinaryVisit: full visit fields (vet name/clinic/contact/registration id,
+  visit date/time, reason, symptoms, `diagnosis` (confirmed only), findings,
+  tests, treatments, follow-up), plus `source` (manual_entry /
+  document_extraction) and `verification_status` (verified/unverified), and
+  (Task 3.5) a nullable `veterinarian_id` FK.
+- VisitDocument: durable on-disk document (UUID-derived path in `documents/`),
+  with `sha256` for content-hash dedup (duplicate upload → 409).
+- VisitAuditEntry: JSON snapshot on every visit create/update (audit trail).
+- Medication: name (as written) + normalized/brand name, strength, dosage
+  amount/unit, route, frequency, duration, start/end dates, instructions,
+  warnings, `status` (active/completed/discontinued/unconfirmed), `source`,
+  `verification_status`, `visit_id`, `source_document_id`.
+- Assessment: saved AI result (`source="ai_assessment"`,
+  `verification_status="unconfirmed"`, `urgency`, `present_symptoms`); NO
+  `diagnosis` field — structurally unable to overwrite a confirmed diagnosis.
+- DocumentScan + ScanPage: per-page OCR text, confidence, `unreadable` flag.
+- Extraction: JSON `data` (the `ExtractionData`), `status`, `visit_id` (set on
+  first confirm → idempotent), links to its scan.
+- Veterinarian: identity + clinic fields with SEPARATE
+  `identity_verification_status` and `clinic_verification_status`.
+- VetReview: six rating dimensions + written review, `dog_id` + optional
+  `visit_id` (distinguishes owner-with-recorded-visit), never stores contact
+  details.
+- TreatmentOutcome: `outcome` (improved/unchanged/worsened/returned/
+  treatment_changed/follow_up_required/unknown), `visit_id`, `dog_id`,
+  `reported_at` (separate from `created_at` so multiple follow-ups are
+  possible), comments.
+
+11.3 The EvidencePacket (inference-time, not stored)
+----------------------------------------------------
+`app/schemas/evidence.py` `EvidencePacket` is the single contract crossing the
+CV/LLM boundary. Sub-models: `ImageQuality`, `Detection` (with `BoundingBox`,
+`SpeciesGuess`), `Segmentation`, `Pose` (with `Keypoint`), `Morphometrics`,
+`Appearance` (with `ColourRegion`), `DepthInfo`, `BreedPrediction` (with
+`BreedCandidate`), `FeatureAgreement`. Rules enforced: `extra="forbid"`
+(typos fail loudly), no image data ever, and "unmeasured is None, never zero,
+never a guess". `SCHEMA_VERSION = "1.0"`. The JSON Schema is exported
+(`scripts/export_schema.py`) to `shared/evidence_packet.schema.json` and
+generated into `frontend/src/types/evidence.ts` (never hand-edited).
+
+11.4 Stored data vs. transient inference data
+---------------------------------------------
+- STORED (durable): dog profiles, visits, documents, medications, assessments,
+  scans/pages, extractions, veterinarians, reviews, outcomes, vet cache.
+- TRANSIENT (during inference, not persisted): the `EvidencePacket`, the
+  `TriageSession` state, the `ExtractionData` before confirm, the condition/
+  embedding caches.
+- EPHEMERAL (swept): uploaded photos in `uploads/` (TTL sweeper + delete
+  control).
+
+11.5 Validation, dedup, provenance
+----------------------------------
+- Pydantic v2 validation on all request/response schemas; `extra="forbid"` on
+  the packet.
+- Content-hash dedup: document uploads (409 on duplicate sha256).
+- Provenance: every significant fact carries `source` + `verification_status`
+  (Rule 7), distinguishing veterinarian-confirmed / document-extracted /
+  owner-reported / AI-generated / owner-reported-outcome.
+- Data minimisation: clinic contact details and credentials are deliberately
+  omitted from the AI context (`app/assessments/context.py`).
+
+================================================================================
+SECTION 12 — VETERINARY DISCOVERY AND LOCATION HANDLING
+================================================================================
+
+12.1 How location is obtained
+-----------------------------
+GPS-first, manual fallback: the browser's geolocation API is requested first
+(only from a real user click); if denied/unavailable, the owner types an
+area/address. Coordinates are never sent in a URL — the endpoints are POST
+(`POST /vet/geocode`, `POST /vet/clinics`) for privacy (Task 3.6/privacy
+requirement).
+
+12.2 Geocoding / mapping services
+---------------------------------
+OpenStreetMap's Nominatim (geocoding) and Overpass (POI search), both free and
+keyless. This is the ONLY outbound network call in the backend and is
+consent-gated. Implemented in `app/vet/osm_provider.py` (`OSMLocationProvider`).
+Because `httpx` does not honour `SSL_CERT_FILE`/`REQUESTS_CA_BUNDLE` (and
+Norton's TLS interception breaks AIA chain-building), the provider uses the
+`truststore` package to defer TLS verification to the OS (verified fix,
+`PROJECT_STATE.md` §3.6).
+
+12.3 Veterinary data source
+---------------------------
+OpenStreetMap POI data (Overpass), not a local dataset and not AI-generated.
+Real clinics around Mumbai were found live during development (the chosen
+target region). Coverage is adequate but not comprehensive; it is third-party
+data with the usual OSM completeness/currency limits.
+
+12.4 Distance, filtering, ranking
+---------------------------------
+- Distance: `app/vet/geo.haversine_km()` (great-circle).
+- Filtering/search: Overpass query with a progressive radius ladder 5 → 15 →
+  50 km (`find_veterinary()`), with retry/backoff on 429/502/503/504.
+- Ranking: `app/vet/ranking.rank_clinics()` — emergency-capable clinics first
+  (when urgency demands it), then nearest distance, then completeness
+  (address/phone/website/hours) as a tiebreaker.
+- Opening hours: `app/vet/opening_hours.py` — a hand-written safe-subset
+  parser; anything it cannot parse confidently returns `None` (unknown, never
+  a guess).
+
+12.5 Network, caching, freshness, limitations
+---------------------------------------------
+- Network required (not offline). Rate-limited (`app/vet/rate_limiter.py`,
+  minimum-interval limiter suited to single-user).
+- Cached: `app/vet/cache.py` + `app/vet/models.py` (geocode + clinic search),
+  via a real Alembic migration (5fdd28feb7ee).
+- Limitations: third-party OSM data can be stale/incomplete; the public
+  Overpass instance rate-limits; coordinates are rounded at every boundary that
+  leaves the process. NOT a local AI "discovery" — an external mapping service.
+
+================================================================================
+SECTION 13 — PRESCRIPTION READING AND MEDICAL RECORD PROCESSING
+================================================================================
+
+13.1 OCR and document parsing — implemented (STATUS A)
+------------------------------------------------------
+OCR is implemented (`app/scans/ocr.py` → RapidOCR/PP-OCR on ONNX Runtime) and
+was verified on a synthetic printed prescription on the dev machine (14 lines,
+confidence 0.976–1.000).
+
+13.2 Supported document formats
+-------------------------------
+Image formats only (JPEG, PNG, WebP, GIF, BMP, TIFF, HEIC — magic-byte
+validated). PDF and other non-image documents are REJECTED (422) — the OCR
+pipeline is image-based; PDF ingestion is a possible later addition. Multi-page
+is supported as multiple images (list[UploadFile], up to 20 pages), one
+`ScanPage` per image.
+
+13.3 OCR engine and model
+-------------------------
+RapidOCR (PaddleOCR PP-OCR on ONNX Runtime): `PP-OCRv6_det_small` (detection),
+`ch_ppocr_mobile_v2.0_cls_mobile` (angle classification),
+`PP-OCRv6_rec_small` (recognition). CPU-only inference. Lazy-imported so the
+test suite can stub it.
+
+13.4 Image preprocessing
+------------------------
+Standard PIL/NumPy decode to RGB (`ocr_document`); no custom denoising/
+deskewing beyond what PP-OCR's own pipeline does. No crop/rotate UI (documented
+as not-yet-implemented; page removal IS supported).
+
+13.5 Text extraction → local LLM → structured fields
+----------------------------------------------------
+`app/extractions/extractor.py`:
+  - `extract_fields()` sends OCR text + a JSON schema (`_RESPONSE_SCHEMA`,
+    35 fields across vet/clinic, patient, clinical, medication, review groups)
+    to `qwen2.5:3b-instruct-q4_K_M` via `OllamaClient.generate(format_schema=…)`;
+    the result is re-validated against `ExtractionData`.
+  - `deterministic_fill()` recovers labelled header fields (veterinarian,
+    phone, date, patient, diagnosis, follow-up, clinic, address) the LLM
+    dropped — a hybrid fallback that only fills empty fields, never overrides.
+  - `detect_mismatches()` compares patient_name/patient_breed against the dog
+    profile (substring-tolerant) and returns fields to flag.
+
+13.6 Structured fields
+----------------------
+Veterinarian name/registration id; clinic name/address/phone/email; visit date;
+document type; patient name/breed/age; reason; symptoms; `diagnosis` (confirmed
+only) vs `differential_diagnoses` (kept separate); examination findings; tests;
+treatments; follow-up; medications (name as written / normalized / brand,
+strength, dosage amount/unit, route, frequency, duration, start/end dates,
+instructions, warnings); `uncertain_fields`.
+
+13.7 Medication extraction safety
+---------------------------------
+Strength is never conflated with dose; missing/ambiguous values stay `None`; a
+medication is activated only when name + dose amount + frequency are complete
+(`_medication_complete`), else `status="unconfirmed"` /
+`verification_status="unverified"`. No dose is ever inferred from the dog's
+weight (master prompt Rule; system prompt states it explicitly).
+
+13.8 Confidence / uncertainty handling
+--------------------------------------
+Per-page OCR confidence and an `unreadable` flag; LLM `uncertain_fields`
+surfaced for review; a medication activation gate; document-to-dog mismatch
+blocking. Handwriting is NOT claimed reliable — clearly printed/clean text is
+what was measured.
+
+13.9 User confirmation
+----------------------
+A review screen (`ExtractionReviewPage.tsx`) shows the original document beside
+grouped editable fields; the owner edits, confirms, or cancels. Nothing is
+auto-saved (Rule 6: extraction ≠ verification).
+
+13.10 Record persistence
+------------------------
+`app/extractions/save.save_confirmed_extraction()` persists, in one
+transaction: the `VeterinaryVisit`, each page as a `VisitDocument`, the
+`Medication` rows, and the `Extraction` confirmed stamp (idempotent via
+`visit_id`).
+
+13.11 Error handling
+--------------------
+Unreachable LLM → 503 "enter details by hand"; malformed LLM JSON → empty
+extraction (unknown stays unknown); missing page file → skipped with a warning;
+document-to-dog mismatch → recoverable 409 (nothing silently discarded);
+duplicate document → 409 (content hash).
+
+13.12 Planned vs. implemented
+-----------------------------
+Implemented: OCR, structured extraction, review, verified saving, provenance.
+Not implemented (documented): crop/rotate; PDF/multi-page-as-PDF; handwriting
+reliability; automated identity/KYC verification of veterinarians.
+================================================================================
+SECTION 14 — TESTING AND EVALUATION
+================================================================================
+
+14.1 The environment caveat (read first)
+-----------------------------------------
+This inspection machine does NOT have the full runtime: the Python virtual
+environment, the downloadable CV weights (`backend/.cache/`), the Stanford
+Dogs dataset, and a running Ollama are absent. The trained breed checkpoint
+(`models/breed_classifier/`) IS present, but cannot be executed without the
+venv/weights. Therefore:
+
+- LOGIC-layer tests (auth, records, triage rules, extraction validation,
+  matching, ranking, geo) run and pass here — 388 passed, 6 skipped
+  (`pytest tests/ --noconftest --continue-on-collection-errors`).
+- ML/OCR/LLM INFERENCE was verified on the original development machine and is
+  cited from in-repo evidence; it could NOT be re-run here. 31 tests require
+  the full stack and report collection errors here (not application failures).
+  Full breakdown: `TEST_REPORT.md` §5.
+
+14.2 Unit / integration / functional tests (passing on this machine)
+--------------------------------------------------------------------
+| Area                                    | Test file(s)                     | Pass |
+|-----------------------------------------|----------------------------------|------|
+| Dog auth + profiles                     | test_dogs.py                     | 14   |
+| Vet visits + documents + audit          | test_visits.py                   | 10   |
+| Medications                             | test_medications.py              | —    |
+| Saved AI assessments                    | test_assessments.py              | 8    |
+| Shared medical context                  | test_medical_context.py          | 9    |
+| Triage safety (43 scenarios)            | test_triage_safety.py            | 43   |
+| Triage state machine / ontology / conditions / question selector / output filter / assessment / breed context / text extraction | test_triage_*.py | — |
+| Extractions (schema/validation)         | test_extractions.py              | 15   |
+| Extraction → save                       | test_extraction_save.py          | 8    |
+| Document scans                          | test_scans.py                    | 14   |
+| Veterinarians / reviews / outcomes      | test_veterinarians.py            | 15   |
+| Vet locator logic (geo/ranking/hours/rate-limit) | test_vet_geo/ranking/opening_hours/rate_limiter.py | — |
+| Breed decision rule                     | test_part6_breed_decision.py     | —    |
+| Evidence schema                          | test_evidence_schema.py          | —    |
+| LLM never sees image (protected)        | test_llm_guard.py                | —    |
+
+Totals (this machine): **388 passed, 6 skipped**; the protected suites
+(`test_triage_safety` 43 scenarios + `test_llm_guard`) total **115 passed**.
+
+14.3 Model inference / evaluation (verified on the dev machine, cited)
+----------------------------------------------------------------------
+- Breed classifier (held-out test split, n=3005, touched once): **86.8% top-1,
+  96.2% top-3, 97.2% top-5, macro-F1 0.8645, ECE 0.0286, OOD AUROC 0.9818**
+  (`docs/part6_final_test_report.json`, `MODEL_CARD.md`).
+- Detection/segmentation (45-image labelled COCO set): precision 1.000,
+  recall 1.000, mean mask IoU 0.870 (`docs/part3_measurements.md`).
+- OCR (synthetic printed prescription): 14/14 lines, confidence 0.976–1.000
+  (`scripts/ocr_test.py`, `ARCHITECTURE.md` §6.1).
+- LLM extraction: 3B model returned schema-valid structured JSON with correct
+  values and no fabricated data (`scripts/llm_extract_test.py`).
+- Full pipeline latency: ~0.80 s median; ~950 MB resident VRAM, ~73 MB after
+  release (measured, `PROJECT_STATE.md` §3.8).
+- 678 tests passed on the dev machine during the Part 9 expansion
+  (full-suite, cited); the repo documents ~640 tests total in `SETUP.md` §7.
+
+14.4 Known failures / unverified behaviour
+------------------------------------------
+- 31 tests cannot run here (environment gap, not defects) — see `TEST_REPORT.md` §5.
+- 6 skips are correct (1 no-CUDA pipeline test; 5 Ollama-live tests).
+- Body-proportion/posture measurement (Part 4) does not work reliably on real
+  photos (0/31 measurable) — a known, documented deferral.
+- No formal AI accuracy evaluation beyond the breed classifier's harness;
+  there is no accuracy metric for the triage conversation (its correctness is
+  argued via the deterministic safety rules + 43-scenario harness, not a
+  numeric accuracy figure).
+- The OOD/rejection set (14 images) and the ~200-photo real-world set remain
+  smaller than the project's own targets.
+
+14.5 Suggested future evaluation (for the report's "future work")
+-----------------------------------------------------------------
+Expand the OOD set (wolves/foxes/plush toys/statues); gather the ~200-photo
+real-world breed set; obtain veterinarian review of the red-flag judgement
+calls; measure free-text extraction recall against a labelled corpus; verify
+handwriting OCR against representative handwritten prescriptions (currently
+unclaimed).
+
+================================================================================
+SECTION 15 — PRIVACY, SAFETY AND LIMITATIONS
+================================================================================
+
+15.1 Local vs. remote
+---------------------
+Processing is local-first: CV (GPU), LLM (Ollama), embeddings, OCR (CPU), and
+the SQLite DB all run on the machine. The ONLY external data transmission is
+the consent-gated OpenStreetMap Nominatim/Overpass lookup (and one-time model
+downloads from HuggingFace Hub). No cloud inference. (This is the designed and
+documented posture; local inference was verified on the dev machine.)
+
+15.2 What is transmitted externally
+-----------------------------------
+- Vet locator: a geocoding query (text) or coordinates, to OSM — only after
+  the user initiates it; coordinates are rounded at the boundary.
+- Nothing else: no image, no medical record, no document, no prompt is sent to
+  any external AI provider.
+
+15.3 Image isolation (the core guarantee)
+-----------------------------------------
+The LLM never sees an image — enforced at type, runtime, and test level
+(`app/llm/guard.py`, `tests/test_llm_guard.py`). OCR is the only component that
+sees pixels, and it is a separate, local stage.
+
+15.4 Authentication and access control
+--------------------------------------
+Each dog is its own login (`login_id` + password). Passwords are salted
+PBKDF2-HMAC-SHA256 (240,000 iterations); bearer tokens are HMAC-SHA256-signed
+dog UUIDs, verified statelessly. Every dog-scoped route resolves the dog from
+the token (`get_current_dog`); no route accepts a client-supplied dog id;
+cross-dog access 404s at the data layer. LIMITATION (documented in
+`app/dogs/security.py`): tokens have no expiry/revocation — a local dev model
+to revisit before public deployment. The committed default token secret is
+insecure-by-design and must be replaced in any real deployment.
+
+15.5 Data storage and deletion
+------------------------------
+Ephemeral uploads (`uploads/`) are TTL-swept and deletable (a "delete" control
+removes image, overlay, and result mid-analysis). Durable documents
+(`documents/`) are preserved for the owner's records and never swept.
+Only `session_store.save` may create a session directory (so a background
+pipeline cannot resurrect a deleted photo). Database is local SQLite.
+
+15.6 Medical uncertainty and incorrect-prediction risk
+------------------------------------------------------
+- Deterministic red-flag floor: a low disease probability can NEVER override an
+  emergency warning (the red-flag engine runs first and alone; `escalate_only`
+  forbids lowering).
+- Output filter (`app/triage/output_filter.py`) blocks drug+dosage pairings,
+  definitive-diagnosis phrasing, and delay-care advice while a red flag is
+  active; guarantees a non-blank disclaimer.
+- Explanations are framed as "possible" (the schema's `certainty` field is a
+  fixed "possible" literal — no field exists for a confident diagnosis).
+- Breed calls are calibrated with open-set rejection and a mixed-breed
+  heuristic; an "insufficient evidence" first-class result exists rather than
+  a forced guess.
+- Saved assessments are structurally unconfirmed (`source="ai_assessment"`,
+  `verification_status="unconfirmed"`, no diagnosis field).
+
+15.7 Prescription OCR errors
+----------------------------
+Handwriting not claimed; low-confidence/unreadable pages flagged; ambiguous
+medications stay unconfirmed until the owner reviews; strength vs. dose kept
+separate; document-to-dog mismatch blocks the save.
+
+15.8 Location/clinic data limitations
+-------------------------------------
+Third-party OSM data (stale/incomplete possible); network required; rate
+limits; no independent verification of clinic details.
+
+15.9 Implemented vs. recommended protections
+--------------------------------------------
+IMPLEMENTED: image isolation, per-dog auth + data-layer isolation, ephemeral
+vs. durable storage split, deterministic safety floor, output filter, provenance
+tags, review-anonymization (public reviews strip `dog_id`/`visit_id`), consent
+gating, rate limiting, coordinate rounding.
+RECOMMENDED (documented, not yet done): token expiry/revocation, a real token
+secret, automated veterinarian identity verification, expanded OOD/real-world
+evaluation sets, veterinarian review of rule judgement calls.
+
+================================================================================
+SECTION 16 — MAPPING BETWEEN AI CONCEPTS AND THE ACTUAL PROJECT
+================================================================================
+
+| CONCEPT | IMPLEMENTATION STATUS | EVIDENCE IN PROJECT | ACTUAL ROLE | EXPLANATION / RELEVANCE |
+|---|---|---|---|---|
+| Intelligent agent | PARTIAL | `triage/state_machine.py` TriageSession; `question_selector.py` | Stateful, goal-directed conversation | Triage is the only agent-like component; CV/OCR are reactive pipelines |
+| Environment (task environment) | PARTIAL | triage: owner + symptoms | Partially observable, sequential | Owner-reported data only; no independent sensors |
+| Rationality / utility | PARTIAL | `red_flags.py` "over-triage preferred to under-triage" | Safety-biased decision floor | Deliberate asymmetric loss, not a formal utility function |
+| Modelling / inference | PRESENT | `evidence.py` EvidencePacket; `red_flags.py` | Structured inference + rule evaluation | Hybrid: learned (CNN) + symbolic (rules/KB) |
+| Learning | PARTIAL | `train_breed_finetune.py`; `colour.py` k-means | Supervised transfer learning + unsupervised clustering | Only the breed CNN is trained; no online learning |
+| Deep learning | PRESENT | RT-DETR, SAM 2.1, ViTPose+, ConvNeXt-Tiny, embeddings | Perception + classification + retrieval | Inference-only except ConvNeXt-Tiny |
+| Uninformed search (BFS/DFS/UCS) | NOT FOUND | — | — | No graph search anywhere |
+| Informed search (greedy/A*) | NOT FOUND | — | — | Clinic lookup is filter+sort, not A* |
+| Hill climbing / local maxima | NOT FOUND | — | — | Only a theoretical comparison (e.g. the Part-4 tuning dead-end) |
+| Genetic algorithms | NOT FOUND | — | — | None |
+| Minimax / alpha-beta | NOT FOUND | — | — | No adversarial search |
+| Propositional / FOL logic | NOT FOUND | `red_flags.py` (hand-coded, not FOL) | — | Rules are Python conditionals, not a logic engine |
+| Forward chaining | PARTIAL | `red_flags.py` evaluate_red_flags | Rule evaluation over present facts | Hand-coded forward rule evaluation |
+| Backward chaining / resolution | NOT FOUND | — | — | None |
+| Knowledge representation | PRESENT | `ontology.py` (41 symptoms); `conditions.py` (95 conditions) | Curated fact base + enums | Declarative, hand-authored, not learned |
+| Rule engine | PARTIAL | `red_flags.py`; `breed_decision.py`; `output_filter.py` | Deterministic decision rules | Hard-coded functions, not a generic engine |
+| Constraint satisfaction (CSP) | NOT FOUND | — | — | Clinic lookup is filtering/sorting, not CSP |
+| Backtracking / propagation | NOT FOUND | — | — | None |
+| Optimization (offline) | PARTIAL | `calibrate_breed_classifier.py` (LBFGS); `tune_ood_rejection.py` (sweep) | Calibration + threshold selection | Training-time only, not runtime decisions |
+| Supervised classification | PRESENT | ConvNeXt-Tiny (120 breeds) | Breed ID | Fine-tuned; 86.8% test top-1 |
+| Decision trees | NOT FOUND | — | — | No tree model deployed |
+| Unsupervised learning | PRESENT | `cv/colour.py` k-means (CIELAB) | Coat-colour clustering | Feature extraction at inference |
+| K-means | PRESENT | `cv/colour.py` | Colour region segmentation | Real clustering, then merged by vocabulary |
+| Expert system | PARTIAL (hybrid) | KB + rules + explanation + UI | Hybrid expert-system + ML + LLM | See Section 10 |
+| Knowledge acquisition | PARTIAL | manually authored conditions | Developer curation | No automated acquisition |
+| Uncertainty handling | PRESENT | None=unmeasured; calibrated probs; OOD energy; confidence | Confidence & open-set rejection | Central to the design |
+
+For each "NOT FOUND" row, the report writer should present it as a theoretical
+comparison or a candidate future technique, NOT as an implemented feature.
+
+================================================================================
+SECTION 17 — VERIFIED FACTS FOR THE REPORT WRITER
+================================================================================
+
+Confirmed application capabilities (with evidence)
+---------------------------------------------------
+- Breed identification from a photo via CV pipeline; 86.8% top-1 / ECE 0.029 /
+  OOD AUROC 0.982 on the held-out test split. Evidence: `MODEL_CARD.md`,
+  `docs/part6_final_test_report.json`, `app/cv/breed_classifier.py`,
+  `app/cv/breed_decision.py`.
+- Detection (RT-DETR) + segmentation (SAM 2.1): precision/recall 1.000, mask
+  IoU 0.870. Evidence: `docs/part3_measurements.md`, `app/cv/detector.py`,
+  `app/cv/segmenter.py`.
+- Adaptive triage conversation with a deterministic red-flag/urgency floor.
+  Evidence: `app/triage/red_flags.py`, `state_machine.py`,
+  `question_selector.py`, `assessment.py`; `test_triage_safety.py` (43
+  scenarios, 100% detection).
+- 95-condition knowledge base + 41-symptom ontology + semantic retrieval.
+  Evidence: `app/triage/conditions.py` (95 `Condition` rows, verified by
+  count), `ontology.py`, `embeddings.py`.
+- Per-dog authentication (PBKDF2 + HMAC tokens) and data-layer isolation.
+  Evidence: `app/dogs/security.py`, `app/dogs/models.py`, `test_dogs.py` (14).
+- Veterinary visit history, medications, saved assessments. Evidence:
+  `app/visits/`, `app/medications/`, `app/assessments/`; respective tests.
+- Shared medical context (`gather_dog_context`). Evidence:
+  `app/assessments/context.py`, `test_medical_context.py` (9).
+- Document scanning + OCR (RapidOCR/PP-OCR) + LLM structured extraction +
+  verified save. Evidence: `app/scans/ocr.py`, `app/extractions/extractor.py`,
+  `save.py`; `test_scans.py` (14), `test_extractions.py` (15),
+  `test_extraction_save.py` (8).
+- Veterinarian profiles, ratings, treatment outcomes, effectiveness summary.
+  Evidence: `app/veterinarians/`; `test_veterinarians.py` (15).
+- Vet clinic lookup via OSM. Evidence: `app/vet/osm_provider.py`,
+  `ranking.py`, `geo.py`.
+
+Actual AI techniques (verified)
+-------------------------------
+Supervised transfer learning (ConvNeXt-Tiny fine-tune); temperature-scaling
+calibration; energy-based open-set rejection; a DINOv2 frozen-feature linear
+probe baseline; unsupervised k-means colour clustering; embedding-based
+semantic retrieval; JSON-schema-constrained LLM generation; deterministic
+rule-based inference; k-nearest-neighbour cosine retrieval.
+
+Actual algorithms (verified)
+----------------------------
+`decide()` (ordered rule decision); `evaluate_red_flags`/`compute_urgency_floor`/
+`escalate_only` (rule evaluation); specificity-weighted condition ranking;
+cosine similarity retrieval; haversine distance; temperature-scaled softmax +
+energy score; PBKDF2-HMAC-SHA256; HMAC-SHA256 token signing; content-hash
+(SHA-256) dedup. NO BFS/DFS/A*/minimax/CSP anywhere.
+
+Actual model architecture and runtime
+-------------------------------------
+ConvNeXt-Tiny (120 classes), PyTorch 2.13+cu126/CUDA, RTX 3060 Laptop 6 GB
+(5,602 MB usable), phase-exclusive GPU lease; Ollama
+`qwen2.5:3b-instruct-q4_K_M` + `nomic-embed-text`; RapidOCR PP-OCR on ONNX
+Runtime (CPU).
+
+Actual datasets (known)
+-----------------------
+Stanford Dogs (120 breeds, 20,360 deduplicated images after dropping 220
+duplicates/mislabels), frozen 70/15/15 splits (14,211/3,098/3,051),
+preprocessed through the real detection→segmentation→crop path (20,113 kept).
+Evidence: `DATASET_CARD.md`. (The dataset files are NOT present in this copy;
+re-fetched by `scripts/fetch_breed_dataset.py` if needed.)
+
+Actual data flow
+----------------
+Section 4 (four pipelines), with class/function/file names.
+
+Actual technologies
+-------------------
+Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, SQLite, PyTorch,
+transformers, timm, onnxruntime, rapidocr, structlog; React 19, TypeScript,
+Vite; Ollama; OpenStreetMap (Nominatim/Overpass) via truststore/httpx.
+
+Actual test results
+-------------------
+388 logic tests pass on this machine; 115 protected tests pass; 31 tests
+require the full stack (absent here) and were verified on the dev machine.
+Breed 86.8% test top-1 (cited, not re-run here). See Section 14.
+
+Important limitations (verified)
+--------------------------------
+LLM never sees the image; no token expiry/revocation; 3B model (weakest at
+free-text extraction); body-proportion measurement deferred; handwriting OCR
+unclaimed; OOD/real-world sets under target; owner-reported outcomes are not
+clinical evidence; vet lookup needs network + third-party data.
+
+Features still under development
+--------------------------------
+Task 2.2 (navigation) IN PROGRESS; Part 7 (breed feature database) not started;
+Part 8 (LLM verification agent) not started; Part 11 (Track A/B join) not
+started; expanded OOD/real-world evaluation pending real photos.
+
+================================================================================
+SECTION 18 — GLOSSARY AND EXPLANATION GUIDE
+================================================================================
+
+EvidencePacket — the single, versioned, structured data bundle (no pixels) that
+crosses the CV/LLM boundary; defined in `app/schemas/evidence.py`.
+
+PipelineStage / PipelineContext — the contract every CV stage implements and the
+carrier object that accumulates per-stage results (`app/pipeline/base.py`,
+`context.py`).
+
+ModelManager / GPU lease — `app/pipeline/model_manager.py`; enforces phase
+exclusivity so the CV stack and the LLM are never VRAM-resident at once (6 GB
+card).
+
+LLM image-isolation guard — `app/llm/guard.py`; recursively rejects image
+bytes, data URIs, base64 blobs, image paths, and multimodal keys from every
+outbound LLM payload, and refuses vision-model tags.
+
+OllamaClient — `app/llm/client.py`; async HTTP wrapper over local Ollama;
+`generate()` supports JSON-schema-constrained output (`format_schema`);
+`embed()` returns vectors; every call guarded.
+
+RT-DETR — Real-Time DEtection TRansformer; the object detector (finds the dog).
+
+SAM 2.1 — Segment Anything Model 2.1; the segmenter (isolates the dog).
+
+ViTPose+ / AP-10K — vision-transformer pose estimator with a mixture-of-experts
+head; `dataset_index=3` selects the AP-10K animal-keypoint expert (17 animal
+landmarks), because the checkpoint's own label map describes COCO humans.
+
+ConvNeXt-Tiny — the fine-tuned 120-breed CNN classifier (the only model trained
+in this repo).
+
+Temperature scaling — single-scalar post-hoc calibration (T=0.7238) that
+reshapes softmax confidence to match empirical accuracy (Guo et al. 2017).
+
+Energy score / OOD — `E(x) = -T·logsumexp(logits/T)`; a calibrated
+out-of-distribution score (Liu et al. 2020); a high score means "not like any
+known breed", used for open-set rejection.
+
+BreedDecision — CONFIDENT / PROVISIONAL / INSUFFICIENT_EVIDENCE; the output of
+the ordered decision rule in `app/cv/breed_decision.py`.
+
+Mixed-breed heuristic — `is_possible_mixed_breed()`; flags a flat probability
+spread across different FCI groups as weak purebred evidence (most real dogs
+are mixed; no dataset contains them).
+
+Symptom ontology — the fixed 41-symptom vocabulary (`app/triage/ontology.py`)
+the conversation is built from; each has a body system and a severity weight.
+
+Red-flag engine / urgency floor — `app/triage/red_flags.py`; deterministic
+rules that set a floor the LLM may escalate above but never below
+(`escalate_only`).
+
+Condition knowledge base — 95 hand-authored canine conditions
+(`app/triage/conditions.py`), used for grounded retrieval, never a diagnosis.
+
+Semantic retrieval / embeddings — `nomic-embed-text` vectors matched by cosine
+similarity (`app/triage/embeddings.py`) to surface conditions from free text.
+
+Output filter — `app/triage/output_filter.py`; blocks drug+dosage pairings,
+definitive-diagnosis phrasing, and delay-care advice (while a red flag is
+active); guarantees a disclaimer.
+
+RapidOCR / PP-OCR — the on-device OCR engine (PaddleOCR's PP-OCR detection/
+classification/recognition models on ONNX Runtime), CPU-only, printed-text
+oriented.
+
+Deterministic fill — `app/extractions/extractor.py` `deterministic_fill()`; a
+hybrid fallback that reads clearly-labelled header fields the LLM dropped,
+filling only empty fields.
+
+Verified save — `app/extractions/save.py` `save_confirmed_extraction()`; the
+single transaction that turns a confirmed extraction into visit + documents +
+medications.
+
+Provenance — the `source` + `verification_status` pair carried by every
+significant fact (veterinarian-confirmed / document-extracted / owner-reported /
+AI-generated / owner-reported-outcome).
+
+gather_dog_context — `app/assessments/context.py`; the single shared medical
+context (profile, recent visits, current medications, recent assessments) handed
+to AI Assist, each fact provenance-labelled and bounded to recent records.
+
+Nominatim / Overpass — OpenStreetMap's geocoding and POI-query services, the
+only external API the backend calls (consent-gated, rate-limited, cached).
+
+PBKDF2-HMAC-SHA256 / HMAC token — the password-hashing and bearer-token scheme
+in `app/dogs/security.py` (240,000 iterations; tokens are signed dog UUIDs).
+
+================================================================================
+END OF REFERENCE
+================================================================================

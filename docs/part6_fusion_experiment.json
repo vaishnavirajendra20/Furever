@@ -1,0 +1,11 @@
+{
+  "base_checkpoint": "convnext_tiny_finetuned.pt",
+  "arch": "convnext_tiny.fb_in22k_ft_in1k",
+  "feature_vector_length": 80,
+  "train_n": 14049,
+  "val_n": 3059,
+  "epochs": 8,
+  "fusion_val_top1": 0.8666,
+  "base_val_top1_same_rows": 0.8679,
+  "delta": -0.0013
+}
