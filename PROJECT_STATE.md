@@ -6,18 +6,18 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 1 — Product contract and architecture reset
-- **Status:** In progress — product contract drafted; architecture/API review and verification remain.
-- **Last completed part:** None
-- **Next action:** run protected safety tests in an environment with Python 3.12 and the backend dependencies; then finish Part 1 verification and record completion.
-- **Last updated:** 2026-10-28
+- **Current part:** Part 2 — Shared registry data model and migrations
+- **Status:** Ready to start
+- **Last completed part:** Part 1 — Product contract and architecture reset
+- **Next action:** inspect current SQLAlchemy models and Alembic migrations, then design the shared registry dog and separate contributor identity schema.
+- **Last updated:** 2026-10-29
 
 ## Part completion ledger
 
 | Part | Name | Status | Commit | Notes |
 |---:|---|---|---|---|
-| 1 | Product contract and architecture reset | In progress | — | Draft in `PRODUCT_CONTRACT.md`; verification pending. |
-| 2 | Shared registry data model and migrations | Not started | — | |
+| 1 | Product contract and architecture reset | Complete | pending | Contract and architecture/API review recorded in `PRODUCT_CONTRACT.md`; protected safety suite: 126 passed, 531 deselected. |
+| 2 | Shared registry data model and migrations | Ready | — | |
 | 3 | Street-dog photo ingestion and sighting workflow | Not started | — | |
 | 4 | Dog re-identification MVP | Not started | — | |
 | 5 | Human confirmation and identity confidence | Not started | — | |
@@ -51,8 +51,9 @@ part so the current position and completed work travel with the repository to ev
 
 - **Baseline reviewed:** current `dogs` model combines dog profile fields and login credentials; visits, medications, and assessments are dog-scoped. CV, triage, OCR, and vet lookup already exist.
 - **Deliverable drafted:** `PRODUCT_CONTRACT.md` includes brief, glossary, feature disposition, role boundaries, data provenance, initial threat model, system diagram, and photo-to-profile acceptance scenario.
-- **Verification:** API/architecture review completed against `backend/app/main.py`, `backend/app/dogs/models.py`, `backend/app/api/dogs.py`, `backend/app/assessments/models.py`, `backend/app/visits/models.py`, and `backend/app/medications/models.py`. Routes and current dog-scoped ownership support the documented migration direction. `git diff --check` passed. Protected safety tests not run: this checkout has no backend `.venv` and `py -0p` reports no installed Python interpreters.
-- **Last updated:** 2026-10-28
+- **Verification:** API/architecture review completed against `backend/app/main.py`, `backend/app/dogs/models.py`, `backend/app/api/dogs.py`, `backend/app/assessments/models.py`, `backend/app/visits/models.py`, and `backend/app/medications/models.py`. Routes and current dog-scoped ownership support the documented migration direction. `git diff --check` passed. Protected tests: `HF_HUB_OFFLINE=1 .venv\\Scripts\\python.exe -m pytest -m protected --ignore tests/test_triage_ollama_live.py --ignore tests/test_vet_live.py` — **126 passed, 531 deselected**.
+- **Completion:** Part 1 acceptance contract, domain glossary, feature disposition, role boundaries, data ownership/provenance, initial threat model, architecture diagram, and vertical-slice acceptance flow are recorded in `PRODUCT_CONTRACT.md`.
+- **Last updated:** 2026-10-29
 
 ## Update procedure for every device
 
