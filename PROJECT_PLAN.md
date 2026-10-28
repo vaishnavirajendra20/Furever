@@ -24,7 +24,7 @@ authoritative plan for the street-dog registry direction.
 Paste or adapt the following at the beginning of a new chat:
 
 > We are working on the Furever project in this repository. Read these files before doing
-> anything: `reference/CLAUDE.md`, `reference/PROJECT_PLAN.md`, `reference/PROJECT_STATE.md`,
+> anything: `CLAUDE.md`, `PROJECT_PLAN.md`, `PROJECT_STATE.md`,
 > and the relevant part below. Do not modify files until you state a concrete plan and
 > identify the part's acceptance criteria. We are building a shared street-dog care
 > registry, not a private pet-profile app.
@@ -47,7 +47,7 @@ Paste or adapt the following at the beginning of a new chat:
 4. Ask only questions that would materially change the design; otherwise choose and record
    a safe default.
 5. Implement the smallest complete slice, then verify it with tests and measured examples.
-6. Update `PROJECT_STATE.md` and the relevant project records, then commit the part.
+6. Update `PROJECT_STATE.md` and this plan's progress checklist, then commit the part.
 
 ### Definition of complete
 

@@ -1,0 +1,56 @@
+# Project State — Furever Street-Dog Registry
+
+This file is the Git-tracked progress ledger. Update it in the same commit as each completed
+part so the current position and completed work travel with the repository to every device.
+
+## Current position
+
+- **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
+- **Current part:** Part 1 — Product contract and architecture reset
+- **Status:** Not started
+- **Last completed part:** None
+- **Next action:** inspect and orient the existing implementation, then begin Part 1.
+- **Last updated:** 2026-10-28
+
+## Part completion ledger
+
+| Part | Name | Status | Commit | Notes |
+|---:|---|---|---|---|
+| 1 | Product contract and architecture reset | Not started | — | |
+| 2 | Shared registry data model and migrations | Not started | — | |
+| 3 | Street-dog photo ingestion and sighting workflow | Not started | — | |
+| 4 | Dog re-identification MVP | Not started | — | |
+| 5 | Human confirmation and identity confidence | Not started | — | |
+| 6 | Registry profile, sightings, and shared history UI | Not started | — | |
+| 7 | Visible-health taxonomy and evidence contract | Not started | — | |
+| 8 | Skin and visible-sign dataset pipeline | Not started | — | |
+| 9 | Visual health screening models | Not started | — | |
+| 10 | Health observations in the dog care passport | Not started | — | |
+| 11 | Safe AI health chatbot | Not started | — | |
+| 12 | Vet, rescue, and emergency escalation | Not started | — | |
+| 13 | Multi-user permissions, privacy, and moderation | Not started | — | |
+| 14 | Full end-to-end integration and data migration | Not started | — | |
+| 15 | Performance, offline resilience, and deployment | Not started | — | |
+| 16 | Evaluation, field pilot, and safety sign-off | Not started | — | |
+| 17 | Accessibility, UX polish, and competition presentation | Not started | — | |
+| 18 | Final release and competition package | Not started | — | |
+
+## Durable decisions and constraints
+
+- The product is a shared street-dog registry and care passport.
+- Dog identity is separate from contributor accounts.
+- Identity matches remain reviewable; uncertain matches can be rejected or marked new.
+- AI health output describes observations and possible concerns, never a confirmed diagnosis.
+- The assistant must not prescribe medication or provide dosage instructions.
+- The LLM receives validated structured observations, never raw images, image bytes, paths,
+  or base64.
+- Every part's implementation, verification result, decision, and commit must be recorded
+  here before moving the current position forward.
+
+## Update procedure for every device
+
+Before starting work, check `git status` and read this file. After finishing a part, update
+the status, commit hash, notes, current part, next action, and date; commit those updates
+with the part's code. Push the commit to the shared remote when the user wants it available
+on other devices. On another device, pull the latest branch before resuming. Do not rely on
+chat history or local-only memory for project progress.
