@@ -20,6 +20,7 @@ from app.extractions import models as _extraction_models  # noqa: F401
 from app.main import app
 from app.medications import models as _medication_models  # noqa: F401
 from app.moods import models as _mood_models  # noqa: F401
+from app.registry import models as _registry_models  # noqa: F401
 from app.scans import models as _scan_models  # noqa: F401
 from app.vet import models as _vet_models  # noqa: F401
 from app.veterinarians import models as _veterinarian_models  # noqa: F401

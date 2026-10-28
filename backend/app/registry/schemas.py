@@ -1,0 +1,67 @@
+"""Validated contracts for registry records.
+
+These contracts deliberately separate a public registry code from internal UUIDs. API
+handlers in later parts can resolve the code, enforce permissions, and only then call the
+repository with a server-resolved ``dog_id``.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RegistryDogCreate(BaseModel):
+    public_code: str = Field(min_length=3, max_length=64, pattern=r"^[A-Z0-9-]+$")
+    display_name: str | None = Field(default=None, max_length=120)
+    breed_guess: str | None = Field(default=None, max_length=120)
+    sex: str | None = Field(default=None, max_length=32)
+    estimated_age: str | None = Field(default=None, max_length=64)
+    distinguishing_marks: str | None = None
+
+
+class RegistryDogRead(RegistryDogCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    sterilization_status: str
+    vaccination_status: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class SightingCreate(BaseModel):
+    observed_at: datetime
+    location_label: str | None = Field(default=None, max_length=160)
+    latitude_approx: float | None = Field(default=None, ge=-90, le=90)
+    longitude_approx: float | None = Field(default=None, ge=-180, le=180)
+    location_precision: str = Field(default="neighborhood", pattern=r"^(neighborhood|district|city)$")
+    notes: str | None = None
+    source: str = Field(default="community_report", min_length=1, max_length=64)
+
+
+class CareEventCreate(BaseModel):
+    event_type: str = Field(min_length=1, max_length=64)
+    summary: str = Field(min_length=1)
+    event_at: datetime | None = None
+    source: str = Field(min_length=1, max_length=64)
+
+
+class ProvenanceRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    source: str
+    verification_status: str
+    created_at: datetime
+
+
+__all__ = [
+    "CareEventCreate",
+    "ProvenanceRead",
+    "RegistryDogCreate",
+    "RegistryDogRead",
+    "SightingCreate",
+]

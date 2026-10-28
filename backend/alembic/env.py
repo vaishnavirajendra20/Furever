@@ -17,16 +17,16 @@ from alembic import context
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# Importing the models package registers every table on Base.metadata.
+# Part 7 adds the breed feature database here.
 from app.assessments import models as assessment_models  # noqa: E402, F401
 from app.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
-
-# Importing the models package registers every table on Base.metadata.
-# Part 7 adds the breed feature database here.
 from app.dogs import models as dog_models  # noqa: E402, F401
 from app.extractions import models as extraction_models  # noqa: E402, F401
 from app.medications import models as medication_models  # noqa: E402, F401
 from app.moods import models as mood_models  # noqa: E402, F401
+from app.registry import models as registry_models  # noqa: E402, F401
 from app.scans import models as scan_models  # noqa: E402, F401
 from app.vet import models as vet_models  # noqa: E402, F401
 from app.veterinarians import models as veterinarian_models  # noqa: E402, F401

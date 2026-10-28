@@ -1,0 +1,115 @@
+"""Shared dog identities and their sourced community reports."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, Float, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base
+
+
+class Contributor(Base):
+    __tablename__ = "contributors"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    display_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    contact_hash: Mapped[str | None] = mapped_column(String, unique=True, nullable=True)
+    role: Mapped[str] = mapped_column(String, nullable=False, default="contributor")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class RegistryDog(Base):
+    __tablename__ = "registry_dogs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    public_code: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
+    display_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    breed_guess: Mapped[str | None] = mapped_column(String, nullable=True)
+    sex: Mapped[str | None] = mapped_column(String, nullable=True)
+    estimated_age: Mapped[str | None] = mapped_column(String, nullable=True)
+    sterilization_status: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
+    vaccination_status: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
+    distinguishing_marks: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class RegistryDogLegacyLink(Base):
+    """Audited link from the original authenticated-dog table to a registry dog."""
+
+    __tablename__ = "registry_dog_legacy_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    registry_dog_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=False, unique=True, index=True
+    )
+    legacy_dog_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("dogs.id"), nullable=False, unique=True, index=True
+    )
+    source: Mapped[str] = mapped_column(String, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class DogAlias(Base):
+    __tablename__ = "dog_aliases"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    alias: Mapped[str] = mapped_column(String, nullable=False)
+    neighborhood: Mapped[str | None] = mapped_column(String, nullable=True)
+    source_contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    __table_args__ = (Index("uq_dog_alias_neighborhood", "dog_id", "alias", "neighborhood", unique=True),)
+
+
+class Sighting(Base):
+    __tablename__ = "sightings"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True, index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    location_label: Mapped[str | None] = mapped_column(String, nullable=True)
+    latitude_approx: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude_approx: Mapped[float | None] = mapped_column(Float, nullable=True)
+    location_precision: Mapped[str] = mapped_column(String, nullable=False, default="neighborhood")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False, default="community_report")
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class DogPhoto(Base):
+    __tablename__ = "registry_dog_photos"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    sighting_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sightings.id"), nullable=True, index=True)
+    contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    storage_key: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    sha256: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    captured_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False, default="community_upload")
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class CareEvent(Base):
+    __tablename__ = "registry_care_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    event_type: Mapped[str] = mapped_column(String, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    event_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
+    verified_by_veterinarian_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("veterinarians.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
