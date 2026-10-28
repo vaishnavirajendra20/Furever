@@ -11,6 +11,11 @@ diagnosing or prescribing.
 **Plan shape:** 3 phases × 6 parts = 18 parts. Every part must be verified, documented,
 and committed before the next part begins.
 
+**Progress tracking:** `PROJECT_STATE.md` is the authoritative cross-device record for the
+active phase and part. Update it whenever a part or phase is completed, and commit the
+update with that work. Do not mark work complete until its acceptance criteria and
+verification pass.
+
 **Current baseline:** the existing project already contains dog detection and segmentation,
 breed classification, dog-scoped medical records, OCR for veterinary documents, symptom
 triage, red-flag safety logic, and nearby-vet lookup. The existing `PROJECT_ROADMAP.md`
@@ -86,6 +91,9 @@ rules are preserved.
 protected safety behavior remains unchanged.
 
 **Dependencies:** current codebase and `PROJECT_STATE.md`.
+
+**Part 1 record:** `PRODUCT_CONTRACT.md` contains the product and architecture contract;
+progress and verification are tracked in `PROJECT_STATE.md`.
 
 ## Part 2 — Shared registry data model and migrations
 
