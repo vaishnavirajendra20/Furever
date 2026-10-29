@@ -18,6 +18,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { ScanPage } from "./pages/ScanPage";
 import { TriagePage } from "./pages/TriagePage";
 import { VetProfilePage } from "./pages/VetProfilePage";
+import { SightingCapturePage } from "./pages/SightingCapturePage";
 
 /**
  * Guards every dog-scoped route. After login the dog's profile is the landing screen;
@@ -53,6 +54,7 @@ export default function App() {
         <ClickPaw size={26} duration={500}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/report" element={<SightingCapturePage />} />
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
                 {/* The authenticated default route is the Dog Profile. The old `/` and

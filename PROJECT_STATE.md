@@ -7,9 +7,9 @@ part so the current position and completed work travel with the repository to ev
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
 - **Current part:** Part 3 — Street-dog photo ingestion and sighting workflow
-- **Status:** Part 2 complete; Part 3 is ready to start.
+- **Status:** Part 3 implementation complete; verification is limited by the current host lacking the project Python runtime.
 - **Last completed part:** Part 1 — Product contract and architecture reset
-- **Next action:** begin Part 3 by connecting photo ingestion to registry sightings; commit only when explicitly requested by the user.
+- **Next action:** run the backend/frontend verification on a machine with the documented runtimes, then commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-29
 
 ## Part completion ledger
@@ -54,6 +54,12 @@ part so the current position and completed work travel with the repository to ev
 - **Verification:** API/architecture review completed against `backend/app/main.py`, `backend/app/dogs/models.py`, `backend/app/api/dogs.py`, `backend/app/assessments/models.py`, `backend/app/visits/models.py`, and `backend/app/medications/models.py`. Routes and current dog-scoped ownership support the documented migration direction. `git diff --check` passed. Protected tests: `HF_HUB_OFFLINE=1 .venv\\Scripts\\python.exe -m pytest -m protected --ignore tests/test_triage_ollama_live.py --ignore tests/test_vet_live.py` — **126 passed, 531 deselected**.
 - **Completion:** Part 1 acceptance contract, domain glossary, feature disposition, role boundaries, data ownership/provenance, initial threat model, architecture diagram, and vertical-slice acceptance flow are recorded in `PRODUCT_CONTRACT.md`.
 - **Last updated:** 2026-10-29
+
+## Part 3 working record
+
+- **Deliverables:** Added anonymous/contributor-ready `POST /registry/sightings` intake, new/existing dog workflow, pending sighting state, registry photo persistence, canonical duplicate detection, metadata-free PNG storage, approximate location consent/rounding, and `/report` mobile capture screen.
+- **Safety and privacy:** Existing dogs are resolved by server-side registry code; raw GPS is rejected without explicit consent and stored only at two-decimal precision; original upload bytes and EXIF are not retained; duplicate canonical photos are rejected.
+- **Verification:** Python syntax compilation passed. `git diff --check` passed. Full pytest/TypeScript checks could not run because this checkout has no `backend/.venv` and the host reports no installed Python runtime.
 
 ## Part 2 working record
 

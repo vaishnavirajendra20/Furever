@@ -43,6 +43,29 @@ class SightingCreate(BaseModel):
     source: str = Field(default="community_report", min_length=1, max_length=64)
 
 
+class SightingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    dog_id: UUID
+    observed_at: datetime
+    location_label: str | None
+    latitude_approx: float | None
+    longitude_approx: float | None
+    location_precision: str
+    notes: str | None
+    source: str
+    verification_status: str
+    created_at: datetime
+
+
+class RegistryPhotoRead(BaseModel):
+    id: UUID
+    dog_id: UUID
+    sighting_id: UUID
+    duplicate: bool = False
+
+
 class CareEventCreate(BaseModel):
     event_type: str = Field(min_length=1, max_length=64)
     summary: str = Field(min_length=1)
@@ -64,4 +87,6 @@ __all__ = [
     "RegistryDogCreate",
     "RegistryDogRead",
     "SightingCreate",
+    "SightingRead",
+    "RegistryPhotoRead",
 ]

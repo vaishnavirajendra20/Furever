@@ -35,6 +35,7 @@ from app.api import (
     vet,
     veterinarians,
     visits,
+    registry,
 )
 from app.config import get_settings
 from app.logging_config import configure_logging
@@ -168,6 +169,7 @@ app.include_router(assessments.router)
 app.include_router(scans.router)
 app.include_router(extractions.router)
 app.include_router(veterinarians.router)
+app.include_router(registry.router)
 
 
 @app.get("/")
