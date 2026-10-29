@@ -39,8 +39,6 @@ def test_registry_dog_exists_without_contributor() -> None:
         assert session.get(RegistryDog, dog.id) is not None
         assert session.query(Contributor).count() == 0
     engine.dispose()
-
-
 def test_sighting_requires_registry_dog_and_records_provenance() -> None:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)

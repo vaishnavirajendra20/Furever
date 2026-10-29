@@ -7,9 +7,9 @@ part so the current position and completed work travel with the repository to ev
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
 - **Current part:** Part 6 — Registry profile, sightings, and shared history UI
-- **Status:** Part 5 complete; Part 6 is ready to start.
+- **Status:** Part 6 implementation in progress; registry profile and capture UI are built, with live browser verification still pending.
 - **Last completed part:** Part 5 — Human confirmation and identity confidence
-- **Next action:** connect confirmed registry identities to the shared care-passport profile and history UI; commit only when explicitly requested by the user.
+- **Next action:** run the Part 6 browser/accessibility and cross-dog leakage checks, then record Phase 1 completion if all acceptance criteria pass; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-29
 
 ## Part completion ledger
@@ -21,7 +21,7 @@ part so the current position and completed work travel with the repository to ev
 | 3 | Street-dog photo ingestion and sighting workflow | Complete | Uncommitted — awaiting explicit user approval | Anonymous intake, privacy-safe image handling, pending sightings, and mobile capture are implemented; broader browser verification remains a later verification task. |
 | 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Deterministic descriptors, persisted embeddings, ranked candidates, top-k matching, and explicit new/uncertain abstention are implemented. |
 | 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
-| 6 | Registry profile, sightings, and shared history UI | Not started | — | |
+| 6 | Registry profile, sightings, and shared history UI | In progress | Uncommitted — awaiting explicit user approval | Search and public profile vertical slice is implemented; browser smoke, accessibility, and cross-dog leakage verification remain. |
 | 7 | Visible-health taxonomy and evidence contract | Not started | — | |
 | 8 | Skin and visible-sign dataset pipeline | Not started | — | |
 | 9 | Visual health screening models | Not started | — | |
@@ -85,6 +85,16 @@ part so the current position and completed work travel with the repository to ev
 - **Migration:** Added revision `e8f1b2c3d4a5` with SQLite-safe batch alteration for merge redirects, decision records, and audit records.
 - **Verification:** Registry/re-identification tests — **11 passed**; protected safety suite — **126 passed, 542 deselected**; targeted Ruff checks — **all passed**; `git diff --check` — passed; fresh migration `upgrade head` and `downgrade c7e4a1b2d3f0` — passed; temporary migration database removed.
 - **Completion:** Part 5 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
+- **Last updated:** 2026-10-29
+
+## Part 6 working record
+
+- **Deliverables in progress:** Added public registry search by code/name/alias, a care-passport profile endpoint, responsive profile/search screens, a community-registry navigation entry, and a direct “add sighting” path.
+- **Repair recorded:** Corrected capture and match submissions to use the Vite `/api` proxy, added saving/error/success states, exposed the generated registry code, and replaced the hard-coded white capture card with theme-aware accessible contrast and clearer mobile form controls.
+- **Matching correction:** Replaced permissive raw-vector cosine scoring with bounded RGB/edge distance scoring, raised the public-match threshold to `0.92`, and stopped returning below-threshold candidates as apparent matches. Added a regression test for dramatically different images.
+- **Provenance presentation:** The profile separates veterinary history, community sightings/care events, AI observations, and medication records, showing source and verification status rather than presenting reports as confirmed facts.
+- **Verification so far:** Frontend production build passed (`tsc -b` and Vite build); registry/matching backend tests — **12 passed**; targeted Ruff checks, endpoint-path review, and `git diff --check` passed.
+- **Remaining acceptance work:** Run browser smoke with two contributors, verify no cross-dog data leakage, and perform accessibility/responsive review before marking Part 6 and Phase 1 complete.
 - **Last updated:** 2026-10-29
 
 ## Update procedure for every device

@@ -20,6 +20,8 @@ import { TriagePage } from "./pages/TriagePage";
 import { VetProfilePage } from "./pages/VetProfilePage";
 import { SightingCapturePage } from "./pages/SightingCapturePage";
 import { RegistryMatchPage } from "./pages/RegistryMatchPage";
+import { RegistryPage } from "./pages/RegistryPage";
+import { RegistryProfilePage } from "./pages/RegistryProfilePage";
 
 /**
  * Guards every dog-scoped route. After login the dog's profile is the landing screen;
@@ -57,6 +59,8 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/report" element={<SightingCapturePage />} />
             <Route path="/find-dog" element={<RegistryMatchPage />} />
+            <Route path="/registry" element={<RegistryPage />} />
+            <Route path="/registry/dogs/:dogId" element={<RegistryProfilePage />} />
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
                 {/* The authenticated default route is the Dog Profile. The old `/` and

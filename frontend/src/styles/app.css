@@ -1429,10 +1429,55 @@ button:disabled,
   color: var(--text-muted);
 }
 
-.capture-page { min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: var(--surface, #f8f5ef); }
-.capture-card { width: min(100%, 30rem); max-width: 30rem; padding: 1.5rem; border-radius: 1rem; background: white; box-shadow: 0 8px 30px rgba(60, 40, 20, .1); }
+.capture-page { min-height: 100vh; display: grid; place-items: center; padding: clamp(1rem, 4vw, 3rem); background: var(--bg); color: var(--text); }
+.capture-card { width: min(100%, 34rem); padding: clamp(1.4rem, 4vw, 2.2rem); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-card); }
+.capture-card h1 { margin: .35rem 0 .6rem; color: var(--text); }
+.capture-intro { margin: 0 0 1.3rem; color: var(--text-muted); line-height: 1.55; }
 .capture-card form, .capture-card fieldset { display: grid; gap: .9rem; }
-.capture-card label { display: grid; gap: .35rem; font-weight: 600; }
-.capture-card input:not([type="radio"]):not([type="checkbox"]), .capture-card button { min-height: 2.8rem; padding: .65rem; border-radius: .5rem; border: 1px solid var(--border, #d9d0c2); font: inherit; }
-.capture-card fieldset label, .capture-card .consent { display: flex; align-items: flex-start; font-weight: 400; }
-.capture-card button { cursor: pointer; background: var(--accent, #a9832f); color: white; border: 0; }
+.capture-card label { display: grid; gap: .4rem; font-weight: 650; color: var(--text); }
+.capture-card input:not([type="radio"]):not([type="checkbox"]), .capture-card button { min-height: 2.8rem; padding: .65rem .8rem; border-radius: .6rem; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; }
+.capture-card input::placeholder { color: var(--text-muted); opacity: .85; }
+.capture-card input:focus-visible, .capture-card button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.capture-card fieldset { margin: .25rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; }
+.capture-card legend { padding: 0 .35rem; color: var(--text-muted); font-size: .9rem; }
+.capture-card fieldset label, .capture-card .consent { display: flex; align-items: flex-start; gap: .6rem; font-weight: 400; }
+.capture-card fieldset label span, .capture-card .consent span { display: grid; gap: .15rem; }
+.capture-card small, .capture-card .optional { color: var(--text-muted); font-size: .78rem; font-weight: 400; }
+.capture-card button { cursor: pointer; background: var(--primary); color: var(--primary-contrast); border: 0; font-weight: 750; }
+.capture-card button:disabled { opacity: .65; cursor: wait; }
+.file-picker { display: flex; align-items: center; gap: .7rem; min-height: 3.2rem; padding: .35rem .55rem; border: 1px dashed var(--border-strong); border-radius: .6rem; background: var(--surface); color: var(--text-muted); }
+.file-picker input[type="file"] { min-height: auto; padding: 0; border: 0; background: transparent; color: var(--text); }
+.capture-message { margin: 1rem 0 0; padding: .8rem; border-radius: .6rem; background: var(--accent-soft); color: var(--text); }
+.capture-success { border: 1px solid var(--urgency-monitor); }
+.registry-code-panel { display: grid; gap: .3rem; margin-top: .8rem; padding: 1rem; border: 1px solid var(--accent); border-radius: .7rem; background: var(--accent-soft); }
+.registry-code-panel span, .registry-code-panel small { color: var(--text-muted); }
+.registry-code-panel strong { font-size: 1.5rem; letter-spacing: .08em; color: var(--text); }
+
+/* --- shared street-dog registry (Part 6) ------------------------------------------- */
+.registry-page { width: min(100%, 68rem); margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); display: grid; gap: 1.5rem; }
+.registry-heading, .registry-profile-hero { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.registry-heading h1, .registry-profile-hero h1 { margin: .2rem 0; }
+.registry-heading p, .registry-profile-hero p { max-width: 42rem; color: var(--text-muted); }
+.registry-primary-link { display: inline-flex; align-items: center; min-height: 2.8rem; padding: .65rem 1rem; border-radius: .5rem; background: var(--accent, #a9832f); color: white; text-decoration: none; font-weight: 700; }
+.registry-search { display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); }
+.registry-search-row { display: flex; gap: .65rem; }
+.registry-search input { flex: 1; min-height: 2.8rem; padding: .65rem; border: 1px solid var(--border); border-radius: .5rem; font: inherit; }
+.registry-search button { min-height: 2.8rem; padding: .65rem 1.1rem; border: 0; border-radius: .5rem; background: var(--accent, #a9832f); color: white; font: inherit; font-weight: 700; }
+.registry-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
+.registry-result-card, .registry-history-card { display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); color: var(--text); text-decoration: none; }
+.registry-result-card:hover { border-color: var(--accent, #a9832f); }
+.registry-result-code, .registry-code { color: var(--text-muted); font-size: .8rem; letter-spacing: .06em; }
+.registry-result-card small, .registry-timeline-item span { color: var(--text-muted); }
+.registry-empty, .registry-message { color: var(--text-muted); }
+.registry-back { color: var(--text-muted); }
+.registry-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: .8rem; background: var(--border); }
+.registry-facts div { display: grid; gap: .35rem; padding: 1rem; background: var(--surface); }
+.registry-facts span { color: var(--text-muted); font-size: .8rem; }
+.registry-section { display: grid; gap: .8rem; }
+.registry-section h2 { margin-bottom: 0; }
+.registry-timeline-item { display: grid; gap: .3rem; padding: 1rem; border-left: 3px solid var(--accent, #a9832f); background: var(--surface); }
+.registry-timeline-item p, .registry-history-card p { margin: 0; }
+.registry-history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
+.registry-history-ai { border-color: #c89535; }
+.registry-provenance { width: fit-content; padding: .2rem .45rem; border-radius: 999px; background: var(--surface-raised, #eee8dc); color: var(--text-muted); font-size: .72rem; }
+@media (max-width: 38rem) { .registry-search-row { flex-direction: column; } .registry-page { padding: 1rem; } }

@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 
 export function SightingCapturePage() {
   const [file, setFile] = useState<File | null>(null);
@@ -7,29 +8,53 @@ export function SightingCapturePage() {
   const [neighbourhood, setNeighbourhood] = useState("");
   const [consent, setConsent] = useState(false);
   const [message, setMessage] = useState("");
+  const [savedCode, setSavedCode] = useState("");
+  const [saving, setSaving] = useState(false);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!file) return setMessage("Choose a photo first.");
+    if (!file) {
+      setSavedCode("");
+      return setMessage("Choose a photo first.");
+    }
     const body = new FormData(); body.append("file", file); body.append("workflow", workflow);
     if (workflow === "existing") body.append("public_code", code);
     if (neighbourhood) body.append("location_label", neighbourhood);
     body.append("location_consent", String(consent));
-    const response = await fetch("/registry/sightings", { method: "POST", body });
-    const data = await response.json();
-    setMessage(response.ok ? `Sighting saved. Registry code: ${data.public_code}` : data.detail?.message ?? "Could not save the sighting.");
+    setSaving(true);
+    setMessage("");
+    setSavedCode("");
+    try {
+      const response = await fetch("/api/registry/sightings", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.detail?.message ?? "Could not save the sighting. Please try again.");
+        return;
+      }
+      setSavedCode(data.public_code ?? "");
+      setMessage("Sighting saved successfully.");
+    } catch {
+      setMessage("The registry service is not reachable. Start the backend and try again.");
+    } finally {
+      setSaving(false);
+    }
   };
   return <main className="capture-page">
     <section className="capture-card">
-      <p className="eyebrow">Furever community registry</p><h1>Report a street dog</h1>
-      <p>Share one photo so neighbours and rescuers can build a safer care history.</p>
+      <p className="eyebrow">Furever community registry</p><h1>Register a street dog</h1>
+      <p className="capture-intro">Add one photo to create a shared care passport. You can add more sightings later.</p>
       <form onSubmit={submit}>
-        <label>Dog photo<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} /></label>
-        <fieldset><legend>Which dog is this?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => setWorkflow("new")} /> New dog</label><label><input type="radio" checked={workflow === "existing"} onChange={() => setWorkflow("existing")} /> Existing registry dog</label></fieldset>
-        {workflow === "existing" && <label>Registry code<input value={code} onChange={e => setCode(e.target.value)} placeholder="FD-AB12CD34" /></label>}
-        <label>Neighbourhood (recommended)<input value={neighbourhood} onChange={e => setNeighbourhood(e.target.value)} placeholder="Area or landmark" /></label>
-        <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I consent to storing an approximate location, not my precise GPS.</label>
-        <button type="submit">Save pending sighting</button>
-      </form>{message && <p role="status">{message}</p>}
+        <label className="capture-field">Dog photo
+          <span className="file-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} /><span>{file ? file.name : "Choose a clear dog photo"}</span></span>
+          <small>Use a well-lit photo where the dog is visible. Original metadata is not retained.</small>
+        </label>
+        <fieldset><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => setWorkflow("new")} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => setWorkflow("existing")} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>
+        {workflow === "existing" && <label className="capture-field">Registry code<input value={code} onChange={e => setCode(e.target.value)} placeholder="FD-AB12CD34" /></label>}
+        <label className="capture-field">Neighbourhood <span className="optional">optional</span><input value={neighbourhood} onChange={e => setNeighbourhood(e.target.value)} placeholder="Area or landmark" /><small>Only an approximate label is stored.</small></label>
+        <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> <span>I consent to storing an approximate location, not my precise GPS.</span></label>
+        <button type="submit" disabled={saving}>{saving ? "Saving sighting…" : workflow === "new" ? "Register dog" : "Add sighting"}</button>
+      </form>
+      {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role="status">{message}</p>}
+      {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small></div>}
     </section>
   </main>;
 }

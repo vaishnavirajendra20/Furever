@@ -1,0 +1,58 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
+
+import { api, ApiError } from "../lib/api";
+import type { RegistrySearchResult } from "../lib/api";
+
+export function RegistryPage() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<RegistrySearchResult[]>([]);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function search(event: FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setMessage("");
+    try {
+      setResults((await api.registrySearch(query)).results);
+    } catch (error) {
+      setMessage(error instanceof ApiError ? error.message : "The registry could not be searched.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="registry-page">
+      <header className="registry-heading">
+        <div>
+          <p className="eyebrow">Furever community registry</p>
+          <h1>Find a street dog</h1>
+          <p>Search by registry code, name, or a neighbourhood alias to open a shared care passport.</p>
+        </div>
+        <Link className="registry-primary-link" to="/report">Add a sighting</Link>
+      </header>
+      <form className="registry-search" onSubmit={search}>
+        <label htmlFor="registry-query">Search the registry</label>
+        <div className="registry-search-row">
+          <input id="registry-query" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="FD-AB12CD34 or street name" />
+          <button type="submit" disabled={loading}>{loading ? "Searching…" : "Search"}</button>
+        </div>
+      </form>
+      {message && <p className="registry-message" role="status">{message}</p>}
+      <section aria-live="polite" className="registry-results">
+        {results.length === 0 && !loading && <p className="registry-empty">No dogs to show yet. Try a public code or add the first sighting.</p>}
+        {results.map((dog) => (
+          <Link className="registry-result-card" to={`/registry/dogs/${dog.id}`} key={dog.id}>
+            <span className="registry-result-code">{dog.public_code}</span>
+            <strong>{dog.display_name || "Unnamed community dog"}</strong>
+            <span>{dog.distinguishing_marks || "No distinguishing marks recorded yet."}</span>
+            {dog.aliases.length > 0 && <small>Also known as {dog.aliases.join(", ")}</small>}
+          </Link>
+        ))}
+      </section>
+    </div>
+  );
+}

@@ -15,3 +15,9 @@ def test_similarity_is_one_for_same_photo_and_low_for_different_colour() -> None
     other = Image.new("RGB", (20, 20), (5, 220, 240))
     assert similarity(embedding(dog), embedding(dog)) == 1.0
     assert similarity(embedding(dog), embedding(other)) < 0.99
+
+
+def test_dramatically_different_images_do_not_reach_match_threshold() -> None:
+    warm_dog_photo = Image.new("RGB", (80, 80), (180, 120, 60))
+    blue_sky_photo = Image.new("RGB", (80, 80), (5, 220, 240))
+    assert similarity(embedding(warm_dog_photo), embedding(blue_sky_photo)) < 0.92

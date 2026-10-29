@@ -1,8 +1,14 @@
-"""Reproducible fixed-size visual retrieval descriptor for registry photos."""
+"""Reproducible fixed-size visual descriptor for conservative registry retrieval.
+
+The first MVP used cosine similarity over raw RGB values. Because RGB values are all
+positive, unrelated photos could receive an artificially high score from similar average
+brightness or background colour. The score below is deliberately distance-based and
+bounded: identical pixels score 1, while large colour/edge differences reduce the score.
+It remains an advisory retrieval signal, never an identity decision.
+"""
 from __future__ import annotations
 
 import json
-import math
 
 from PIL import Image, ImageFilter
 
@@ -20,6 +26,13 @@ def serialise(vector: list[float]) -> str:
 def similarity(left: list[float], right: list[float]) -> float:
     if len(left) != len(right) or not left:
         return 0.0
-    dot = sum(a * b for a, b in zip(left, right, strict=False))
-    denom = math.sqrt(sum(a * a for a in left)) * math.sqrt(sum(b * b for b in right))
-    return round(dot / denom, 6) if denom else 0.0
+    rgb_size = min(16 * 16 * 3, len(left))
+    rgb_distance = sum(abs(a - b) for a, b in zip(left[:rgb_size], right[:rgb_size], strict=False)) / rgb_size
+    edge_left = left[rgb_size:]
+    edge_right = right[rgb_size:]
+    if edge_left:
+        edge_distance = sum(abs(a - b) for a, b in zip(edge_left, edge_right, strict=False)) / len(edge_left)
+    else:
+        edge_distance = 0.0
+    score = (1.0 - rgb_distance) * 0.8 + (1.0 - edge_distance) * 0.2
+    return round(max(0.0, min(1.0, score)), 6)

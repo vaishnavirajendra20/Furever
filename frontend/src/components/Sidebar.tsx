@@ -76,6 +76,7 @@ export function Sidebar() {
               icon={<MedicationIcon />}
               match={(path) => path.startsWith("/medication")}
             />
+            <SidebarLink to="/registry" label="Community Registry" icon={<RegistryIcon />} />
           </nav>
 
           <div className="sidebar-footer">
@@ -185,6 +186,15 @@ function MedicationIcon() {
         strokeWidth="1.5"
       />
       <path d="M9.5 9h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function RegistryIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 12h8M12 8v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }

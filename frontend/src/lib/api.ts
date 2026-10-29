@@ -56,6 +56,65 @@ export interface ProgressUpdate {
   detail?: string | null;
 }
 
+export interface RegistrySearchResult {
+  id: string;
+  public_code: string;
+  display_name: string | null;
+  distinguishing_marks: string | null;
+  aliases: string[];
+  status: string;
+}
+
+export interface RegistryProfile {
+  dog: {
+    id: string;
+    public_code: string;
+    display_name: string | null;
+    breed_guess: string | null;
+    sex: string | null;
+    estimated_age: string | null;
+    sterilization_status: string;
+    vaccination_status: string;
+    distinguishing_marks: string | null;
+    status: string;
+  };
+  aliases: { alias: string; neighborhood: string | null; source: string }[];
+  photos: { id: string; sighting_id: string | null; verification_status: string; source: string }[];
+  sightings: {
+    id: string;
+    observed_at: string;
+    location_label: string | null;
+    location_precision: string;
+    notes: string | null;
+    source: string;
+    verification_status: string;
+  }[];
+  care_events: {
+    id: string;
+    event_type: string;
+    summary: string;
+    event_at: string | null;
+    source: string;
+    verification_status: string;
+  }[];
+  veterinary_history: {
+    id: string;
+    visit_date: string | null;
+    clinic_name: string | null;
+    diagnosis: string | null;
+    verification_status: string;
+    source: string;
+  }[];
+  ai_observations: {
+    id: string;
+    urgency: string;
+    created_at: string;
+    source: string;
+    verification_status: string;
+  }[];
+  medications: { id: string; name: string; status: string; source: string; verification_status: string }[];
+}
+
 const BASE = "/api";
 
 /**
@@ -188,6 +247,11 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject_index: subjectIndex }),
     }),
+
+  registrySearch: (query: string) =>
+    request<{ results: RegistrySearchResult[] }>(`/registry/dogs?query=${encodeURIComponent(query)}`),
+
+  registryProfile: (dogId: string) => request<RegistryProfile>(`/registry/dogs/${dogId}`),
 };
 
 /**

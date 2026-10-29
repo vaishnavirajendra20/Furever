@@ -12,12 +12,22 @@ from uuid import UUID
 from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
+from app.assessments.models import Assessment
 from app.config import get_settings
 from app.db.base import SessionLocal
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
+from app.medications.models import Medication
 from app.registry.matching import embedding, serialise, similarity
-from app.registry.models import DogAlias, DogPhoto, MatchDecision, RegistryDog
+from app.registry.models import (
+    CareEvent,
+    DogAlias,
+    DogPhoto,
+    MatchDecision,
+    RegistryDog,
+    RegistryDogLegacyLink,
+    Sighting,
+)
 from app.registry.repository import (
     add_sighting,
     confidence_language,
@@ -28,6 +38,7 @@ from app.registry.repository import (
     utc_now,
 )
 from app.registry.schemas import MatchDecisionCreate, MergeCreate, SplitCreate
+from app.visits.models import VeterinaryVisit
 
 router = APIRouter(prefix="/registry", tags=["registry"])
 
@@ -41,6 +52,114 @@ def _public_code(db) -> str:
         code = f"FD-{secrets.token_hex(4).upper()}"
         if db.scalar(select(RegistryDog.id).where(RegistryDog.public_code == code)) is None:
             return code
+
+
+@router.get("/dogs")
+async def search_registry_dogs(query: str = "", limit: int = 20) -> dict:
+    """Search public registry codes, names, and aliases without exposing private accounts."""
+    db = SessionLocal()
+    try:
+        term = query.strip().lower()
+        rows = db.scalars(select(RegistryDog).where(RegistryDog.status != "merged")).all()
+        results = []
+        for dog in rows:
+            aliases = db.scalars(select(DogAlias.alias).where(DogAlias.dog_id == dog.id)).all()
+            haystack = " ".join([dog.public_code, dog.display_name or "", *aliases]).lower()
+            if term and term not in haystack:
+                continue
+            results.append(
+                {
+                    "id": str(dog.id),
+                    "public_code": dog.public_code,
+                    "display_name": dog.display_name,
+                    "distinguishing_marks": dog.distinguishing_marks,
+                    "aliases": aliases,
+                    "status": dog.status,
+                }
+            )
+        return {"results": results[: max(1, min(limit, 50))]}
+    finally:
+        db.close()
+
+
+@router.get("/dogs/{dog_id}")
+async def registry_profile(dog_id: UUID) -> dict:
+    """Return the care-passport view with provenance separated by record type."""
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None:
+            raise _problem("dog_not_found", "That registry dog could not be found.", 404)
+        aliases = db.scalars(select(DogAlias).where(DogAlias.dog_id == dog_id)).all()
+        photos = db.scalars(
+            select(DogPhoto).where(DogPhoto.dog_id == dog_id).order_by(DogPhoto.created_at.desc())
+        ).all()
+        sightings = db.scalars(
+            select(Sighting).where(Sighting.dog_id == dog_id).order_by(Sighting.observed_at.desc())
+        ).all()
+        care_events = db.scalars(
+            select(CareEvent).where(CareEvent.dog_id == dog_id).order_by(CareEvent.created_at.desc())
+        ).all()
+        link = db.scalar(select(RegistryDogLegacyLink).where(RegistryDogLegacyLink.registry_dog_id == dog_id))
+        legacy_id = link.legacy_dog_id if link else None
+        visits = db.scalars(
+            select(VeterinaryVisit).where(VeterinaryVisit.dog_id == legacy_id).order_by(VeterinaryVisit.visit_date.desc())
+        ).all() if legacy_id else []
+        assessments = db.scalars(
+            select(Assessment).where(Assessment.dog_id == legacy_id).order_by(Assessment.created_at.desc())
+        ).all() if legacy_id else []
+        medications = db.scalars(
+            select(Medication).where(Medication.dog_id == legacy_id).order_by(Medication.created_at.desc())
+        ).all() if legacy_id else []
+        return {
+            "dog": {
+                "id": str(dog.id), "public_code": dog.public_code,
+                "display_name": dog.display_name, "breed_guess": dog.breed_guess,
+                "sex": dog.sex, "estimated_age": dog.estimated_age,
+                "sterilization_status": dog.sterilization_status,
+                "vaccination_status": dog.vaccination_status,
+                "distinguishing_marks": dog.distinguishing_marks, "status": dog.status,
+            },
+            "aliases": [
+                {"alias": item.alias, "neighborhood": item.neighborhood, "source": "community_report"}
+                for item in aliases
+            ],
+            "photos": [
+                {"id": str(item.id), "sighting_id": str(item.sighting_id) if item.sighting_id else None,
+                 "verification_status": item.verification_status, "source": item.source}
+                for item in photos
+            ],
+            "sightings": [
+                {"id": str(item.id), "observed_at": item.observed_at.isoformat(),
+                 "location_label": item.location_label, "location_precision": item.location_precision,
+                 "notes": item.notes, "source": item.source, "verification_status": item.verification_status}
+                for item in sightings
+            ],
+            "care_events": [
+                {"id": str(item.id), "event_type": item.event_type, "summary": item.summary,
+                 "event_at": item.event_at.isoformat() if item.event_at else None,
+                 "source": item.source, "verification_status": item.verification_status}
+                for item in care_events
+            ],
+            "veterinary_history": [
+                {"id": str(item.id), "visit_date": item.visit_date.isoformat() if item.visit_date else None,
+                 "clinic_name": item.clinic_name, "diagnosis": item.diagnosis,
+                 "verification_status": item.verification_status, "source": item.source}
+                for item in visits
+            ],
+            "ai_observations": [
+                {"id": str(item.id), "urgency": item.urgency, "created_at": item.created_at.isoformat(),
+                 "source": item.source, "verification_status": item.verification_status}
+                for item in assessments
+            ],
+            "medications": [
+                {"id": str(item.id), "name": item.name, "status": item.status,
+                 "source": item.source, "verification_status": item.verification_status}
+                for item in medications
+            ],
+        }
+    finally:
+        db.close()
 
 
 @router.post("/sightings", status_code=status.HTTP_201_CREATED)
@@ -143,11 +262,12 @@ async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5
             if photo.dog_id not in best or score > best[photo.dog_id][0]:
                 best[photo.dog_id] = (score, photo)
         ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)[:max(1, min(top_k, 10))]
-        threshold = 0.88
-        return {"state": "candidates" if ranked and ranked[0][0] >= threshold else "new_or_uncertain",
+        threshold = 0.92
+        eligible = [item for item in ranked if item[0] >= threshold]
+        return {"state": "candidates" if eligible else "new_or_uncertain",
                 "threshold": threshold, "candidates": [{"dog_id": str(photo.dog_id),
                 "public_code": db.get(RegistryDog, photo.dog_id).public_code, "score": score,
-                "reference_photo_id": str(photo.id)} for score, photo in ranked]}
+                "reference_photo_id": str(photo.id)} for score, photo in eligible]}
     finally:
         db.close()
 

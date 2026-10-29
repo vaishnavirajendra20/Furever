@@ -7,7 +7,7 @@ export function RegistryMatchPage() {
   const search = async () => {
     if (!file) return setMessage("Choose a photo first.");
     const body = new FormData(); body.append("file", file);
-    const response = await fetch("/registry/match", { method: "POST", body });
+    const response = await fetch("/api/registry/match", { method: "POST", body });
     const data = await response.json();
     if (!response.ok) return setMessage(data.detail?.message ?? "The photo could not be searched.");
     setResult(data); setMessage("");
