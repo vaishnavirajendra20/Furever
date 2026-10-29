@@ -1,0 +1,17 @@
+from PIL import Image
+
+from app.registry.matching import embedding, similarity
+
+
+def test_embedding_is_fixed_and_reproducible() -> None:
+    image = Image.new("RGB", (40, 20), (120, 80, 40))
+    first = embedding(image)
+    assert len(first) == 1024
+    assert first == embedding(image)
+
+
+def test_similarity_is_one_for_same_photo_and_low_for_different_colour() -> None:
+    dog = Image.new("RGB", (20, 20), (180, 120, 60))
+    other = Image.new("RGB", (20, 20), (5, 220, 240))
+    assert similarity(embedding(dog), embedding(dog)) == 1.0
+    assert similarity(embedding(dog), embedding(other)) < 0.99

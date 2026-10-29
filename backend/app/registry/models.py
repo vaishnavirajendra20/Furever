@@ -93,6 +93,7 @@ class DogPhoto(Base):
     contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
     storage_key: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     sha256: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    embedding_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     captured_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     source: Mapped[str] = mapped_column(String, nullable=False, default="community_upload")
     verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")

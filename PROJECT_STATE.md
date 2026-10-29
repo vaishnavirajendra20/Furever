@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 3 — Street-dog photo ingestion and sighting workflow
-- **Status:** Part 3 implementation complete; verification is limited by the current host lacking the project Python runtime.
+- **Current part:** Part 4 — Dog re-identification MVP
+- **Status:** Part 4 implementation complete; verification is limited by the current host lacking the project Python runtime.
 - **Last completed part:** Part 1 — Product contract and architecture reset
-- **Next action:** run the backend/frontend verification on a machine with the documented runtimes, then commit only when explicitly requested by the user.
+- **Next action:** run the backend/frontend verification and benchmark on a machine with the documented runtimes, then commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-29
 
 ## Part completion ledger
@@ -60,6 +60,12 @@ part so the current position and completed work travel with the repository to ev
 - **Deliverables:** Added anonymous/contributor-ready `POST /registry/sightings` intake, new/existing dog workflow, pending sighting state, registry photo persistence, canonical duplicate detection, metadata-free PNG storage, approximate location consent/rounding, and `/report` mobile capture screen.
 - **Safety and privacy:** Existing dogs are resolved by server-side registry code; raw GPS is rejected without explicit consent and stored only at two-decimal precision; original upload bytes and EXIF are not retained; duplicate canonical photos are rejected.
 - **Verification:** Python syntax compilation passed. `git diff --check` passed. Full pytest/TypeScript checks could not run because this checkout has no `backend/.venv` and the host reports no installed Python runtime.
+
+## Part 4 working record
+
+- **Deliverables:** Added a fixed, reproducible visual descriptor, persisted photo embeddings with an Alembic migration, per-dog best-reference ranking, `/registry/match`, top-k candidate output, and explicit `new_or_uncertain` abstention.
+- **Safety:** Matching is advisory only, never silently attaches a sighting, and breed metadata is not used as identity evidence. Multiple reference photos are reduced to the best score per registry dog.
+- **Verification:** Added deterministic descriptor/similarity tests and ran `git diff --check`. Full tests and benchmark remain pending because this host has no installed Python runtime.
 
 ## Part 2 working record
 

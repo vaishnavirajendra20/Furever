@@ -18,6 +18,7 @@ from app.db.base import SessionLocal
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
 from app.registry.models import DogPhoto, RegistryDog, Sighting
+from app.registry.matching import embedding, serialise, similarity
 from app.registry.repository import add_sighting, create_registry_dog, utc_now
 
 router = APIRouter(prefix="/registry", tags=["registry"])
@@ -98,6 +99,7 @@ async def create_sighting(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(canonical.getvalue())
         photo = DogPhoto(dog_id=dog.id, sighting_id=sighting.id, storage_key=key, sha256=digest,
+                         embedding_json=serialise(embedding(cleaned)),
                          source="community_upload", verification_status="pending", created_at=utc_now())
         db.add(photo)
         db.commit()
@@ -110,5 +112,33 @@ async def create_sighting(
     except Exception:
         db.rollback()
         raise
+    finally:
+        db.close()
+
+
+@router.post("/match")
+async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5)) -> dict:
+    """Return ranked advisory candidates, or explicitly say new/uncertain."""
+    settings = get_settings()
+    data = await file.read(settings.max_upload_bytes + 1)
+    try:
+        cleaned = normalise(validate_upload(data, max_bytes=settings.max_upload_bytes)).analysis
+    except UploadRejected as exc:
+        raise _problem(str(exc.code), exc.message) from exc
+    query = embedding(cleaned)
+    db = SessionLocal()
+    try:
+        rows = db.scalars(select(DogPhoto).where(DogPhoto.embedding_json.is_not(None))).all()
+        best: dict[UUID, tuple[float, DogPhoto]] = {}
+        for photo in rows:
+            score = similarity(query, __import__("json").loads(photo.embedding_json))
+            if photo.dog_id not in best or score > best[photo.dog_id][0]:
+                best[photo.dog_id] = (score, photo)
+        ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)[:max(1, min(top_k, 10))]
+        threshold = 0.88
+        return {"state": "candidates" if ranked and ranked[0][0] >= threshold else "new_or_uncertain",
+                "threshold": threshold, "candidates": [{"dog_id": str(photo.dog_id),
+                "public_code": db.get(RegistryDog, photo.dog_id).public_code, "score": score,
+                "reference_photo_id": str(photo.id)} for score, photo in ranked]}
     finally:
         db.close()
