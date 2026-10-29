@@ -5,21 +5,29 @@ from __future__ import annotations
 import hashlib
 import io
 import secrets
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
-from PIL import Image
+from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
 from app.config import get_settings
 from app.db.base import SessionLocal
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
-from app.registry.models import DogPhoto, RegistryDog, Sighting
 from app.registry.matching import embedding, serialise, similarity
-from app.registry.repository import add_sighting, create_registry_dog, utc_now
+from app.registry.models import DogAlias, DogPhoto, MatchDecision, RegistryDog
+from app.registry.repository import (
+    add_sighting,
+    confidence_language,
+    create_registry_dog,
+    merge_registry_dog,
+    record_match_decision,
+    split_registry_dog,
+    utc_now,
+)
+from app.registry.schemas import MatchDecisionCreate, MergeCreate, SplitCreate
 
 router = APIRouter(prefix="/registry", tags=["registry"])
 
@@ -140,5 +148,119 @@ async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5
                 "threshold": threshold, "candidates": [{"dog_id": str(photo.dog_id),
                 "public_code": db.get(RegistryDog, photo.dog_id).public_code, "score": score,
                 "reference_photo_id": str(photo.id)} for score, photo in ranked]}
+    finally:
+        db.close()
+
+
+@router.get("/photos/{photo_id}/candidates")
+async def compare_match_candidates(photo_id: UUID, top_k: int = 5) -> dict:
+    """Return side-by-side comparison data for a human reviewer."""
+    db = SessionLocal()
+    try:
+        query_photo = db.get(DogPhoto, photo_id)
+        if query_photo is None or query_photo.embedding_json is None:
+            raise _problem("photo_not_reviewable", "That photo is not available for identity review.", 404)
+        query = __import__("json").loads(query_photo.embedding_json)
+        best: dict[UUID, tuple[float, DogPhoto]] = {}
+        rows = db.scalars(
+            select(DogPhoto).where(
+                DogPhoto.embedding_json.is_not(None),
+                DogPhoto.id != photo_id,
+            )
+        ).all()
+        for photo in rows:
+            score = similarity(query, __import__("json").loads(photo.embedding_json))
+            if photo.dog_id not in best or score > best[photo.dog_id][0]:
+                best[photo.dog_id] = (score, photo)
+        candidates = []
+        for score, reference in sorted(best.values(), key=lambda item: item[0], reverse=True)[: max(1, min(top_k, 10))]:
+            dog = db.get(RegistryDog, reference.dog_id)
+            if dog is None:
+                continue
+            aliases = db.scalars(select(DogAlias.alias).where(DogAlias.dog_id == dog.id)).all()
+            candidates.append(
+                {
+                    "dog_id": str(dog.id),
+                    "public_code": dog.public_code,
+                    "display_name": dog.display_name,
+                    "distinguishing_marks": dog.distinguishing_marks,
+                    "aliases": aliases,
+                    "score": score,
+                    "confidence_language": confidence_language(score),
+                    "reference_photo_id": str(reference.id),
+                }
+            )
+        decisions = db.scalars(
+            select(MatchDecision)
+            .where(MatchDecision.photo_id == photo_id)
+            .order_by(MatchDecision.created_at.desc())
+        ).all()
+        return {
+            "photo_id": str(photo_id),
+            "automatic_matching_is_advisory": True,
+            "candidates": candidates,
+            "decisions": [
+                {
+                    "id": str(item.id),
+                    "candidate_dog_id": str(item.candidate_dog_id) if item.candidate_dog_id else None,
+                    "decision": item.decision,
+                    "reviewer_role": item.reviewer_role,
+                    "confidence_language": item.confidence_language,
+                    "created_at": item.created_at.isoformat(),
+                }
+                for item in decisions
+            ],
+        }
+    finally:
+        db.close()
+
+
+@router.post("/photos/{photo_id}/decision", status_code=status.HTTP_201_CREATED)
+async def decide_match(photo_id: UUID, payload: MatchDecisionCreate = Body(...)) -> dict:
+    """Record an explicit human decision; conflicting confirmations are held for review."""
+    db = SessionLocal()
+    try:
+        try:
+            decision, conflict = record_match_decision(db, photo_id=photo_id, **payload.model_dump())
+        except ValueError as exc:
+            raise _problem("invalid_match_decision", str(exc), 404 if "does not exist" in str(exc) else 422) from exc
+        db.commit()
+        return {
+            "id": str(decision.id),
+            "photo_id": str(photo_id),
+            "decision": decision.decision,
+            "candidate_dog_id": str(decision.candidate_dog_id) if decision.candidate_dog_id else None,
+            "conflict": conflict,
+            "confidence_language": decision.confidence_language,
+            "automatic_matching_is_advisory": True,
+        }
+    finally:
+        db.close()
+
+
+@router.post("/dogs/merge")
+async def merge_dogs(payload: MergeCreate = Body(...)) -> dict:
+    db = SessionLocal()
+    try:
+        try:
+            target = merge_registry_dog(db, **payload.model_dump())
+        except ValueError as exc:
+            raise _problem("invalid_merge", str(exc)) from exc
+        db.commit()
+        return {"status": "merged", "target_dog_id": str(target.id), "reversible": True}
+    finally:
+        db.close()
+
+
+@router.post("/dogs/split")
+async def split_dog(payload: SplitCreate = Body(...)) -> dict:
+    db = SessionLocal()
+    try:
+        try:
+            dog = split_registry_dog(db, **payload.model_dump())
+        except ValueError as exc:
+            raise _problem("invalid_split", str(exc)) from exc
+        db.commit()
+        return {"status": "split", "dog_id": str(dog.id), "audit_required": True}
     finally:
         db.close()

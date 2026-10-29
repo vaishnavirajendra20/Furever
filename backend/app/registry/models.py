@@ -34,6 +34,9 @@ class RegistryDog(Base):
     vaccination_status: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
     distinguishing_marks: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String, nullable=False, default="active")
+    merged_into_dog_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
@@ -112,5 +115,47 @@ class CareEvent(Base):
     source: Mapped[str] = mapped_column(String, nullable=False)
     verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
     verified_by_veterinarian_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("veterinarians.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class MatchDecision(Base):
+    """A human decision about one photo-to-dog candidate pair."""
+
+    __tablename__ = "registry_match_decisions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    photo_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dog_photos.id"), nullable=False, index=True)
+    candidate_dog_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=True, index=True
+    )
+    decision: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_role: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    visible_marks: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confidence_language: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class MatchAuditEvent(Base):
+    """Append-only audit event for decisions and reversible identity changes."""
+
+    __tablename__ = "registry_match_audit_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    photo_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("registry_dog_photos.id"), nullable=True, index=True
+    )
+    source_dog_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=True, index=True
+    )
+    target_dog_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=True, index=True
+    )
+    event_type: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_role: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    event_hash: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 

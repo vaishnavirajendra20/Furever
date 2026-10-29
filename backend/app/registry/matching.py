@@ -1,7 +1,11 @@
 """Reproducible fixed-size visual retrieval descriptor for registry photos."""
 from __future__ import annotations
-import json, math
+
+import json
+import math
+
 from PIL import Image, ImageFilter
+
 
 def embedding(image: Image.Image) -> list[float]:
     image = image.convert("RGB").resize((16, 16))
@@ -16,6 +20,6 @@ def serialise(vector: list[float]) -> str:
 def similarity(left: list[float], right: list[float]) -> float:
     if len(left) != len(right) or not left:
         return 0.0
-    dot = sum(a * b for a, b in zip(left, right))
-    denom = math.sqrt(sum(a*a for a in left)) * math.sqrt(sum(b*b for b in right))
+    dot = sum(a * b for a, b in zip(left, right, strict=False))
+    denom = math.sqrt(sum(a * a for a in left)) * math.sqrt(sum(b * b for b in right))
     return round(dot / denom, 6) if denom else 0.0

@@ -11,8 +11,21 @@ from sqlalchemy.orm import Session
 
 from app.db.base import Base
 from app.dogs.models import Dog
-from app.registry.models import Contributor, RegistryDog, Sighting
-from app.registry.repository import add_sighting, create_registry_dog, link_legacy_dog
+from app.registry.models import (
+    Contributor,
+    DogPhoto,
+    MatchAuditEvent,
+    RegistryDog,
+    Sighting,
+)
+from app.registry.repository import (
+    add_sighting,
+    create_registry_dog,
+    link_legacy_dog,
+    merge_registry_dog,
+    record_match_decision,
+    split_registry_dog,
+)
 
 
 def test_registry_dog_exists_without_contributor() -> None:
@@ -105,6 +118,111 @@ def test_legacy_dog_link_is_unique_and_auditable() -> None:
         session.commit()
         assert link.verification_status == "verified"
     engine.dispose()
+
+
+def test_human_confirmation_reassigns_pending_photo_and_records_audit() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    now = datetime.now(UTC)
+    with Session(engine) as session:
+        submitted = create_registry_dog(session, public_code="FUR-SUBMITTED")
+        candidate = create_registry_dog(session, public_code="FUR-CANDIDATE")
+        sighting = Sighting(dog_id=submitted.id, observed_at=now, created_at=now)
+        session.add(sighting)
+        session.flush()
+        photo = DogPhoto(
+            dog_id=submitted.id,
+            sighting_id=sighting.id,
+            storage_key="registry/review.png",
+            sha256="review-hash",
+            embedding_json="[1.0]",
+            created_at=now,
+        )
+        session.add(photo)
+        session.flush()
+        decision, conflict = record_match_decision(
+            session,
+            photo_id=photo.id,
+            candidate_dog_id=candidate.id,
+            decision="confirm",
+            reviewer_role="contributor",
+            visible_marks="notch on left ear",
+        )
+        session.commit()
+        assert not conflict
+        assert decision.decision == "confirm"
+        assert photo.dog_id == candidate.id
+        assert sighting.dog_id == candidate.id
+        assert session.query(MatchAuditEvent).count() == 1
+
+
+def test_conflicting_confirmation_is_held_without_reassignment() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    now = datetime.now(UTC)
+    with Session(engine) as session:
+        submitted = create_registry_dog(session, public_code="FUR-CONFLICT-SUBMITTED")
+        first = create_registry_dog(session, public_code="FUR-CONFLICT-FIRST")
+        second = create_registry_dog(session, public_code="FUR-CONFLICT-SECOND")
+        photo = DogPhoto(
+            dog_id=submitted.id,
+            storage_key="registry/conflict.png",
+            sha256="conflict-hash",
+            embedding_json="[1.0]",
+            created_at=now,
+        )
+        session.add(photo)
+        session.flush()
+        record_match_decision(
+            session,
+            photo_id=photo.id,
+            candidate_dog_id=first.id,
+            decision="confirm",
+            reviewer_role="contributor",
+        )
+        decision, conflict = record_match_decision(
+            session,
+            photo_id=photo.id,
+            candidate_dog_id=second.id,
+            decision="confirm",
+            reviewer_role="volunteer",
+        )
+        session.commit()
+        assert conflict
+        assert decision.decision == "flag_conflict"
+        assert photo.dog_id == first.id
+
+
+def test_merge_and_split_are_reversible_and_audited() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        source = create_registry_dog(session, public_code="FUR-MERGE-SOURCE")
+        target = create_registry_dog(session, public_code="FUR-MERGE-TARGET")
+        merge_registry_dog(
+            session,
+            source_dog_id=source.id,
+            target_dog_id=target.id,
+            reviewer_role="administrator",
+            reviewer_id=None,
+            reason="duplicate registry records",
+        )
+        session.commit()
+        assert source.status == "merged"
+        assert source.merged_into_dog_id == target.id
+        split_registry_dog(
+            session,
+            dog_id=source.id,
+            reviewer_role="administrator",
+            reviewer_id=None,
+            reason="records were distinct after review",
+        )
+        session.commit()
+        assert source.status == "active"
+        assert source.merged_into_dog_id is None
+        events = session.query(MatchAuditEvent).order_by(MatchAuditEvent.created_at).all()
+        assert [event.event_type for event in events] == ["dog_merge", "dog_split"]
+        assert events[0].event_hash != events[1].event_hash
 
 
 def test_duplicate_public_code_is_rejected() -> None:

@@ -81,12 +81,48 @@ class ProvenanceRead(BaseModel):
     created_at: datetime
 
 
+class MatchDecisionCreate(BaseModel):
+    candidate_dog_id: UUID | None = None
+    decision: str = Field(pattern=r"^(confirm|reject|new_dog|flag_conflict)$")
+    reviewer_role: str = Field(pattern=r"^(contributor|volunteer|veterinarian|administrator)$")
+    reviewer_id: UUID | None = None
+    visible_marks: str | None = None
+    notes: str | None = None
+
+
+class MatchDecisionRead(MatchDecisionCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    confidence_language: str
+    created_at: datetime
+
+
+class MergeCreate(BaseModel):
+    source_dog_id: UUID
+    target_dog_id: UUID
+    reviewer_role: str = Field(pattern=r"^(volunteer|veterinarian|administrator)$")
+    reviewer_id: UUID | None = None
+    reason: str = Field(min_length=1)
+
+
+class SplitCreate(BaseModel):
+    dog_id: UUID
+    reviewer_role: str = Field(pattern=r"^(volunteer|veterinarian|administrator)$")
+    reviewer_id: UUID | None = None
+    reason: str = Field(min_length=1)
+
+
 __all__ = [
     "CareEventCreate",
+    "MatchDecisionCreate",
+    "MatchDecisionRead",
+    "MergeCreate",
     "ProvenanceRead",
     "RegistryDogCreate",
     "RegistryDogRead",
     "SightingCreate",
     "SightingRead",
     "RegistryPhotoRead",
+    "SplitCreate",
 ]

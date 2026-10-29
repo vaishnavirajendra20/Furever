@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 4 — Dog re-identification MVP
-- **Status:** Part 4 implementation complete; verification is limited by the current host lacking the project Python runtime.
-- **Last completed part:** Part 1 — Product contract and architecture reset
-- **Next action:** run the backend/frontend verification and benchmark on a machine with the documented runtimes, then commit only when explicitly requested by the user.
+- **Current part:** Part 6 — Registry profile, sightings, and shared history UI
+- **Status:** Part 5 complete; Part 6 is ready to start.
+- **Last completed part:** Part 5 — Human confirmation and identity confidence
+- **Next action:** connect confirmed registry identities to the shared care-passport profile and history UI; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-29
 
 ## Part completion ledger
@@ -18,9 +18,9 @@ part so the current position and completed work travel with the repository to ev
 |---:|---|---|---|---|
 | 1 | Product contract and architecture reset | Complete | 9398a40 | Contract and architecture/API review recorded in `PRODUCT_CONTRACT.md`; protected safety suite: 126 passed, 531 deselected. |
 | 2 | Shared registry data model and migrations | Complete | Uncommitted — awaiting explicit user approval | Registry entities, provenance, privacy precision, legacy-dog bridge, repository contracts, Alembic head merge, and integrity tests completed. Migration up/down and protected tests pass. |
-| 3 | Street-dog photo ingestion and sighting workflow | Not started | — | |
-| 4 | Dog re-identification MVP | Not started | — | |
-| 5 | Human confirmation and identity confidence | Not started | — | |
+| 3 | Street-dog photo ingestion and sighting workflow | Complete | Uncommitted — awaiting explicit user approval | Anonymous intake, privacy-safe image handling, pending sightings, and mobile capture are implemented; broader browser verification remains a later verification task. |
+| 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Deterministic descriptors, persisted embeddings, ranked candidates, top-k matching, and explicit new/uncertain abstention are implemented. |
+| 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
 | 6 | Registry profile, sightings, and shared history UI | Not started | — | |
 | 7 | Visible-health taxonomy and evidence contract | Not started | — | |
 | 8 | Skin and visible-sign dataset pipeline | Not started | — | |
@@ -74,6 +74,17 @@ part so the current position and completed work travel with the repository to ev
 - **Migration:** Added registry revision `d1f4a8c2e6b0` and merge revision `f2b6d0a4c8e1` so the existing mood branch and registry branch converge at one Alembic head.
 - **Verification:** `tests/test_registry_models.py` — **6 passed**; protected suite — **126 passed, 537 deselected**; registry-focused Ruff checks passed; `git diff --check` passed; fresh `alembic upgrade head` and `alembic downgrade e5a7c3d9f1b4` passed. Temporary migration database was removed.
 - **Completion:** Part 2 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
+- **Last updated:** 2026-10-29
+
+## Part 5 working record
+
+- **Deliverables:** Added side-by-side candidate comparison data with reference photo, aliases, distinguishing marks, score, and plain-language confidence; added explicit confirm/reject/new-dog/conflict decisions; and added contributor, volunteer, veterinarian, and administrator reviewer-role contracts.
+- **Safety and correction workflow:** Automatic matches remain advisory. Confirmation is required before reassignment; a rejection never deletes evidence. Conflicting confirmations are recorded as `flag_conflict` and do not overwrite the earlier confirmed identity.
+- **Merge/split workflow:** Dog merges use a reversible, audited redirect instead of destructive record movement. A split reverses the redirect and records a second audit event.
+- **Audit trail:** Every decision, conflict, merge, and split creates an append-only event with a hash chained to the prior event, reviewer role, reason, source/target identity, and timestamp.
+- **Migration:** Added revision `e8f1b2c3d4a5` with SQLite-safe batch alteration for merge redirects, decision records, and audit records.
+- **Verification:** Registry/re-identification tests — **11 passed**; protected safety suite — **126 passed, 542 deselected**; targeted Ruff checks — **all passed**; `git diff --check` — passed; fresh migration `upgrade head` and `downgrade c7e4a1b2d3f0` — passed; temporary migration database removed.
+- **Completion:** Part 5 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
 - **Last updated:** 2026-10-29
 
 ## Update procedure for every device
