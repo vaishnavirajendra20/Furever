@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 14 — Full end-to-end integration and data migration
+- **Current part:** Part 15 — Performance, offline resilience, and deployment
 - **Status:** Phases 1–2 complete; Parts 7–12 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
 - **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
-- **Next action:** continue Part 14 with live API contract coverage and approved demo data; commit only when explicitly requested by the user.
+- **Next action:** continue Part 15 with hardware/model benchmarks and deployment rehearsal; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -30,7 +30,7 @@ part so the current position and completed work travel with the repository to ev
 | 12 | Vet, rescue, and emergency escalation | Complete | Part 12 implementation commit | Deterministic escalation policy, privacy-safe care summary, vet/rescue actions, and human-review safety boundary are implemented and verified. |
 | 13 | Multi-user permissions, privacy, and moderation | In progress | Uncommitted — awaiting explicit user approval | Added the deterministic governance foundation: five-role authorization matrix, visibility controls, vulnerable-location rounding, abuse-report moderation decisions, process-local rate limiting, retention expiry, safe export filtering, chained audit digest helper, and focused tests. API/database wiring and full verification remain for the next Part 13 pass. |
 | 14 | Full end-to-end integration and data migration | In progress | Uncommitted — awaiting explicit user approval | Added the stable capture-to-care integration contract, contract test, read-only demo smoke script, and end-to-end scenario documentation. Existing subsystem routes remain the source of truth; live journey replay, migration verification, and approved demo seed data remain. |
-| 15 | Performance, offline resilience, and deployment | Not started | — | |
+| 15 | Performance, offline resilience, and deployment | In progress | Uncommitted — awaiting explicit user approval | Added bounded in-process request metrics, `/metrics`, a repeat-request benchmark script, and an operations baseline documenting honest dependency failure behavior and model-release boundaries. Hardware/model, offline, backup/restore, and deployment rehearsal remain. |
 | 16 | Evaluation, field pilot, and safety sign-off | Not started | — | |
 | 17 | Accessibility, UX polish, and competition presentation | Not started | — | |
 | 18 | Final release and competition package | Not started | — | |

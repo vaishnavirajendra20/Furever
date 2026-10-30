@@ -15,6 +15,7 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db.base import engine
 from app.llm.client import OllamaClient
+from app.observability import request_metrics
 from app.pipeline.model_manager import device_summary
 from app.schemas.evidence import SCHEMA_VERSION
 
@@ -68,6 +69,12 @@ async def version() -> dict[str, str]:
         "version": settings.version,
         "evidence_schema_version": SCHEMA_VERSION,
     }
+
+
+@router.get("/metrics")
+async def metrics() -> dict[str, int | float]:
+    """Return bounded in-process metrics for local performance and failure checks."""
+    return request_metrics.snapshot()
 
 
 __all__ = ["router"]

@@ -11,6 +11,7 @@ frontend and Ollama together.
 from __future__ import annotations
 
 import asyncio
+import time
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
@@ -42,6 +43,7 @@ from app.api import (
 from app.config import get_settings
 from app.logging_config import configure_logging
 from app.pipeline.model_manager import device_summary, model_manager
+from app.observability import request_metrics
 from app.storage.session_store import session_store, sweeper_loop
 
 logger = structlog.get_logger(__name__)
@@ -98,6 +100,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def collect_request_metrics(request: Request, call_next):
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+        request_metrics.record((time.perf_counter() - started) * 1000, error=response.status_code >= 500)
+        return response
+    except Exception:
+        request_metrics.record((time.perf_counter() - started) * 1000, error=True)
+        raise
 
 # --- error shape ----------------------------------------------------------------------
 #
