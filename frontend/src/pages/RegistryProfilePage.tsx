@@ -2,16 +2,23 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { api, ApiError } from "../lib/api";
-import type { RegistryProfile } from "../lib/api";
+import type { RegistryHealthObservation, RegistryProfile } from "../lib/api";
+import { useAuth } from "../hooks/useAuth";
 
 function Provenance({ source, verification }: { source: string; verification: string }) {
   return <span className={`registry-provenance registry-provenance-${verification}`}>{verification} · {source}</span>;
 }
 
+function label(value: string): string {
+  return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export function RegistryProfilePage() {
   const { dogId = "" } = useParams();
+  const { token } = useAuth();
   const [profile, setProfile] = useState<RegistryProfile>();
   const [message, setMessage] = useState("");
+  const [reviewing, setReviewing] = useState("");
 
   useEffect(() => {
     if (!dogId) return;
@@ -24,6 +31,31 @@ export function RegistryProfilePage() {
   if (!profile) return <div className="registry-page"><p>Loading care passport…</p></div>;
 
   const { dog } = profile;
+  const reviewObservation = async (
+    observation: RegistryHealthObservation,
+    action: "confirm" | "dispute" | "resolve" | "escalate_vet" | "escalate_rescue",
+  ) => {
+    if (!token) {
+      setMessage("Sign in before confirming, disputing, or escalating an observation.");
+      return;
+    }
+    setReviewing(`${observation.id}:${action}`);
+    setMessage("");
+    try {
+      const result = await api.reviewRegistryHealthObservation(observation.id, action, token);
+      setProfile((current) => current ? {
+        ...current,
+        health_observations: current.health_observations.map((item) =>
+          item.id === observation.id ? result.observation : item,
+        ),
+      } : current);
+    } catch (error: unknown) {
+      setMessage(error instanceof ApiError ? error.message : "That observation could not be updated.");
+    } finally {
+      setReviewing("");
+    }
+  };
+
   return (
     <div className="registry-page">
       <Link className="registry-back" to="/registry">← Back to registry</Link>
@@ -56,6 +88,43 @@ export function RegistryProfilePage() {
           {profile.care_events.map((item) => <article className="registry-history-card" key={item.id}><strong>{item.event_type}</strong><p>{item.summary}</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
           {profile.ai_observations.map((item) => <article className="registry-history-card registry-history-ai" key={item.id}><strong>AI observation</strong><p>Possible concern: {item.urgency} urgency</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
         </div>}
+      </section>
+      <section className="registry-section" aria-labelledby="visible-health-heading">
+        <div>
+          <h2 id="visible-health-heading">Visible health observations</h2>
+          <p className="registry-help">These are image-based observations, not diagnoses. A vet or rescue team should assess serious concerns.</p>
+        </div>
+        {profile.health_observations.length === 0 ? <p>No image-based health observations recorded yet.</p> : (
+          <div className="registry-health-list">
+            {profile.health_observations.map((observation) => {
+              const busy = reviewing.startsWith(`${observation.id}:`);
+              return (
+                <article className={`registry-health-card registry-health-${observation.urgency}`} key={observation.id}>
+                  <div className="registry-health-heading">
+                    <div>
+                      <strong>{observation.present ? `Visible ${label(observation.sign)}` : `No reliable ${label(observation.sign)} finding`}</strong>
+                      <span>{new Date(observation.observed_at).toLocaleDateString()} · {label(observation.extent)}</span>
+                    </div>
+                    <span className="registry-health-urgency">{label(observation.urgency)}</span>
+                  </div>
+                  {observation.evidence_note && <p>{observation.evidence_note}</p>}
+                  {observation.location && <span className="registry-health-meta">Location: {observation.location}</span>}
+                  <div className="registry-health-meta">
+                    <span>{label(observation.verification_status)}</span>
+                    <span>{label(observation.issue_status)}</span>
+                    <span>{label(observation.escalation_state)}</span>
+                  </div>
+                  {observation.present && <div className="registry-health-actions">
+                    <button type="button" className="registry-secondary-link" disabled={busy} onClick={() => reviewObservation(observation, "confirm")}>Confirm observed</button>
+                    <button type="button" className="registry-secondary-link" disabled={busy} onClick={() => reviewObservation(observation, "dispute")}>Dispute</button>
+                    <button type="button" className="registry-secondary-link" disabled={busy} onClick={() => reviewObservation(observation, "escalate_vet")}>Suggest vet contact</button>
+                  </div>}
+                  {observation.present && <a className="registry-inline-link" href={observation.evidence_photo_url}>View source photo</a>}
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

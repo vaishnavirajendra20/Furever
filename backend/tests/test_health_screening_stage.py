@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from app.pipeline.context import PipelineContext
 from app.pipeline.stages.health_screening import HealthScreeningStage
@@ -45,5 +46,25 @@ def test_degraded_quality_forces_abstention() -> None:
 
 def test_invalid_predictor_output_is_rejected_at_boundary() -> None:
     stage = HealthScreeningStage(lambda _: [{"sign": "wound", "present": True, "confidence": 2}])
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
+        stage(_context())
+
+
+def test_present_observation_with_bad_quality_is_rejected() -> None:
+    stage = HealthScreeningStage(
+        lambda _: [
+            HealthObservation(
+                sign=HealthSign.WOUND,
+                present=True,
+                quality_sufficient=False,
+            )
+        ]
+    )
+    with pytest.raises(ValidationError):
+        stage(_context())
+
+
+def test_non_list_predictor_output_is_rejected() -> None:
+    stage = HealthScreeningStage(lambda _: {"sign": "wound"})  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="list or None"):
         stage(_context())

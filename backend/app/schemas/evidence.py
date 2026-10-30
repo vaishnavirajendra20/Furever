@@ -19,12 +19,13 @@ See PROJECT_ROADMAP.md section 6 for the specification this implements.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Bump on any breaking change to the packet's shape. Consumers assert on this.
 SCHEMA_VERSION = "1.1"
@@ -331,6 +332,9 @@ class BreedPrediction(StrictModel):
     calibrated: bool = Field(
         default=False, description="True once temperature scaling has been applied."
     )
+    ood_score: float | None = None
+    decision: BreedDecision = BreedDecision.INSUFFICIENT_EVIDENCE
+    possible_mixed_breed: bool = False
 
 
 class HealthSign(StrEnum):
@@ -348,6 +352,27 @@ class HealthSign(StrEnum):
     MOBILITY_POSTURE = "mobility_posture"
 
 
+class HealthUrgency(StrEnum):
+    NOT_ASSESSED = "not_assessed"
+    ROUTINE = "routine"
+    SOON = "soon"
+    URGENT = "urgent"
+
+
+class ObservationExtent(StrEnum):
+    SMALL = "small"
+    MODERATE = "moderate"
+    EXTENSIVE = "extensive"
+    UNKNOWN = "unknown"
+
+
+_PROHIBITED_HEALTH_LANGUAGE = re.compile(
+    r"\b(?:diagnos(?:e|ed|is)|prescrib(?:e|ed|ing)|dosage|dose|confirmed|definitely|certainly)\b"
+    r"|\b\d+(?:\.\d+)?\s*(?:mg|mcg|ml|milligrams?|micrograms?|millilit(?:er|re)s?)\b",
+    re.IGNORECASE,
+)
+
+
 class HealthObservation(StrictModel):
     """A bounded visual observation; never a diagnosis or treatment recommendation."""
 
@@ -362,7 +387,7 @@ class HealthObservation(StrictModel):
         default=None,
         description="Plain anatomical region only; not a disease, diagnosis, or prescription.",
     )
-    extent: str | None = Field(default=None, description="Small, moderate, extensive, or unknown.")
+    extent: ObservationExtent = ObservationExtent.UNKNOWN
     evidence_note: str | None = Field(
         default=None,
         description="Neutral description of visible evidence; do not name a disease or treatment.",
@@ -371,21 +396,30 @@ class HealthObservation(StrictModel):
         default_factory=list,
         description="Non-diagnostic possibilities for triage context, never confirmed causes.",
     )
-    urgency: str = Field(
-        default="not_assessed",
+    urgency: HealthUrgency = Field(
+        default=HealthUrgency.NOT_ASSESSED,
         description="Triage urgency only: not_assessed, routine, soon, or urgent.",
     )
-    ood_score: float | None = Field(
-        default=None, description="Energy score. Higher means less like any known breed."
-    )
-    decision: BreedDecision = BreedDecision.INSUFFICIENT_EVIDENCE
-    possible_mixed_breed: bool = Field(
-        default=False,
-        description=(
-            "Heuristic, and labelled as one. Set when probability mass spreads across breeds "
-            "from different groups. Most real dogs are mixed; no public dataset contains them."
-        ),
-    )
+
+    @field_validator("evidence_note")
+    @classmethod
+    def evidence_must_be_observation_only(cls, value: str | None) -> str | None:
+        if value is not None and _PROHIBITED_HEALTH_LANGUAGE.search(value):
+            raise ValueError("health evidence must use observation-only, non-prescriptive language")
+        return value
+
+    @field_validator("possible_explanations")
+    @classmethod
+    def explanations_must_be_non_diagnostic(cls, value: list[str]) -> list[str]:
+        if any(_PROHIBITED_HEALTH_LANGUAGE.search(item) for item in value):
+            raise ValueError("health explanations must not contain diagnosis or prescription language")
+        return value
+
+    @model_validator(mode="after")
+    def present_requires_sufficient_quality(self) -> HealthObservation:
+        if self.present and not self.quality_sufficient:
+            raise ValueError("a present health sign requires sufficient image quality")
+        return self
 
 
 class FeatureAgreement(StrictModel):
@@ -444,6 +478,7 @@ __all__ = [
     "BreedPrediction",
     "HealthObservation",
     "HealthSign",
+    "HealthUrgency",
     "CoatLength",
     "CoatPattern",
     "CoatTexture",
@@ -457,6 +492,7 @@ __all__ = [
     "ImageQuality",
     "Keypoint",
     "Morphometrics",
+    "ObservationExtent",
     "Pose",
     "Posture",
     "QualityIssue",

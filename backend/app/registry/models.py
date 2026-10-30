@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -115,6 +115,61 @@ class CareEvent(Base):
     source: Mapped[str] = mapped_column(String, nullable=False)
     verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
     verified_by_veterinarian_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("veterinarians.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class RegistryHealthObservation(Base):
+    """A visual health observation linked to the exact registry evidence used.
+
+    This is deliberately not a medical diagnosis. The structured visible sign is kept
+    separate from veterinary visits and carries its own verification, issue, and
+    escalation states so a later reviewer can correct it without rewriting history.
+    """
+
+    __tablename__ = "registry_health_observations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    photo_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("registry_dog_photos.id"), nullable=False, index=True
+    )
+    sighting_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("sightings.id"), nullable=False, index=True
+    )
+    sign: Mapped[str] = mapped_column(String, nullable=False)
+    present: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    quality_sufficient: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    location: Mapped[str | None] = mapped_column(String, nullable=True)
+    extent: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
+    evidence_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    possible_explanations: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    urgency: Mapped[str] = mapped_column(String, nullable=False, default="not_assessed")
+    model_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False, default="ai_health_screening")
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unconfirmed")
+    issue_status: Mapped[str] = mapped_column(String, nullable=False, default="open")
+    escalation_state: Mapped[str] = mapped_column(String, nullable=False, default="not_escalated")
+    verified_by_veterinarian_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("veterinarians.id"), nullable=True, index=True
+    )
+    observed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class RegistryHealthObservationReview(Base):
+    """Append-only correction/review history for a visual health observation."""
+
+    __tablename__ = "registry_health_observation_reviews"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    observation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("registry_health_observations.id"), nullable=False, index=True
+    )
+    action: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_role: Mapped[str] = mapped_column(String, nullable=False)
+    reviewer_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 

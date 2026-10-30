@@ -45,6 +45,8 @@ class HealthScreeningStage(PipelineStage):
             context.packet.health_observations = []
             context.warn("Health screening abstained because there is not enough evidence.")
             return context
+        if not isinstance(observations, list):
+            raise ValueError("health screening predictor must return a list or None")
 
         # Re-validate at the stage boundary so a model cannot smuggle arbitrary fields or
         # out-of-range values into the packet.

@@ -31,15 +31,23 @@ def read_records(path: Path) -> list[dict[str, Any]]:
         record = json.loads(line)
         validate_record(record, line_number)
         records.append(record)
+    validate_manifest(records)
     return records
 
 
 def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
+    if not isinstance(record, dict):
+        raise ValueError(f"line {line_number}: each record must be an object")
     missing = REQUIRED - record.keys()
     if missing:
         raise ValueError(f"line {line_number}: missing fields {sorted(missing)}")
     if not isinstance(record["private"], bool) or not isinstance(record["healthy_negative"], bool):
         raise ValueError(f"line {line_number}: private and healthy_negative must be booleans")
+    for field in ("image_id", "source_id", "license_reference", "subject_group_id"):
+        if not isinstance(record[field], str) or not record[field].strip():
+            raise ValueError(f"line {line_number}: {field} must be a non-empty string")
+    if not isinstance(record["quality"], dict):
+        raise ValueError(f"line {line_number}: quality must be an object")
     if record["license"] in {"", "unknown", "UNLICENSED"} or not record["license_reference"]:
         raise ValueError(f"line {line_number}: a usable license and proof reference are required")
     digest = record["content_sha256"]
@@ -48,13 +56,29 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
     if not isinstance(record["signs"], list):
         raise ValueError(f"line {line_number}: signs must be a list")
     for sign in record["signs"]:
+        if not isinstance(sign, dict):
+            raise ValueError(f"line {line_number}: each sign annotation must be an object")
         if sign.get("sign") not in SIGNS:
             raise ValueError(f"line {line_number}: unknown visible sign")
+        if "present" in sign and not isinstance(sign["present"], bool):
+            raise ValueError(f"line {line_number}: sign present must be a boolean")
         confidence = sign.get("confidence")
-        if confidence is not None and not 0 <= confidence <= 1:
+        if confidence is not None and (
+            not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1
+        ):
             raise ValueError(f"line {line_number}: confidence must be between 0 and 1")
     if record["healthy_negative"] and record["signs"]:
         raise ValueError(f"line {line_number}: healthy negatives cannot have positive signs")
+
+
+def validate_manifest(records: list[dict[str, Any]]) -> None:
+    """Reject duplicate content and IDs before a split can leak or overwrite data."""
+    image_ids = [record["image_id"] for record in records]
+    content_hashes = [record["content_sha256"] for record in records]
+    if len(image_ids) != len(set(image_ids)):
+        raise ValueError("manifest contains duplicate image_id values")
+    if len(content_hashes) != len(set(content_hashes)):
+        raise ValueError("manifest contains duplicate content_sha256 values")
 
 
 def split_records(records: list[dict[str, Any]], seed: int = 7) -> dict[str, list[dict[str, Any]]]:

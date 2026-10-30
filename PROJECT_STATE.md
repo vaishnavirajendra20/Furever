@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 9 — Visual health screening models
-- **Status:** Phase 1 complete; Parts 7–8 are implemented locally, and Part 9 now has a conservative abstaining screening stage.
-- **Last completed part:** Part 6 — Registry profile, sightings, and shared history UI
-- **Next action:** run the Part 7–9 verification in the backend environment and measure a trained baseline only after approved Part 8 data is available; commit only when explicitly requested by the user.
+- **Current part:** Part 11 — Safe AI health chatbot
+- **Status:** Phase 1 complete; Parts 7–10 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Last completed part:** Part 10 — Health observations in the dog care passport
+- **Next action:** begin Part 11; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -22,10 +22,10 @@ part so the current position and completed work travel with the repository to ev
 | 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Rebuilt after testing exposed false matches: RT-DETR dog validation/cropping, ConvNeXt dog-crop descriptors with flip augmentation, threshold/margin abstention, and incompatible-old-vector rejection are implemented. |
 | 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
 | 6 | Registry profile, sightings, and shared history UI | Complete | Uncommitted — awaiting explicit user approval | Search, public care passport, reference-photo gallery, repeat-photo sightings, duplicate-passport prevention, responsive UI, and browser smoke/accessibility/cross-dog verification completed. |
-| 7 | Visible-health taxonomy and evidence contract | In progress | — | Observation-only health taxonomy, Evidence Packet extension, annotation guide, confidence/quality rules, and prohibited-output contract added; generated schema and tests await the backend environment. |
-| 8 | Skin and visible-sign dataset pipeline | In progress | — | Dataset card, JSONL manifest validation, provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling added; real image collection and baseline measurement await approved data. |
-| 9 | Visual health screening models | In progress | — | Added a quality-gated, observation-only screening stage with explicit abstention and predictor boundary; no trained-model performance is claimed until the frozen Part 8 test split exists. |
-| 10 | Health observations in the dog care passport | Not started | — | |
+| 7 | Visible-health taxonomy and evidence contract | Complete | `5a4952c` | Observation-only health taxonomy, Evidence Packet extension, annotation guide, confidence/quality rules, and prohibited-output contract are implemented and tested. |
+| 8 | Skin and visible-sign dataset pipeline | Complete | `e530573` | Dataset card, JSONL manifest validation, duplicate/provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling are implemented and tested. No image dataset was present in this checkout, so no fabricated baseline or performance claim was made. |
+| 9 | Visual health screening models | Complete | `2c2ac5f` | Quality-gated, observation-only screening stage with explicit abstention, strict predictor boundary, non-diagnostic language guard, and safe default predictor are implemented and tested. A trained-model metric remains intentionally deferred until an approved frozen Part 8 test split exists. |
+| 10 | Health observations in the dog care passport | Complete | Uncommitted — awaiting explicit user approval | Added traceable registry health observations, append-only review history, confirmation/dispute/escalation actions, verified-veterinarian gating, authenticated contributor review, screening-batch handoff, profile API output, and passport UI. |
 | 11 | Safe AI health chatbot | Not started | — | |
 | 12 | Vet, rescue, and emergency escalation | Not started | — | |
 | 13 | Multi-user permissions, privacy, and moderation | Not started | — | |
@@ -46,6 +46,57 @@ part so the current position and completed work travel with the repository to ev
   or base64.
 - Every part's implementation, verification result, decision, and commit must be recorded
   here before moving the current position forward.
+
+## Parts 7–9 completion record
+
+- **Part 7:** Added the visible-health vocabulary and structured observation contract. Health
+  output is limited to visible signs, confidence, image sufficiency, extent, neutral evidence,
+  possible non-diagnostic explanations, and triage urgency. Diagnosis, prescription, dosage,
+  certainty, and treatment language is rejected at the schema boundary.
+- **Part 8:** Added the metadata-only JSONL dataset validator, provenance and licensing checks,
+  healthy-negative rules, malformed-annotation checks, duplicate image/content checks, grouped
+  deterministic train/validation/test splitting, and summary tooling. The repository contains
+  no approved health-image dataset, so collection and trained-baseline measurement remain a
+  future data task rather than an invented result.
+- **Part 9:** Integrated a quality-gated health-screening stage into the analysis pipeline. The
+  default predictor abstains; supplied predictors must return validated HealthObservation items,
+  cannot emit findings from degraded images, and cannot bypass the observation-only contract.
+- **Verification:** Focused Parts 7–9 suite — **25 passed**; protected safety suite — **126
+  passed, 558 deselected**; targeted Ruff checks — **all passed**; `git diff --check` — passed.
+- **Commit state:** No new commit was created in this turn, as requested by the user.
+
+## Part 10 completion record
+
+- **Deliverables started:** Added migration `f1a2b3c4d5e6`, `registry_health_observations`, and
+  append-only `registry_health_observation_reviews`. Each observation stores the structured
+  visible sign, quality, neutral evidence, urgency, source photo, source sighting, model
+  version, verification status, issue status, and escalation state.
+- **Safety and correction workflow:** Repository writes reject cross-dog photo/sighting
+  references. Users can confirm or dispute an observation; volunteers can review it; vet
+  verification requires a veterinarian row whose identity is already marked verified; every
+  action is preserved as a review row. The UI labels these as image observations, not diagnoses,
+  and exposes the source photo plus vet-contact escalation.
+- **API/UI:** The registry passport now returns `health_observations`; single-observation and
+  screening-batch handoff endpoints are present; review mutations require the existing signed
+  bearer identity and are forced to use the authenticated contributor ID. The passport displays
+  evidence, provenance, status, and correction/escalation actions. The existing legacy AI triage
+  history remains separate.
+- **Verification:** Part 10 focused backend tests — **3 passed**; combined Parts 7–10 focused
+  suite — **37 passed**; migration upgrade to head and downgrade to `e8f1b2c3d4a5` passed;
+  protected safety suite — **126 passed, 561 deselected**; targeted Ruff, frontend production
+  build, and `git diff --check` passed.
+- **Completion:** Part 10 acceptance criteria are met. The Part 9 default predictor may still
+  return an empty batch until an approved health checkpoint exists; the Part 10 persistence and
+  review boundary safely handles that abstention without creating a false record.
+- **Commit state:** No commit was created in this turn, as requested by the user.
+
+## Cleanup audit — 2026-10-30
+
+- Audited all `frontend/src/pages` routes and imports; every page is currently used, so no
+  functional page was removed.
+- Removed the stale `AI_PROJECT_TECHNICAL_REFERENCE.txt` report-agent reference and unused
+  Vite starter assets (`react.svg`, `vite.svg`, `hero.png`, `favicon.svg`, and `icons.svg`).
+- Verification after cleanup: frontend production build passed; `git diff --check` passed.
 
 ## Phase 1 completion record
 

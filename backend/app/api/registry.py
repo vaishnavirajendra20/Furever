@@ -10,13 +10,15 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 
+from app.api.dogs import get_current_dog
 from app.assessments.models import Assessment
 from app.config import get_settings
 from app.db.base import SessionLocal
+from app.dogs.models import Dog
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
 from app.medications.models import Medication
@@ -37,18 +39,29 @@ from app.registry.models import (
     MatchDecision,
     RegistryDog,
     RegistryDogLegacyLink,
+    RegistryHealthObservation,
     Sighting,
 )
 from app.registry.repository import (
+    add_health_observation,
+    add_health_observations,
     add_sighting,
     confidence_language,
     create_registry_dog,
     merge_registry_dog,
     record_match_decision,
+    review_health_observation,
     split_registry_dog,
     utc_now,
 )
-from app.registry.schemas import MatchDecisionCreate, MergeCreate, SplitCreate
+from app.registry.schemas import (
+    HealthObservationReviewCreate,
+    MatchDecisionCreate,
+    MergeCreate,
+    RegistryHealthObservationBatchCreate,
+    RegistryHealthObservationCreate,
+    SplitCreate,
+)
 from app.visits.models import VeterinaryVisit
 
 router = APIRouter(prefix="/registry", tags=["registry"])
@@ -103,6 +116,32 @@ def _match_state(candidates: list[dict]) -> str:
     if len(candidates) > 1 and candidates[0]["score"] - candidates[1]["score"] < MATCH_MARGIN:
         return "needs_confirmation"
     return "candidates"
+
+
+def _health_observation_dict(item: RegistryHealthObservation) -> dict:
+    return {
+        "id": str(item.id),
+        "dog_id": str(item.dog_id),
+        "photo_id": str(item.photo_id),
+        "sighting_id": str(item.sighting_id),
+        "sign": item.sign,
+        "present": item.present,
+        "confidence": item.confidence,
+        "quality_sufficient": item.quality_sufficient,
+        "location": item.location,
+        "extent": item.extent,
+        "evidence_note": item.evidence_note,
+        "possible_explanations": item.possible_explanations,
+        "urgency": item.urgency,
+        "model_version": item.model_version,
+        "source": item.source,
+        "verification_status": item.verification_status,
+        "issue_status": item.issue_status,
+        "escalation_state": item.escalation_state,
+        "observed_at": item.observed_at.isoformat(),
+        "created_at": item.created_at.isoformat(),
+        "evidence_photo_url": f"/api/registry/photos/{item.photo_id}",
+    }
 
 
 async def _prepare_registry_image(cleaned) -> tuple[list[float], float]:
@@ -166,6 +205,11 @@ async def registry_profile(dog_id: UUID) -> dict:
         care_events = db.scalars(
             select(CareEvent).where(CareEvent.dog_id == dog_id).order_by(CareEvent.created_at.desc())
         ).all()
+        health_observations = db.scalars(
+            select(RegistryHealthObservation)
+            .where(RegistryHealthObservation.dog_id == dog_id)
+            .order_by(RegistryHealthObservation.observed_at.desc())
+        ).all()
         link = db.scalar(select(RegistryDogLegacyLink).where(RegistryDogLegacyLink.registry_dog_id == dog_id))
         legacy_id = link.legacy_dog_id if link else None
         visits = db.scalars(
@@ -220,12 +264,94 @@ async def registry_profile(dog_id: UUID) -> dict:
                  "source": item.source, "verification_status": item.verification_status}
                 for item in assessments
             ],
+            "health_observations": [_health_observation_dict(item) for item in health_observations],
             "medications": [
                 {"id": str(item.id), "name": item.name, "status": item.status,
                  "source": item.source, "verification_status": item.verification_status}
                 for item in medications
             ],
         }
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/health-observations", status_code=status.HTTP_201_CREATED)
+async def create_health_observation(
+    dog_id: UUID, payload: RegistryHealthObservationCreate = Body(...)
+) -> dict:
+    """Attach one validated Part 9 observation to its source photo and sighting."""
+    db = SessionLocal()
+    try:
+        try:
+            row = add_health_observation(
+                db,
+                dog_id=dog_id,
+                photo_id=payload.photo_id,
+                sighting_id=payload.sighting_id,
+                observation=payload,
+                observed_at=payload.observed_at,
+                model_version=payload.model_version,
+            )
+        except ValueError as exc:
+            raise _problem("invalid_health_observation", str(exc), 404 if "does not exist" in str(exc) else 422) from exc
+        db.commit()
+        return _health_observation_dict(row)
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/health-observations/batch", status_code=status.HTTP_201_CREATED)
+async def create_health_observation_batch(
+    dog_id: UUID, payload: RegistryHealthObservationBatchCreate = Body(...)
+) -> dict:
+    """Persist one validated Part 9 screening result against one photo and sighting."""
+    db = SessionLocal()
+    try:
+        try:
+            rows = add_health_observations(
+                db,
+                dog_id=dog_id,
+                photo_id=payload.photo_id,
+                sighting_id=payload.sighting_id,
+                observations=payload.observations,
+                observed_at=payload.observed_at,
+                model_version=payload.model_version,
+            )
+        except ValueError as exc:
+            message = str(exc)
+            raise _problem("invalid_health_observation_batch", message, 404 if "does not exist" in message else 422) from exc
+        db.commit()
+        return {"count": len(rows), "observations": [_health_observation_dict(row) for row in rows]}
+    finally:
+        db.close()
+
+
+@router.post("/health-observations/{observation_id}/review", status_code=status.HTTP_201_CREATED)
+async def review_health_observation_endpoint(
+    observation_id: UUID,
+    payload: HealthObservationReviewCreate = Body(...),
+    reviewer: Dog = Depends(get_current_dog),
+) -> dict:
+    """Confirm, dispute, or escalate an observation as an authenticated contributor."""
+    if payload.reviewer_role != "contributor":
+        raise _problem(
+            "reviewer_role_not_authenticated",
+            "Professional and administrator review requires a verified reviewer account.",
+            status.HTTP_403_FORBIDDEN,
+        )
+    db = SessionLocal()
+    try:
+        try:
+            review_values = payload.model_dump()
+            review_values["reviewer_id"] = reviewer.id
+            row, review = review_health_observation(
+                db, observation_id=observation_id, **review_values
+            )
+        except ValueError as exc:
+            message = str(exc)
+            raise _problem("invalid_health_observation_review", message, 404 if "does not exist" in message else 422) from exc
+        db.commit()
+        return {"observation": _health_observation_dict(row), "review_id": str(review.id)}
     finally:
         db.close()
 

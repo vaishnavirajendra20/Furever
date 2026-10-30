@@ -119,7 +119,32 @@ export interface RegistryProfile {
     source: string;
     verification_status: string;
   }[];
+  health_observations: RegistryHealthObservation[];
   medications: { id: string; name: string; status: string; source: string; verification_status: string }[];
+}
+
+export interface RegistryHealthObservation {
+  id: string;
+  dog_id: string;
+  photo_id: string;
+  sighting_id: string;
+  sign: string;
+  present: boolean;
+  confidence: number | null;
+  quality_sufficient: boolean;
+  location: string | null;
+  extent: string;
+  evidence_note: string | null;
+  possible_explanations: string[];
+  urgency: string;
+  model_version: string | null;
+  source: string;
+  verification_status: string;
+  issue_status: string;
+  escalation_state: string;
+  observed_at: string;
+  created_at: string;
+  evidence_photo_url: string;
 }
 
 const BASE = "/api";
@@ -259,6 +284,20 @@ export const api = {
     request<{ results: RegistrySearchResult[] }>(`/registry/dogs?query=${encodeURIComponent(query)}`),
 
   registryProfile: (dogId: string) => request<RegistryProfile>(`/registry/dogs/${dogId}`),
+
+  reviewRegistryHealthObservation: (
+    observationId: string,
+    action: "confirm" | "dispute" | "resolve" | "escalate_vet" | "escalate_rescue",
+    token: string,
+  ) =>
+    request<{ observation: RegistryHealthObservation; review_id: string }>(
+      `/registry/health-observations/${observationId}/review`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action, reviewer_role: "contributor" }),
+      },
+    ),
 };
 
 /**

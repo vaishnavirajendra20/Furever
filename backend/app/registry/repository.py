@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -22,8 +23,12 @@ from app.registry.models import (
     MatchDecision,
     RegistryDog,
     RegistryDogLegacyLink,
+    RegistryHealthObservation,
+    RegistryHealthObservationReview,
     Sighting,
 )
+from app.schemas.evidence import HealthObservation
+from app.veterinarians.models import Veterinarian
 
 
 def utc_now() -> datetime:
@@ -275,6 +280,128 @@ def add_care_event(
     return event
 
 
+def add_health_observation(
+    db: Session,
+    *,
+    dog_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    sighting_id: uuid.UUID,
+    observation: HealthObservation,
+    observed_at: datetime,
+    model_version: str | None = None,
+) -> RegistryHealthObservation:
+    """Persist a validated visual observation only against its source evidence."""
+    require_registry_dog(db, dog_id)
+    photo = db.get(DogPhoto, photo_id)
+    sighting = db.get(Sighting, sighting_id)
+    if photo is None:
+        raise ValueError("registry photo does not exist")
+    if sighting is None:
+        raise ValueError("sighting does not exist")
+    if photo.dog_id != dog_id or sighting.dog_id != dog_id:
+        raise ValueError("health evidence belongs to a different registry dog")
+    if photo.sighting_id != sighting_id:
+        raise ValueError("health evidence must reference the photo's sighting")
+
+    values = observation.model_dump(mode="json")
+    row = RegistryHealthObservation(
+        id=uuid.uuid4(),
+        dog_id=dog_id,
+        photo_id=photo_id,
+        sighting_id=sighting_id,
+        observed_at=observed_at,
+        created_at=utc_now(),
+        model_version=model_version,
+        **values,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def add_health_observations(
+    db: Session,
+    *,
+    dog_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    sighting_id: uuid.UUID,
+    observations: Sequence[HealthObservation],
+    observed_at: datetime,
+    model_version: str | None = None,
+) -> list[RegistryHealthObservation]:
+    """Persist the validated output of one screening run as a single evidence batch."""
+    return [
+        add_health_observation(
+            db,
+            dog_id=dog_id,
+            photo_id=photo_id,
+            sighting_id=sighting_id,
+            observation=observation,
+            observed_at=observed_at,
+            model_version=model_version,
+        )
+        for observation in observations
+    ]
+
+
+def review_health_observation(
+    db: Session,
+    *,
+    observation_id: uuid.UUID,
+    action: str,
+    reviewer_role: str,
+    reviewer_id: uuid.UUID | None = None,
+    note: str | None = None,
+) -> tuple[RegistryHealthObservation, RegistryHealthObservationReview]:
+    """Apply a review action while preserving an append-only correction record."""
+    observation = db.get(RegistryHealthObservation, observation_id)
+    if observation is None:
+        raise ValueError("health observation does not exist")
+
+    if action == "volunteer_review" and reviewer_role not in {"volunteer", "administrator"}:
+        raise ValueError("volunteer review requires a volunteer or administrator role")
+    if action == "vet_verify":
+        if reviewer_role != "veterinarian" or reviewer_id is None:
+            raise ValueError("veterinary verification requires a veterinarian reviewer")
+        veterinarian = db.get(Veterinarian, reviewer_id)
+        if veterinarian is None or veterinarian.identity_verification_status != "verified":
+            raise ValueError("only a verified veterinarian can verify a health observation")
+
+    if action == "confirm":
+        observation.verification_status = "user_confirmed"
+        observation.issue_status = "monitoring"
+    elif action == "dispute":
+        observation.verification_status = "disputed"
+        observation.issue_status = "disputed"
+    elif action == "resolve":
+        observation.issue_status = "resolved"
+    elif action == "volunteer_review":
+        observation.verification_status = "volunteer_reviewed"
+    elif action == "vet_verify":
+        observation.verification_status = "vet_verified"
+        observation.verified_by_veterinarian_id = reviewer_id
+        observation.issue_status = "monitoring"
+    elif action == "escalate_vet":
+        observation.escalation_state = "vet_recommended"
+    elif action == "escalate_rescue":
+        observation.escalation_state = "rescue_recommended"
+    else:
+        raise ValueError("unsupported health observation review action")
+
+    review = RegistryHealthObservationReview(
+        id=uuid.uuid4(),
+        observation_id=observation_id,
+        action=action,
+        reviewer_role=reviewer_role,
+        reviewer_id=reviewer_id,
+        note=note,
+        created_at=utc_now(),
+    )
+    db.add(review)
+    db.flush()
+    return observation, review
+
+
 def link_legacy_dog(
     db: Session,
     *,
@@ -298,6 +425,8 @@ def link_legacy_dog(
 
 __all__ = [
     "add_care_event",
+    "add_health_observation",
+    "add_health_observations",
     "add_sighting",
     "canonical_registry_dog",
     "confidence_language",
@@ -306,6 +435,7 @@ __all__ = [
     "link_legacy_dog",
     "merge_registry_dog",
     "record_match_decision",
+    "review_health_observation",
     "require_registry_dog",
     "split_registry_dog",
 ]

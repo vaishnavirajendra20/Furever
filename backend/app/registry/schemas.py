@@ -12,6 +12,73 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.evidence import HealthObservation, HealthSign, HealthUrgency, ObservationExtent
+
+
+class RegistryHealthObservationCreate(HealthObservation):
+    """Persist one validated Part 9 observation against registry evidence."""
+
+    photo_id: UUID
+    sighting_id: UUID
+    observed_at: datetime
+    model_version: str | None = Field(default=None, max_length=120)
+
+
+class RegistryHealthObservationBatchCreate(BaseModel):
+    """Handoff contract from a screening run to one registry evidence item."""
+
+    photo_id: UUID
+    sighting_id: UUID
+    observed_at: datetime
+    model_version: str | None = Field(default=None, max_length=120)
+    observations: list[HealthObservation] = Field(default_factory=list, max_length=12)
+
+
+class RegistryHealthObservationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    dog_id: UUID
+    photo_id: UUID
+    sighting_id: UUID
+    sign: HealthSign
+    present: bool
+    confidence: float | None
+    quality_sufficient: bool
+    location: str | None
+    extent: ObservationExtent
+    evidence_note: str | None
+    possible_explanations: list[str]
+    urgency: HealthUrgency
+    model_version: str | None
+    source: str
+    verification_status: str
+    issue_status: str
+    escalation_state: str
+    observed_at: datetime
+    created_at: datetime
+
+
+class HealthObservationReviewCreate(BaseModel):
+    action: str = Field(
+        pattern=r"^(confirm|dispute|resolve|volunteer_review|vet_verify|escalate_vet|escalate_rescue)$"
+    )
+    reviewer_role: str = Field(pattern=r"^(contributor|volunteer|veterinarian|administrator)$")
+    reviewer_id: UUID | None = None
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class HealthObservationReviewRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    observation_id: UUID
+    action: str
+    reviewer_role: str
+    reviewer_id: UUID | None
+    note: str | None
+    created_at: datetime
+
 
 class RegistryDogCreate(BaseModel):
     public_code: str = Field(min_length=3, max_length=64, pattern=r"^[A-Z0-9-]+$")
@@ -115,10 +182,15 @@ class SplitCreate(BaseModel):
 
 __all__ = [
     "CareEventCreate",
+    "HealthObservationReviewCreate",
+    "HealthObservationReviewRead",
     "MatchDecisionCreate",
     "MatchDecisionRead",
     "MergeCreate",
     "ProvenanceRead",
+    "RegistryHealthObservationCreate",
+    "RegistryHealthObservationBatchCreate",
+    "RegistryHealthObservationRead",
     "RegistryDogCreate",
     "RegistryDogRead",
     "SightingCreate",

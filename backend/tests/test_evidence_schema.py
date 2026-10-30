@@ -18,9 +18,9 @@ from app.schemas.evidence import (
     BreedPrediction,
     Detection,
     EvidencePacket,
-    ImageQuality,
     HealthObservation,
     HealthSign,
+    ImageQuality,
     Morphometrics,
     QualityIssue,
 )

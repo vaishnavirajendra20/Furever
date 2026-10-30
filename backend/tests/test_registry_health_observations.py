@@ -1,0 +1,162 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from app.db.base import Base
+from app.registry.models import (
+    DogPhoto,
+    RegistryHealthObservationReview,
+    Sighting,
+)
+from app.registry.repository import (
+    add_health_observation,
+    create_registry_dog,
+    review_health_observation,
+    utc_now,
+)
+from app.schemas.evidence import HealthObservation, HealthSign, HealthUrgency
+from app.veterinarians.models import Veterinarian
+
+
+def _evidence(session: Session, public_code: str) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
+    dog = create_registry_dog(session, public_code=public_code)
+    sighting = Sighting(dog_id=dog.id, observed_at=utc_now(), created_at=utc_now())
+    session.add(sighting)
+    session.flush()
+    photo = DogPhoto(
+        dog_id=dog.id,
+        sighting_id=sighting.id,
+        storage_key=f"registry/{dog.id}.png",
+        sha256=str(dog.id).replace("-", ""),
+        created_at=utc_now(),
+    )
+    session.add(photo)
+    session.flush()
+    return dog.id, sighting.id, photo.id
+
+
+@pytest.fixture
+def db_session():
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
+
+
+def test_observation_is_traceable_and_cross_dog_writes_are_rejected(db_session: Session) -> None:
+    dog_a, sighting_a, photo_a = _evidence(db_session, "FUR-HEALTH-A")
+    dog_b, _, _ = _evidence(db_session, "FUR-HEALTH-B")
+    observation = HealthObservation(
+        sign=HealthSign.REDNESS,
+        present=True,
+        confidence=0.88,
+        evidence_note="A red colour change is visible near the left ear.",
+        urgency=HealthUrgency.SOON,
+    )
+
+    row = add_health_observation(
+        db_session,
+        dog_id=dog_a,
+        photo_id=photo_a,
+        sighting_id=sighting_a,
+        observation=observation,
+        observed_at=datetime(2026, 10, 30),
+        model_version="screening-test-v1",
+    )
+    assert row.dog_id == dog_a
+    assert row.photo_id == photo_a
+    assert row.sighting_id == sighting_a
+    assert row.verification_status == "unconfirmed"
+
+    with pytest.raises(ValueError, match="different registry dog"):
+        add_health_observation(
+            db_session,
+            dog_id=dog_b,
+            photo_id=photo_a,
+            sighting_id=sighting_a,
+            observation=observation,
+            observed_at=utc_now(),
+        )
+
+
+def test_review_updates_state_and_preserves_append_only_history(db_session: Session) -> None:
+    dog_id, sighting_id, photo_id = _evidence(db_session, "FUR-HEALTH-REVIEW")
+    row = add_health_observation(
+        db_session,
+        dog_id=dog_id,
+        photo_id=photo_id,
+        sighting_id=sighting_id,
+        observation=HealthObservation(sign=HealthSign.WOUND, present=True),
+        observed_at=utc_now(),
+    )
+    confirmed, first_review = review_health_observation(
+        db_session,
+        observation_id=row.id,
+        action="confirm",
+        reviewer_role="contributor",
+    )
+    assert confirmed.verification_status == "user_confirmed"
+    disputed, second_review = review_health_observation(
+        db_session,
+        observation_id=row.id,
+        action="dispute",
+        reviewer_role="contributor",
+        note="The image is too unclear to confirm this sign.",
+    )
+    assert disputed.verification_status == "disputed"
+    assert first_review.id != second_review.id
+    assert db_session.query(RegistryHealthObservationReview).count() == 2
+
+
+def test_only_verified_veterinarian_can_verify(db_session: Session) -> None:
+    dog_id, sighting_id, photo_id = _evidence(db_session, "FUR-HEALTH-VET")
+    row = add_health_observation(
+        db_session,
+        dog_id=dog_id,
+        photo_id=photo_id,
+        sighting_id=sighting_id,
+        observation=HealthObservation(sign=HealthSign.SWELLING, present=True),
+        observed_at=utc_now(),
+    )
+    unverified = Veterinarian(
+        full_name="Unverified Vet",
+        identity_verification_status="unverified",
+        clinic_verification_status="unverified",
+        created_at=utc_now(),
+        updated_at=utc_now(),
+    )
+    verified = Veterinarian(
+        full_name="Verified Vet",
+        identity_verification_status="verified",
+        clinic_verification_status="verified",
+        created_at=utc_now(),
+        updated_at=utc_now(),
+    )
+    db_session.add_all([unverified, verified])
+    db_session.flush()
+
+    with pytest.raises(ValueError, match="verified veterinarian"):
+        review_health_observation(
+            db_session,
+            observation_id=row.id,
+            action="vet_verify",
+            reviewer_role="veterinarian",
+            reviewer_id=unverified.id,
+        )
+    updated, _ = review_health_observation(
+        db_session,
+        observation_id=row.id,
+        action="vet_verify",
+        reviewer_role="veterinarian",
+        reviewer_id=verified.id,
+    )
+    assert updated.verification_status == "vet_verified"
+    assert updated.verified_by_veterinarian_id == verified.id
+
+

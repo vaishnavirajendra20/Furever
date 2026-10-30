@@ -4,7 +4,12 @@ import hashlib
 
 import pytest
 
-from scripts.health_dataset import split_records, summarize, validate_record
+from scripts.health_dataset import (
+    split_records,
+    summarize,
+    validate_manifest,
+    validate_record,
+)
 
 
 def record(group: str, *, private: bool = False, healthy: bool = False) -> dict:
@@ -50,3 +55,23 @@ def test_summary_counts_health_labels() -> None:
     summary = summarize([record("a"), record("b", healthy=True)])
     assert summary["records"] == 2
     assert summary["labels"] == {"healthy_negative": 1, "redness": 1}
+
+
+def test_manifest_rejects_duplicate_image_or_content() -> None:
+    first = record("a")
+    duplicate_image = record("b")
+    duplicate_image["image_id"] = first["image_id"]
+    with pytest.raises(ValueError, match="image_id"):
+        validate_manifest([first, duplicate_image])
+
+    duplicate_content = record("b")
+    duplicate_content["content_sha256"] = first["content_sha256"]
+    with pytest.raises(ValueError, match="content_sha256"):
+        validate_manifest([first, duplicate_content])
+
+
+def test_manifest_rejects_malformed_sign_annotation() -> None:
+    item = record("a")
+    item["signs"] = ["redness"]
+    with pytest.raises(ValueError, match="annotation"):
+        validate_record(item, 1)
