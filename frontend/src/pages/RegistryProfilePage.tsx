@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { CareEscalationPanel } from "../components/CareEscalationPanel";
 import { api, ApiError } from "../lib/api";
-import type { RegistryHealthObservation, RegistryProfile } from "../lib/api";
+import type { RegistryCareSummary, RegistryHealthObservation, RegistryProfile } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
 
 function Provenance({ source, verification }: { source: string; verification: string }) {
@@ -17,6 +18,7 @@ export function RegistryProfilePage() {
   const { dogId = "" } = useParams();
   const { token } = useAuth();
   const [profile, setProfile] = useState<RegistryProfile>();
+  const [careSummary, setCareSummary] = useState<RegistryCareSummary>();
   const [message, setMessage] = useState("");
   const [reviewing, setReviewing] = useState("");
 
@@ -24,6 +26,9 @@ export function RegistryProfilePage() {
     if (!dogId) return;
     api.registryProfile(dogId).then(setProfile).catch((error: unknown) => {
       setMessage(error instanceof ApiError ? error.message : "This care passport could not be loaded.");
+    });
+    api.registryCareSummary(dogId).then(setCareSummary).catch(() => {
+      // The passport remains useful if the optional escalation summary is temporarily unavailable.
     });
   }, [dogId]);
 
@@ -70,6 +75,7 @@ export function RegistryProfilePage() {
           <Link className="registry-primary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
         </div>
       </header>
+      {careSummary && <CareEscalationPanel summary={careSummary} dogId={dog.id} />}
       <section className="registry-facts" aria-label="Dog facts">
         <div><span>Known as</span><strong>{profile.aliases.map((item) => item.alias).join(", ") || "Not recorded"}</strong></div>
         <div><span>Visible marks</span><strong>{dog.distinguishing_marks || "Not recorded"}</strong></div>

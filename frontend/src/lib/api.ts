@@ -147,6 +147,33 @@ export interface RegistryHealthObservation {
   evidence_photo_url: string;
 }
 
+export interface RegistryCareSummary {
+  dog: { id: string; public_code: string; display_name: string };
+  urgency: string;
+  escalation: {
+    urgency: string;
+    label: string;
+    priority: string;
+    heading: string;
+    message: string;
+    action: string;
+    show_vet_locator: boolean;
+    show_rescue_guidance: boolean;
+  };
+  observations: {
+    sign: string;
+    present: boolean;
+    urgency: string;
+    confidence: number | null;
+    extent: string;
+    verification_status: string;
+    observed_at: string;
+  }[];
+  last_reported_area: { label: string; precision: string } | null;
+  shareable_text: string;
+  disclaimer: string;
+}
+
 const BASE = "/api";
 
 /**
@@ -284,6 +311,9 @@ export const api = {
     request<{ results: RegistrySearchResult[] }>(`/registry/dogs?query=${encodeURIComponent(query)}`),
 
   registryProfile: (dogId: string) => request<RegistryProfile>(`/registry/dogs/${dogId}`),
+
+  registryCareSummary: (dogId: string) =>
+    request<RegistryCareSummary>(`/registry/dogs/${dogId}/care-summary`),
 
   reviewRegistryHealthObservation: (
     observationId: string,

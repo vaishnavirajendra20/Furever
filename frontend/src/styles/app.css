@@ -1497,6 +1497,16 @@ button:disabled,
 .registry-health-meta { display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
 .registry-profile-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .registry-chat-context { padding: .75rem; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--text-muted); }
+.registry-escalation { display: grid; gap: .8rem; padding: clamp(1rem, 3vw, 1.4rem); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: .9rem; background: var(--surface-raised); }
+.registry-escalation-high { border-color: #b54a3b; background: color-mix(in srgb, #b54a3b 7%, var(--surface-raised)); }
+.registry-escalation-medium { border-color: #c89535; background: color-mix(in srgb, #c89535 7%, var(--surface-raised)); }
+.registry-escalation-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.registry-escalation-heading h2 { margin: .2rem 0 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
+.registry-escalation > p { max-width: 62rem; margin: 0; }
+.registry-escalation-action { color: var(--text); }
+.registry-escalation-badge { padding: .3rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: .8rem; font-weight: 750; white-space: nowrap; }
+.registry-escalation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.registry-escalation-actions .registry-secondary-link { background: transparent; font: inherit; cursor: pointer; }
 
 /* --- dog identification tool ------------------------------------------------------ */
 .registry-tool-page { width: min(100%, 72rem); margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); display: grid; gap: 1.25rem; }

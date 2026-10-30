@@ -22,6 +22,7 @@ from app.dogs.models import Dog
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
 from app.medications.models import Medication
+from app.registry.escalation import build_care_summary, escalation_policy
 from app.registry.matching import (
     MATCH_MARGIN,
     MATCH_THRESHOLD,
@@ -270,6 +271,51 @@ async def registry_profile(dog_id: UUID) -> dict:
                  "source": item.source, "verification_status": item.verification_status}
                 for item in medications
             ],
+        }
+    finally:
+        db.close()
+
+
+@router.get("/dogs/{dog_id}/care-summary")
+async def registry_care_summary(dog_id: UUID) -> dict:
+    """Return a shareable escalation summary without source media or precise GPS."""
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None:
+            raise _problem("dog_not_found", "That registry dog could not be found.", 404)
+        observations = db.scalars(
+            select(RegistryHealthObservation)
+            .where(RegistryHealthObservation.dog_id == dog_id)
+            .order_by(RegistryHealthObservation.observed_at.desc())
+        ).all()
+        sightings = db.scalars(
+            select(Sighting)
+            .where(Sighting.dog_id == dog_id)
+            .order_by(Sighting.observed_at.desc())
+        ).all()
+        return build_care_summary(dog, observations, sightings)
+    finally:
+        db.close()
+
+
+@router.get("/health-observations/{observation_id}/escalation")
+async def health_observation_escalation(observation_id: UUID) -> dict:
+    """Return the deterministic human-action policy for one visible observation."""
+    db = SessionLocal()
+    try:
+        observation = db.get(RegistryHealthObservation, observation_id)
+        if observation is None:
+            raise _problem("observation_not_found", "That health observation could not be found.", 404)
+        policy = escalation_policy(observation.urgency)
+        return {
+            "observation_id": str(observation.id),
+            "dog_id": str(observation.dog_id),
+            "urgency": observation.urgency,
+            "escalation": policy.__dict__,
+            "disclaimer": (
+                "This is a safety-oriented escalation suggestion, not a diagnosis or treatment plan."
+            ),
         }
     finally:
         db.close()

@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 12 — Vet, rescue, and emergency escalation
-- **Status:** Phase 1 complete; Parts 7–11 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
-- **Last completed part:** Part 11 — Safe AI health chatbot
-- **Next action:** begin Part 12; commit only when explicitly requested by the user.
+- **Current part:** Part 13 — Multi-user permissions, privacy, and moderation
+- **Status:** Phases 1–2 complete; Parts 7–12 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
+- **Next action:** begin Part 13; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -27,7 +27,7 @@ part so the current position and completed work travel with the repository to ev
 | 9 | Visual health screening models | Complete | `2c2ac5f` | Quality-gated, observation-only screening stage with explicit abstention, strict predictor boundary, non-diagnostic language guard, and safe default predictor are implemented and tested. A trained-model metric remains intentionally deferred until an approved frozen Part 8 test split exists. |
 | 10 | Health observations in the dog care passport | Complete | Uncommitted — awaiting explicit user approval | Added traceable registry health observations, append-only review history, confirmation/dispute/escalation actions, verified-veterinarian gating, authenticated contributor review, screening-batch handoff, profile API output, and passport UI. |
 | 11 | Safe AI health chatbot | Complete | Uncommitted — awaiting explicit user approval | Existing deterministic triage and safe fallback are now connected to structured street-dog passport observations; public passport chat route, authenticated context, prompt-injection boundary, no-image guard, and non-prescriptive output filtering are implemented. |
-| 12 | Vet, rescue, and emergency escalation | Not started | — | |
+| 12 | Vet, rescue, and emergency escalation | Complete | Part 12 implementation commit | Deterministic escalation policy, privacy-safe care summary, vet/rescue actions, and human-review safety boundary are implemented and verified. |
 | 13 | Multi-user permissions, privacy, and moderation | Not started | — | |
 | 14 | Full end-to-end integration and data migration | Not started | — | |
 | 15 | Performance, offline resilience, and deployment | Not started | — | |
@@ -113,6 +113,27 @@ part so the current position and completed work travel with the repository to ev
   used.
 - **Completion:** Part 11 acceptance criteria are met. No commit was created in this turn, as
   requested by the user.
+
+## Part 12 completion record
+
+- **Escalation policy:** Added a deterministic policy for urgent, soon, routine, and
+  not-assessed visible observations. Serious observations prominently recommend prompt vet
+  contact and local rescue/welfare support when approaching the dog may be unsafe; routine
+  observations do not create unnecessary emergency language.
+- **Care summary:** Added a public registry care-summary endpoint and passport panel with a
+  copyable summary. It includes the dog code, observation status, approximate last reported
+  area, and next action, while excluding source-photo URLs, raw coordinates, and treatment
+  instructions. Unknown or resolved observations fail safe to human review.
+- **Existing vet flow:** Reused the existing consent-gated vet locator, rounded coordinates,
+  clinic phone/directions actions, and map-service fallback. The profile action links into
+  the safe assistant/vet-finding flow; no location is requested automatically.
+- **Verification:** Part 12 escalation and health-observation tests — **6 passed**; protected
+  safety suite — **126 passed, 566 deselected**; targeted Ruff, frontend production build,
+  and `git diff --check` passed. The existing `test_vet_api.py` group was not counted as
+  passed because its Windows TestClient/lifespan process hung after starting; the new Part 12
+  tests and the protected suite completed successfully without that live-client hang.
+- **Completion:** Part 12 acceptance criteria are met. The implementation commit and this
+  ledger update are being committed and pushed at the user's explicit request.
 
 ## Cleanup audit — 2026-10-30
 
