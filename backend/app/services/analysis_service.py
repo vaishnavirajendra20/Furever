@@ -30,6 +30,7 @@ from app.pipeline.stages.appearance import AppearanceStage
 from app.pipeline.stages.breed import BreedStage
 from app.pipeline.stages.depth import DepthStage
 from app.pipeline.stages.detection import DetectionStage
+from app.pipeline.stages.health_screening import HealthScreeningStage
 from app.pipeline.stages.pose import PoseStage
 from app.pipeline.stages.quality import QualityStage
 from app.pipeline.stages.segmentation import SegmentationStage
@@ -85,6 +86,7 @@ def build_pipeline() -> PipelineRunner:
             PoseStage(),
             AppearanceStage(),
             BreedStage(),
+            HealthScreeningStage(),
             DepthStage(),
         ]
     )

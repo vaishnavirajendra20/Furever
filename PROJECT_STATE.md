@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 8 — Skin and visible-sign dataset pipeline
-- **Status:** Phase 1 complete; Part 7 is implemented locally, and Part 8's manifest validation/split pipeline is implemented locally.
+- **Current part:** Part 9 — Visual health screening models
+- **Status:** Phase 1 complete; Parts 7–8 are implemented locally, and Part 9 now has a conservative abstaining screening stage.
 - **Last completed part:** Part 6 — Registry profile, sightings, and shared history UI
-- **Next action:** run the Part 7/8 verification in the backend environment, add a reviewed sample manifest when source images are available, and commit only when explicitly requested by the user.
+- **Next action:** run the Part 7–9 verification in the backend environment and measure a trained baseline only after approved Part 8 data is available; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -24,7 +24,7 @@ part so the current position and completed work travel with the repository to ev
 | 6 | Registry profile, sightings, and shared history UI | Complete | Uncommitted — awaiting explicit user approval | Search, public care passport, reference-photo gallery, repeat-photo sightings, duplicate-passport prevention, responsive UI, and browser smoke/accessibility/cross-dog verification completed. |
 | 7 | Visible-health taxonomy and evidence contract | In progress | — | Observation-only health taxonomy, Evidence Packet extension, annotation guide, confidence/quality rules, and prohibited-output contract added; generated schema and tests await the backend environment. |
 | 8 | Skin and visible-sign dataset pipeline | In progress | — | Dataset card, JSONL manifest validation, provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling added; real image collection and baseline measurement await approved data. |
-| 9 | Visual health screening models | Not started | — | |
+| 9 | Visual health screening models | In progress | — | Added a quality-gated, observation-only screening stage with explicit abstention and predictor boundary; no trained-model performance is claimed until the frozen Part 8 test split exists. |
 | 10 | Health observations in the dog care passport | Not started | — | |
 | 11 | Safe AI health chatbot | Not started | — | |
 | 12 | Vet, rescue, and emergency escalation | Not started | — | |
