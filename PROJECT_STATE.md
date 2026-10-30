@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 7 — Visible-health taxonomy and evidence contract
-- **Status:** Phase 1 complete; Part 7 is implemented locally and awaiting dependency-backed schema/test verification.
+- **Current part:** Part 8 — Skin and visible-sign dataset pipeline
+- **Status:** Phase 1 complete; Part 7 is implemented locally, and Part 8's manifest validation/split pipeline is implemented locally.
 - **Last completed part:** Part 6 — Registry profile, sightings, and shared history UI
-- **Next action:** install/use the project backend environment, regenerate the shared Evidence Packet schema, run Part 7 tests, and review the generated diff; commit only when explicitly requested by the user.
+- **Next action:** run the Part 7/8 verification in the backend environment, add a reviewed sample manifest when source images are available, and commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -23,7 +23,7 @@ part so the current position and completed work travel with the repository to ev
 | 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
 | 6 | Registry profile, sightings, and shared history UI | Complete | Uncommitted — awaiting explicit user approval | Search, public care passport, reference-photo gallery, repeat-photo sightings, duplicate-passport prevention, responsive UI, and browser smoke/accessibility/cross-dog verification completed. |
 | 7 | Visible-health taxonomy and evidence contract | In progress | — | Observation-only health taxonomy, Evidence Packet extension, annotation guide, confidence/quality rules, and prohibited-output contract added; generated schema and tests await the backend environment. |
-| 8 | Skin and visible-sign dataset pipeline | Not started | — | |
+| 8 | Skin and visible-sign dataset pipeline | In progress | — | Dataset card, JSONL manifest validation, provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling added; real image collection and baseline measurement await approved data. |
 | 9 | Visual health screening models | Not started | — | |
 | 10 | Health observations in the dog care passport | Not started | — | |
 | 11 | Safe AI health chatbot | Not started | — | |

@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import hashlib
+
+import pytest
+
+from scripts.health_dataset import split_records, summarize, validate_record
+
+
+def record(group: str, *, private: bool = False, healthy: bool = False) -> dict:
+    return {
+        "image_id": f"img-{group}",
+        "content_sha256": hashlib.sha256(group.encode()).hexdigest(),
+        "source_id": "commission-1",
+        "license": "consented-commission",
+        "license_reference": "consent://commission-1",
+        "subject_group_id": group,
+        "private": private,
+        "quality": {"lighting": "daylight", "blur": "acceptable"},
+        "healthy_negative": healthy,
+        "signs": [] if healthy else [{"sign": "redness", "confidence": 0.8}],
+    }
+
+
+def test_manifest_requires_provenance_and_licensing() -> None:
+    item = record("a")
+    item["license"] = "unknown"
+    with pytest.raises(ValueError):
+        validate_record(item, 1)
+
+
+def test_healthy_negative_cannot_have_positive_sign() -> None:
+    item = record("a", healthy=True)
+    item["signs"] = [{"sign": "redness", "confidence": 0.8}]
+    with pytest.raises(ValueError):
+        validate_record(item, 1)
+
+
+def test_split_keeps_subject_groups_together_and_is_deterministic() -> None:
+    records = [record(f"group-{index}") for index in range(20)]
+    first = split_records(records)
+    second = split_records(records)
+    assert first == second
+    assigned = {r["subject_group_id"]: name for name, rows in first.items() for r in rows}
+    assert len(assigned) == len(records)
+    assert set(assigned.values()) <= {"train", "val", "test"}
+
+
+def test_summary_counts_health_labels() -> None:
+    summary = summarize([record("a"), record("b", healthy=True)])
+    assert summary["records"] == 2
+    assert summary["labels"] == {"healthy_negative": 1, "redness": 1}

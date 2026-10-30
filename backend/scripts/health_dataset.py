@@ -1,0 +1,102 @@
+"""Validate and split the Part 8 visible-health annotation manifest.
+
+The script intentionally uses only the standard library so manifest checks can run before
+the model environment is installed. Input is JSON Lines; output manifests contain metadata,
+never image bytes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+SIGNS = {
+    "hair_loss", "redness", "crusting", "scaling", "wound", "swelling", "discharge",
+    "eye_change", "ear_change", "visible_parasite", "body_condition_concern",
+    "mobility_posture",
+}
+REQUIRED = {"image_id", "content_sha256", "source_id", "license", "license_reference",
+            "subject_group_id", "private", "quality", "healthy_negative", "signs"}
+
+
+def read_records(path: Path) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        validate_record(record, line_number)
+        records.append(record)
+    return records
+
+
+def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
+    missing = REQUIRED - record.keys()
+    if missing:
+        raise ValueError(f"line {line_number}: missing fields {sorted(missing)}")
+    if not isinstance(record["private"], bool) or not isinstance(record["healthy_negative"], bool):
+        raise ValueError(f"line {line_number}: private and healthy_negative must be booleans")
+    if record["license"] in {"", "unknown", "UNLICENSED"} or not record["license_reference"]:
+        raise ValueError(f"line {line_number}: a usable license and proof reference are required")
+    digest = record["content_sha256"]
+    if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError(f"line {line_number}: content_sha256 must be a lowercase SHA-256")
+    if not isinstance(record["signs"], list):
+        raise ValueError(f"line {line_number}: signs must be a list")
+    for sign in record["signs"]:
+        if sign.get("sign") not in SIGNS:
+            raise ValueError(f"line {line_number}: unknown visible sign")
+        confidence = sign.get("confidence")
+        if confidence is not None and not 0 <= confidence <= 1:
+            raise ValueError(f"line {line_number}: confidence must be between 0 and 1")
+    if record["healthy_negative"] and record["signs"]:
+        raise ValueError(f"line {line_number}: healthy negatives cannot have positive signs")
+
+
+def split_records(records: list[dict[str, Any]], seed: int = 7) -> dict[str, list[dict[str, Any]]]:
+    """Assign complete subject groups deterministically to 70/15/15 splits."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        groups.setdefault(record["subject_group_id"], []).append(record)
+    ordered = sorted(groups, key=lambda key: hashlib.sha256(f"{seed}:{key}".encode()).hexdigest())
+    totals = {"train": 0, "val": 0, "test": 0}
+    result = {"train": [], "val": [], "test": []}
+    target = len(records)
+    for group in ordered:
+        remaining = {name: target * fraction - totals[name] for name, fraction in
+                     (("train", .70), ("val", .15), ("test", .15))}
+        destination = max(remaining, key=remaining.get)
+        result[destination].extend(groups[group])
+        totals[destination] += len(groups[group])
+    return result
+
+
+def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
+    counts = Counter("healthy_negative" if r["healthy_negative"] else s["sign"]
+                     for r in records for s in (r["signs"] or [{"sign": "healthy_negative"}]))
+    return {"records": len(records), "subject_groups": len({r["subject_group_id"] for r in records}),
+            "labels": dict(sorted(counts.items()))}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--split", type=Path)
+    args = parser.parse_args()
+    records = read_records(args.manifest)
+    print(json.dumps(summarize(records), indent=2, sort_keys=True))
+    if args.split:
+        args.split.mkdir(parents=True, exist_ok=True)
+        for name, entries in split_records(records).items():
+            (args.split / f"split_{name}.jsonl").write_text(
+                "".join(json.dumps(entry, sort_keys=True) + "\n" for entry in entries), encoding="utf-8"
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
