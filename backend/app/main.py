@@ -28,6 +28,7 @@ from app.api import (
     dogs,
     extractions,
     health,
+    integration,
     medications,
     moods,
     progress,
@@ -164,6 +165,7 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 
 
 app.include_router(health.router)
+app.include_router(integration.router)
 app.include_router(progress.router)
 app.include_router(analysis.router)
 app.include_router(triage.router)

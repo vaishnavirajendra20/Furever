@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 13 — Multi-user permissions, privacy, and moderation
+- **Current part:** Part 14 — Full end-to-end integration and data migration
 - **Status:** Phases 1–2 complete; Parts 7–12 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
 - **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
-- **Next action:** begin Part 13; commit only when explicitly requested by the user.
+- **Next action:** continue Part 14 with live API contract coverage and approved demo data; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -29,7 +29,7 @@ part so the current position and completed work travel with the repository to ev
 | 11 | Safe AI health chatbot | Complete | Uncommitted — awaiting explicit user approval | Existing deterministic triage and safe fallback are now connected to structured street-dog passport observations; public passport chat route, authenticated context, prompt-injection boundary, no-image guard, and non-prescriptive output filtering are implemented. |
 | 12 | Vet, rescue, and emergency escalation | Complete | Part 12 implementation commit | Deterministic escalation policy, privacy-safe care summary, vet/rescue actions, and human-review safety boundary are implemented and verified. |
 | 13 | Multi-user permissions, privacy, and moderation | In progress | Uncommitted — awaiting explicit user approval | Added the deterministic governance foundation: five-role authorization matrix, visibility controls, vulnerable-location rounding, abuse-report moderation decisions, process-local rate limiting, retention expiry, safe export filtering, chained audit digest helper, and focused tests. API/database wiring and full verification remain for the next Part 13 pass. |
-| 14 | Full end-to-end integration and data migration | Not started | — | |
+| 14 | Full end-to-end integration and data migration | In progress | Uncommitted — awaiting explicit user approval | Added the stable capture-to-care integration contract, contract test, read-only demo smoke script, and end-to-end scenario documentation. Existing subsystem routes remain the source of truth; live journey replay, migration verification, and approved demo seed data remain. |
 | 15 | Performance, offline resilience, and deployment | Not started | — | |
 | 16 | Evaluation, field pilot, and safety sign-off | Not started | — | |
 | 17 | Accessibility, UX polish, and competition presentation | Not started | — | |
