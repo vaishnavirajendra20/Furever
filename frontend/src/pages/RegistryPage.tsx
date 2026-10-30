@@ -45,7 +45,7 @@ export function RegistryPage() {
           <button type="submit" disabled={loading} aria-busy={loading}>{loading ? "Searching…" : "Search"}</button>
         </div>
       </form>
-      {message && <p className="registry-message" role="status">{message}</p>}
+      {message && <p className="registry-message" role="alert">{message}</p>}
       <section aria-live="polite" aria-busy={loading} className="registry-results">
         {results.length === 0 && !loading && <p className="registry-empty">{hasSearched ? "No matching passports yet. Check the code or add a new sighting." : "Search by code or name to open a shared care passport."}</p>}
         {results.map((dog) => (

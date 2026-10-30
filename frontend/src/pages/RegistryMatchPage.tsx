@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { RegistryJourney } from "../components/RegistryJourney";
+import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 
 type MatchResult = {
@@ -23,8 +24,13 @@ export function RegistryMatchPage() {
   const [result, setResult] = useState<MatchResult>();
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
-  const preview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+  const [preview, setPreview] = useState("");
+  const previewUrl = useRef("");
   const resultRef = useRef<HTMLElement>(null);
+
+  useEffect(() => () => {
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+  }, []);
 
   useEffect(() => {
     if (result) resultRef.current?.focus();
@@ -42,15 +48,9 @@ export function RegistryMatchPage() {
     setMessage("");
     setResult(undefined);
     try {
-      const response = await fetch("/api/registry/match", { method: "POST", body });
-      const data = await response.json();
-      if (!response.ok) {
-        setMessage(data.detail?.message ?? "The photo could not be searched.");
-        return;
-      }
-      setResult(data as MatchResult);
-    } catch {
-      setMessage("The registry service is not reachable. Start the backend and try again.");
+      setResult(await request<MatchResult>("/registry/match", { method: "POST", body }));
+    } catch (error: unknown) {
+      setMessage(error instanceof ApiError ? error.message : "The photo could not be searched.");
     } finally {
       setSearching(false);
     }
@@ -77,7 +77,11 @@ export function RegistryMatchPage() {
             <label className="registry-file-label" htmlFor="match-photo">
               <span>Dog photo</span>
               <input id="match-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="match-photo-help" onChange={e => {
-                setFile(e.target.files?.[0]);
+                const nextFile = e.target.files?.[0];
+                if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+                previewUrl.current = nextFile ? URL.createObjectURL(nextFile) : "";
+                setPreview(previewUrl.current);
+                setFile(nextFile);
                 setResult(undefined);
                 setMessage("");
               }} />

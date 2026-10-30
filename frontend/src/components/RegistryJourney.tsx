@@ -9,11 +9,15 @@ const steps: { id: JourneyStep; label: string; path: string }[] = [
   { id: "passport", label: "Care passport", path: "/registry" },
 ];
 
-export function RegistryJourney({ active }: { active: JourneyStep }) {
+export function RegistryJourney({ active, passportPath = "/registry" }: { active: JourneyStep; passportPath?: string }) {
+  const journeySteps = steps.map((step) =>
+    step.id === "passport" ? { ...step, path: passportPath } : step,
+  );
+
   return (
     <nav className="registry-journey" aria-label="Street-dog registry journey">
       <ol>
-        {steps.map((step, index) => (
+        {journeySteps.map((step, index) => (
           <li className={step.id === active ? "registry-journey-active" : undefined} key={step.id}>
             {step.id === active ? (
               <span aria-current="step">

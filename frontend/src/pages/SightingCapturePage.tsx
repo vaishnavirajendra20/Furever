@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { RegistryJourney } from "../components/RegistryJourney";
+import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 
 export function SightingCapturePage() {
@@ -32,12 +33,12 @@ export function SightingCapturePage() {
     setSavedCode("");
     setSuggestedDog(null);
     try {
-      const response = await fetch("/api/registry/sightings", { method: "POST", body });
-      const data = await response.json();
-      if (!response.ok) {
-        setMessage(data.detail?.message ?? "Could not save the sighting. Please try again.");
-        return;
-      }
+      const data = await request<{
+        state?: string;
+        message?: string;
+        public_code?: string;
+        candidates?: { dog_id: string; public_code: string }[];
+      }>("/registry/sightings", { method: "POST", body });
       if (data.state === "existing_match") {
         setSavedCode("");
         setSuggestedDog(data.candidates?.[0] ?? null);
@@ -46,8 +47,8 @@ export function SightingCapturePage() {
       }
       setSavedCode(data.public_code ?? "");
       setMessage("Sighting saved successfully. The photo and its identity evidence are now part of the care passport.");
-    } catch {
-      setMessage("The registry service is not reachable. Start the backend and try again.");
+    } catch (error: unknown) {
+      setMessage(error instanceof ApiError ? error.message : "Could not save the sighting. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -68,7 +69,7 @@ export function SightingCapturePage() {
         <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> <span>I consent to storing an approximate location, not my precise GPS.<small>Leave this off if you do not want to share a neighbourhood.</small></span></label>
         <button type="submit" disabled={saving || (workflow === "existing" && !code.trim())} aria-busy={saving}>{saving ? "Saving sighting…" : workflow === "new" ? "Register dog" : "Add sighting"}</button>
       </form>
-      {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role="status">{message}</p>}
+      {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role={savedCode ? "status" : "alert"}>{message}</p>}
       {suggestedDog && <div className="registry-code-panel"><span>Suggested existing passport</span><strong>{suggestedDog.public_code}</strong><Link className="registry-inline-link" to={`/report?workflow=existing&code=${suggestedDog.public_code}`}>Use this passport</Link></div>}
       {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small><Link className="registry-inline-link" to="/registry">Open the shared registry</Link></div>}
     </section>

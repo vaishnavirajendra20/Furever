@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { CareEscalationPanel } from "../components/CareEscalationPanel";
+import { RegistryJourney } from "../components/RegistryJourney";
 import { api, ApiError } from "../lib/api";
 import type { RegistryCareSummary, RegistryHealthObservation, RegistryProfile } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
@@ -63,6 +64,7 @@ export function RegistryProfilePage() {
 
   return (
     <div className="registry-page">
+      <RegistryJourney active="passport" passportPath={`/registry/dogs/${dog.id}`} />
       <Link className="registry-back" to="/registry">← Back to registry</Link>
       <header className="registry-profile-hero">
         <div>
