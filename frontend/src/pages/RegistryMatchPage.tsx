@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { RegistryJourney } from "../components/RegistryJourney";
 import { prepareForUpload } from "../lib/downscale";
 
 type MatchResult = {
@@ -23,6 +24,11 @@ export function RegistryMatchPage() {
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+  const resultRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
 
   const search = async () => {
     if (!file) {
@@ -52,6 +58,7 @@ export function RegistryMatchPage() {
 
   return (
     <main className="registry-tool-page">
+      <RegistryJourney active="identify" />
       <section className="registry-tool-hero">
         <div>
           <p className="eyebrow">Furever identification</p>
@@ -67,17 +74,17 @@ export function RegistryMatchPage() {
             {preview ? <img src={preview} alt="Selected dog" /> : <span aria-hidden="true">🐕</span>}
           </div>
           <div className="registry-upload-copy">
-            <label className="registry-file-label">
+            <label className="registry-file-label" htmlFor="match-photo">
               <span>Dog photo</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => {
+              <input id="match-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="match-photo-help" onChange={e => {
                 setFile(e.target.files?.[0]);
                 setResult(undefined);
                 setMessage("");
               }} />
               <strong>{file ? file.name : "Choose a photo"}</strong>
             </label>
-            <p className="registry-help">Use a well-lit photo where the dog fills most of the frame. Photos with people, scenery, or multiple prominent dogs are rejected instead of guessed.</p>
-            <button className="registry-primary-button" type="button" onClick={search} disabled={searching}>
+            <p className="registry-help" id="match-photo-help">Use a well-lit photo where one dog fills most of the frame. People, scenery, or multiple prominent dogs are rejected instead of guessed.</p>
+            <button className="registry-primary-button" type="button" onClick={search} disabled={searching} aria-busy={searching}>
               {searching ? "Checking the registry…" : "Identify dog"}
             </button>
           </div>
@@ -86,11 +93,11 @@ export function RegistryMatchPage() {
       </section>
 
       {result && (
-        <section className={`registry-match-result registry-match-${result.state}`} aria-live="polite">
+        <section ref={resultRef} tabIndex={-1} className={`registry-match-result registry-match-${result.state}`} aria-live="polite" aria-labelledby="match-result-heading">
           <div className="registry-result-heading">
             <div>
               <p className="eyebrow">Identification result</p>
-              <h2>{result.state === "candidates" ? "Possible registry match" : result.state === "needs_confirmation" ? "Needs a human check" : "No safe match found"}</h2>
+              <h2 id="match-result-heading">{result.state === "candidates" ? "Possible registry match" : result.state === "needs_confirmation" ? "Needs a human check" : "No safe match found"}</h2>
             </div>
             <span className="registry-confidence">Dog detected · {Math.round(result.dog_confidence * 100)}%</span>
           </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
+import { RegistryJourney } from "../components/RegistryJourney";
 import { api, ApiError } from "../lib/api";
 import type { RegistrySearchResult } from "../lib/api";
 
@@ -10,10 +11,12 @@ export function RegistryPage() {
   const [results, setResults] = useState<RegistrySearchResult[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
   async function search(event: FormEvent) {
     event.preventDefault();
     setLoading(true);
+    setHasSearched(true);
     setMessage("");
     try {
       setResults((await api.registrySearch(query)).results);
@@ -26,6 +29,7 @@ export function RegistryPage() {
 
   return (
     <div className="registry-page">
+      <RegistryJourney active="find" />
       <header className="registry-heading">
         <div>
           <p className="eyebrow">Furever community registry</p>
@@ -34,16 +38,16 @@ export function RegistryPage() {
         </div>
         <Link className="registry-primary-link" to="/report">Add a sighting</Link>
       </header>
-      <form className="registry-search" onSubmit={search}>
+      <form className="registry-search" onSubmit={search} aria-label="Search the community registry">
         <label htmlFor="registry-query">Search the registry</label>
         <div className="registry-search-row">
           <input id="registry-query" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="FD-AB12CD34 or street name" />
-          <button type="submit" disabled={loading}>{loading ? "Searching…" : "Search"}</button>
+          <button type="submit" disabled={loading} aria-busy={loading}>{loading ? "Searching…" : "Search"}</button>
         </div>
       </form>
       {message && <p className="registry-message" role="status">{message}</p>}
-      <section aria-live="polite" className="registry-results">
-        {results.length === 0 && !loading && <p className="registry-empty">No dogs to show yet. Try a public code or add the first sighting.</p>}
+      <section aria-live="polite" aria-busy={loading} className="registry-results">
+        {results.length === 0 && !loading && <p className="registry-empty">{hasSearched ? "No matching passports yet. Check the code or add a new sighting." : "Search by code or name to open a shared care passport."}</p>}
         {results.map((dog) => (
           <Link className="registry-result-card" to={`/registry/dogs/${dog.id}`} key={dog.id}>
             <span className="registry-result-code">{dog.public_code}</span>

@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 17 — Accessibility, UX polish, and competition presentation
-- **Status:** Parts 13–16 are implemented and internally verified; Phase 3 is in progress. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
-- **Last completed part:** Part 16 — Evaluation, field pilot, and safety sign-off
-- **Next action:** begin Part 17; commit only when explicitly requested by the user.
+- **Current part:** Part 18 — Final release and competition package
+- **Status:** Parts 13–17 are implemented and internally verified; Phase 3 is in progress. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Last completed part:** Part 17 — Accessibility, UX polish, and competition presentation
+- **Next action:** begin Part 18; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ## Part completion ledger
@@ -32,7 +32,7 @@ part so the current position and completed work travel with the repository to ev
 | 14 | Full end-to-end integration and data migration | Complete | Uncommitted — awaiting explicit user approval | Stable eight-step capture-to-care contract, care-summary handoff, read-only legacy bridge planner with explicit apply flag, migration documentation, clean-install migration rehearsal, and contract tests are complete. |
 | 15 | Performance, offline resilience, and deployment | Complete | Uncommitted — awaiting explicit user approval | Bounded request metrics, retry/offline UX, browser photo compression, backup/restore tooling, performance budget, clean deployment rehearsal, and operations documentation are complete. Hardware-dependent photo-match/chat latency remains an explicitly unclaimed measurement. |
 | 16 | Evaluation, field pilot, and safety sign-off | Complete | Uncommitted — awaiting explicit user approval | Evaluation protocol, anonymized manifest schema, scorecard runner, error taxonomy, red-team replay, safety checklist, known limitations, and remediation list are complete. External photographer/vet-rescue replay remains required before real-world claims. |
-| 17 | Accessibility, UX polish, and competition presentation | Not started | — | |
+| 17 | Accessibility, UX polish, and competition presentation | Complete | Uncommitted — awaiting explicit user approval | Four-step registry journey, keyboard skip navigation, accessible labels/live states, mobile-first capture polish, demo script, judge FAQ, safety one-pager, architecture diagram, synthetic demo profiles, accessibility checklist, and visual capture plan are complete. |
 | 18 | Final release and competition package | Not started | — | |
 
 ## Durable decisions and constraints
@@ -175,6 +175,25 @@ part so the current position and completed work travel with the repository to ev
   and veterinary/rescue wording review are still required before claiming field accuracy or
   medical performance; no such results were fabricated.
 - **Completion:** Part 16 implementation and internal sign-off artifacts are complete in the
+  working tree. No commit or push was made, consistent with the user's instruction.
+
+## Part 17 completion record — 2026-10-31
+
+- **User experience:** Added a four-step registry journey across find, identify, register,
+  and care passport screens; improved first-use copy, empty/loading/error states, focus
+  management, required-field handling, upload descriptions, and mobile action layout.
+- **Accessibility:** Added skip-to-main navigation, stable main focus target, semantic journey
+  navigation, live regions, `aria-busy` states, visible focus styling, labelled upload help,
+  and an accessibility release checklist.
+- **Competition package:** Added the timed demo script, judge FAQ, one-page safety explanation,
+  architecture diagram, synthetic demo-profile fixture, and screenshot/video capture plan.
+  Synthetic profiles are clearly marked and contain no real personal data.
+- **Verification:** Frontend production build passed; frontend lint passed with existing
+  warnings in legacy components and no Part 17 errors; `git diff --check` passed. A local
+  browser preview could not be opened because this Windows environment blocks cross-process
+  localhost browser connections, so the manual browser/mobile checklist remains for the
+  target machine.
+- **Completion:** Part 17 implementation and presentation artifacts are complete in the
   working tree. No commit or push was made, consistent with the user's instruction.
 
 ## Cleanup audit — 2026-10-30

@@ -44,7 +44,8 @@ function Shell() {
   return (
     <div className="app-shell">
       <Sidebar />
-      <main className="app-main">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <main className="app-main" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

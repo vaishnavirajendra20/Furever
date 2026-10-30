@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { RegistryJourney } from "../components/RegistryJourney";
 import { prepareForUpload } from "../lib/downscale";
 
 export function SightingCapturePage() {
@@ -53,18 +54,19 @@ export function SightingCapturePage() {
   };
   return <main className="capture-page">
     <section className="capture-card">
+      <RegistryJourney active="register" />
       <p className="eyebrow">Furever community registry</p><h1>Register a street dog</h1>
       <p className="capture-intro">Add one clear photo to create or update a shared care passport. The same photo can be searched again later; repeat checks are allowed.</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-label="Register a street-dog sighting">
         <label className="capture-field">Dog photo
-          <span className="file-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} /><span>{file ? file.name : "Choose a clear dog photo"}</span></span>
-          <small>Use a well-lit photo where the dog is visible. Original metadata is not retained.</small>
+          <span className="file-picker"><input id="capture-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="capture-photo-help" onChange={e => setFile(e.target.files?.[0] ?? null)} /><span>{file ? file.name : "Choose a clear dog photo"}</span></span>
+          <small id="capture-photo-help">Use a well-lit photo where the dog is visible. Original metadata is not retained.</small>
         </label>
         <fieldset><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => setWorkflow("new")} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => setWorkflow("existing")} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>
         {workflow === "existing" && <label className="capture-field">Registry code<input value={code} onChange={e => setCode(e.target.value)} placeholder="FD-AB12CD34" /></label>}
         <label className="capture-field">Neighbourhood <span className="optional">optional</span><input value={neighbourhood} onChange={e => setNeighbourhood(e.target.value)} placeholder="Area or landmark" /><small>Only an approximate label is stored.</small></label>
         <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> <span>I consent to storing an approximate location, not my precise GPS.<small>Leave this off if you do not want to share a neighbourhood.</small></span></label>
-        <button type="submit" disabled={saving}>{saving ? "Saving sighting…" : workflow === "new" ? "Register dog" : "Add sighting"}</button>
+        <button type="submit" disabled={saving || (workflow === "existing" && !code.trim())} aria-busy={saving}>{saving ? "Saving sighting…" : workflow === "new" ? "Register dog" : "Add sighting"}</button>
       </form>
       {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role="status">{message}</p>}
       {suggestedDog && <div className="registry-code-panel"><span>Suggested existing passport</span><strong>{suggestedDog.public_code}</strong><Link className="registry-inline-link" to={`/report?workflow=existing&code=${suggestedDog.public_code}`}>Use this passport</Link></div>}
