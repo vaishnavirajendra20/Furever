@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import secrets
 from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from app.assessments.models import Assessment
@@ -18,7 +20,16 @@ from app.db.base import SessionLocal
 from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
 from app.medications.models import Medication
-from app.registry.matching import embedding, serialise, similarity
+from app.registry.matching import (
+    MATCH_MARGIN,
+    MATCH_THRESHOLD,
+    DogImageRejected,
+    IdentificationModelUnavailable,
+    prepare_dog_image,
+    production_embedding,
+    serialise,
+    similarity,
+)
 from app.registry.models import (
     CareEvent,
     DogAlias,
@@ -52,6 +63,61 @@ def _public_code(db) -> str:
         code = f"FD-{secrets.token_hex(4).upper()}"
         if db.scalar(select(RegistryDog.id).where(RegistryDog.public_code == code)) is None:
             return code
+
+
+def _rank_matches(db, query: list[float], top_k: int = 5, exclude_photo_id: UUID | None = None) -> list[dict]:
+    """Rank one best reference per active dog, ignoring old incompatible descriptors."""
+    rows = db.scalars(select(DogPhoto).where(DogPhoto.embedding_json.is_not(None))).all()
+    best: dict[UUID, tuple[float, DogPhoto]] = {}
+    for photo in rows:
+        if exclude_photo_id is not None and photo.id == exclude_photo_id:
+            continue
+        try:
+            stored = json.loads(photo.embedding_json)
+        except (TypeError, json.JSONDecodeError):
+            continue
+        score = similarity(query, stored)
+        if photo.dog_id not in best or score > best[photo.dog_id][0]:
+            best[photo.dog_id] = (score, photo)
+    ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)[: max(1, min(top_k, 10))]
+    candidates = []
+    for score, photo in ranked:
+        dog = db.get(RegistryDog, photo.dog_id)
+        if dog is None or dog.status == "merged":
+            continue
+        candidates.append(
+            {
+                "dog_id": str(dog.id),
+                "public_code": dog.public_code,
+                "display_name": dog.display_name,
+                "score": score,
+                "reference_photo_id": str(photo.id),
+            }
+        )
+    return candidates
+
+
+def _match_state(candidates: list[dict]) -> str:
+    if not candidates or candidates[0]["score"] < MATCH_THRESHOLD:
+        return "new_or_uncertain"
+    if len(candidates) > 1 and candidates[0]["score"] - candidates[1]["score"] < MATCH_MARGIN:
+        return "needs_confirmation"
+    return "candidates"
+
+
+async def _prepare_registry_image(cleaned) -> tuple[list[float], float]:
+    try:
+        # Keep CUDA model work on the request thread. On Windows, moving the first CUDA
+        # model construction into asyncio's worker pool can deadlock the CUDA context;
+        # the registry is intentionally conservative and processes one identification
+        # request at a time per worker.
+        prepared = prepare_dog_image(cleaned)
+        vector = production_embedding(prepared.crop)
+        return vector, prepared.dog_confidence
+    except DogImageRejected:
+        raise
+    except IdentificationModelUnavailable:
+        raise
 
 
 @router.get("/dogs")
@@ -126,7 +192,9 @@ async def registry_profile(dog_id: UUID) -> dict:
             ],
             "photos": [
                 {"id": str(item.id), "sighting_id": str(item.sighting_id) if item.sighting_id else None,
-                 "verification_status": item.verification_status, "source": item.source}
+                 "verification_status": item.verification_status, "source": item.source,
+                 "created_at": item.created_at.isoformat(),
+                 "url": f"/api/registry/photos/{item.id}"}
                 for item in photos
             ],
             "sightings": [
@@ -197,6 +265,13 @@ async def create_sighting(
     except Exception as exc:
         raise _problem("invalid_image", "That photo could not be read. Please choose another photo.") from exc
 
+    try:
+        query, dog_confidence = await _prepare_registry_image(cleaned)
+    except DogImageRejected as exc:
+        raise _problem(exc.code, exc.message) from exc
+    except IdentificationModelUnavailable as exc:
+        raise _problem("identification_unavailable", str(exc), 503) from exc
+
     # Hash the privacy-clean canonical image, so the same photo with different EXIF
     # headers cannot bypass duplicate detection.
     canonical = io.BytesIO()
@@ -204,9 +279,6 @@ async def create_sighting(
     digest = hashlib.sha256(canonical.getvalue()).hexdigest()
     db = SessionLocal()
     try:
-        duplicate = db.scalar(select(DogPhoto).where(DogPhoto.sha256 == digest))
-        if duplicate is not None:
-            raise _problem("duplicate_photo", "This photo has already been submitted.", 409)
         if workflow == "existing":
             if not public_code:
                 raise _problem("dog_required", "Enter the registry code for the existing dog.")
@@ -214,6 +286,19 @@ async def create_sighting(
             if dog is None:
                 raise _problem("dog_not_found", "That registry dog could not be found.", 404)
         else:
+            # A "new dog" upload is checked against the registry before a new identity is
+            # created. This is what prevents two people from accidentally making two care
+            # passports for the same street dog.
+            candidates = _rank_matches(db, query)
+            state = _match_state(candidates)
+            if state in {"candidates", "needs_confirmation"}:
+                return {
+                    "state": "existing_match",
+                    "match_state": state,
+                    "candidates": candidates,
+                    "dog_confidence": dog_confidence,
+                    "message": "This photo may already belong to a registry dog. Review the suggested passport before creating a new one.",
+                }
             dog = create_registry_dog(db, public_code=_public_code(db))
         sighting = add_sighting(
             db, dog_id=dog.id, observed_at=observed_at or utc_now(), location_label=location_label,
@@ -226,13 +311,14 @@ async def create_sighting(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(canonical.getvalue())
         photo = DogPhoto(dog_id=dog.id, sighting_id=sighting.id, storage_key=key, sha256=digest,
-                         embedding_json=serialise(embedding(cleaned)),
+                         embedding_json=serialise(query),
                          source="community_upload", verification_status="pending", created_at=utc_now())
         db.add(photo)
         db.commit()
         return {"state": "pending", "dog_id": str(dog.id), "public_code": dog.public_code,
                 "sighting_id": str(sighting.id), "photo_id": str(photo.id),
-                "location_precision": sighting.location_precision}
+                "location_precision": sighting.location_precision, "dog_confidence": dog_confidence,
+                "duplicate_photo_allowed": True}
     except HTTPException:
         db.rollback()
         raise
@@ -245,29 +331,53 @@ async def create_sighting(
 
 @router.post("/match")
 async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5)) -> dict:
-    """Return ranked advisory candidates, or explicitly say new/uncertain."""
+    """Return dog-aware ranked candidates, or explicitly say new/uncertain."""
     settings = get_settings()
     data = await file.read(settings.max_upload_bytes + 1)
     try:
         cleaned = normalise(validate_upload(data, max_bytes=settings.max_upload_bytes)).analysis
     except UploadRejected as exc:
         raise _problem(str(exc.code), exc.message) from exc
-    query = embedding(cleaned)
+    try:
+        query, dog_confidence = await _prepare_registry_image(cleaned)
+    except DogImageRejected as exc:
+        raise _problem(exc.code, exc.message) from exc
+    except IdentificationModelUnavailable as exc:
+        raise _problem("identification_unavailable", str(exc), 503) from exc
     db = SessionLocal()
     try:
-        rows = db.scalars(select(DogPhoto).where(DogPhoto.embedding_json.is_not(None))).all()
-        best: dict[UUID, tuple[float, DogPhoto]] = {}
-        for photo in rows:
-            score = similarity(query, __import__("json").loads(photo.embedding_json))
-            if photo.dog_id not in best or score > best[photo.dog_id][0]:
-                best[photo.dog_id] = (score, photo)
-        ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)[:max(1, min(top_k, 10))]
-        threshold = 0.92
-        eligible = [item for item in ranked if item[0] >= threshold]
-        return {"state": "candidates" if eligible else "new_or_uncertain",
-                "threshold": threshold, "candidates": [{"dog_id": str(photo.dog_id),
-                "public_code": db.get(RegistryDog, photo.dog_id).public_code, "score": score,
-                "reference_photo_id": str(photo.id)} for score, photo in eligible]}
+        candidates = _rank_matches(db, query, top_k=top_k)
+        state = _match_state(candidates)
+        return {
+            "state": state,
+            "threshold": MATCH_THRESHOLD,
+            "margin": MATCH_MARGIN,
+            "dog_confidence": dog_confidence,
+            "candidates": candidates if state != "new_or_uncertain" else [],
+            "message": {
+                "candidates": "Review the suggested passport before adding a sighting.",
+                "needs_confirmation": "The top candidates are too close to call automatically. Compare the photos and confirm with a volunteer or vet.",
+                "new_or_uncertain": "No safe identity match was found. Treat this as a new or uncertain dog.",
+            }[state],
+        }
+    finally:
+        db.close()
+
+
+@router.get("/photos/{photo_id}")
+async def registry_photo(photo_id: UUID) -> FileResponse:
+    """Serve the privacy-clean registry reference image for a public passport."""
+    settings = get_settings()
+    db = SessionLocal()
+    try:
+        photo = db.get(DogPhoto, photo_id)
+        if photo is None:
+            raise _problem("photo_not_found", "That registry photo could not be found.", 404)
+        root = Path(settings.data_dir).resolve()
+        path = (root / photo.storage_key).resolve()
+        if root not in path.parents or not path.is_file():
+            raise _problem("photo_not_found", "That registry photo is no longer available.", 404)
+        return FileResponse(path, media_type="image/png")
     finally:
         db.close()
 
@@ -280,21 +390,12 @@ async def compare_match_candidates(photo_id: UUID, top_k: int = 5) -> dict:
         query_photo = db.get(DogPhoto, photo_id)
         if query_photo is None or query_photo.embedding_json is None:
             raise _problem("photo_not_reviewable", "That photo is not available for identity review.", 404)
-        query = __import__("json").loads(query_photo.embedding_json)
-        best: dict[UUID, tuple[float, DogPhoto]] = {}
-        rows = db.scalars(
-            select(DogPhoto).where(
-                DogPhoto.embedding_json.is_not(None),
-                DogPhoto.id != photo_id,
-            )
-        ).all()
-        for photo in rows:
-            score = similarity(query, __import__("json").loads(photo.embedding_json))
-            if photo.dog_id not in best or score > best[photo.dog_id][0]:
-                best[photo.dog_id] = (score, photo)
+        query = json.loads(query_photo.embedding_json)
+        ranked = _rank_matches(db, query, top_k=top_k, exclude_photo_id=photo_id)
         candidates = []
-        for score, reference in sorted(best.values(), key=lambda item: item[0], reverse=True)[: max(1, min(top_k, 10))]:
-            dog = db.get(RegistryDog, reference.dog_id)
+        for ranked_item in ranked:
+            score = ranked_item["score"]
+            dog = db.get(RegistryDog, UUID(ranked_item["dog_id"]))
             if dog is None:
                 continue
             aliases = db.scalars(select(DogAlias.alias).where(DogAlias.dog_id == dog.id)).all()
@@ -307,7 +408,7 @@ async def compare_match_candidates(photo_id: UUID, top_k: int = 5) -> dict:
                     "aliases": aliases,
                     "score": score,
                     "confidence_language": confidence_language(score),
-                    "reference_photo_id": str(reference.id),
+                    "reference_photo_id": ranked_item["reference_photo_id"],
                 }
             )
         decisions = db.scalars(

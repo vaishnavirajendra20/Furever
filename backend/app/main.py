@@ -11,6 +11,7 @@ frontend and Ollama together.
 from __future__ import annotations
 
 import asyncio
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 
@@ -30,12 +31,12 @@ from app.api import (
     medications,
     moods,
     progress,
+    registry,
     scans,
     triage,
     vet,
     veterinarians,
     visits,
-    registry,
 )
 from app.config import get_settings
 from app.logging_config import configure_logging
@@ -43,6 +44,12 @@ from app.pipeline.model_manager import device_summary, model_manager
 from app.storage.session_store import session_store, sweeper_loop
 
 logger = structlog.get_logger(__name__)
+
+# The default Proactor loop can block while creating its self-pipe in the managed Windows
+# desktop environment used for local development. Selector is fully supported by FastAPI
+# and keeps multipart/model requests responsive on Windows as well as Linux.
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
 @asynccontextmanager

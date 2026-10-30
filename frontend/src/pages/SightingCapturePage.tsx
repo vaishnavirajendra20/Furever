@@ -1,13 +1,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 export function SightingCapturePage() {
+  const [params] = useSearchParams();
   const [file, setFile] = useState<File | null>(null);
-  const [workflow, setWorkflow] = useState("new");
-  const [code, setCode] = useState("");
+  const [workflow, setWorkflow] = useState(params.get("workflow") === "existing" || params.has("code") ? "existing" : "new");
+  const [code, setCode] = useState(params.get("code") ?? "");
   const [neighbourhood, setNeighbourhood] = useState("");
   const [consent, setConsent] = useState(false);
   const [message, setMessage] = useState("");
+  const [suggestedDog, setSuggestedDog] = useState<{ dog_id: string; public_code: string } | null>(null);
   const [savedCode, setSavedCode] = useState("");
   const [saving, setSaving] = useState(false);
   const submit = async (event: FormEvent) => {
@@ -23,6 +26,7 @@ export function SightingCapturePage() {
     setSaving(true);
     setMessage("");
     setSavedCode("");
+    setSuggestedDog(null);
     try {
       const response = await fetch("/api/registry/sightings", { method: "POST", body });
       const data = await response.json();
@@ -30,8 +34,14 @@ export function SightingCapturePage() {
         setMessage(data.detail?.message ?? "Could not save the sighting. Please try again.");
         return;
       }
+      if (data.state === "existing_match") {
+        setSavedCode("");
+        setSuggestedDog(data.candidates?.[0] ?? null);
+        setMessage(data.message ?? "This photo may already belong to a registered dog.");
+        return;
+      }
       setSavedCode(data.public_code ?? "");
-      setMessage("Sighting saved successfully.");
+      setMessage("Sighting saved successfully. The photo and its identity evidence are now part of the care passport.");
     } catch {
       setMessage("The registry service is not reachable. Start the backend and try again.");
     } finally {
@@ -41,7 +51,7 @@ export function SightingCapturePage() {
   return <main className="capture-page">
     <section className="capture-card">
       <p className="eyebrow">Furever community registry</p><h1>Register a street dog</h1>
-      <p className="capture-intro">Add one photo to create a shared care passport. You can add more sightings later.</p>
+      <p className="capture-intro">Add one clear photo to create or update a shared care passport. The same photo can be searched again later; repeat checks are allowed.</p>
       <form onSubmit={submit}>
         <label className="capture-field">Dog photo
           <span className="file-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} /><span>{file ? file.name : "Choose a clear dog photo"}</span></span>
@@ -50,11 +60,12 @@ export function SightingCapturePage() {
         <fieldset><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => setWorkflow("new")} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => setWorkflow("existing")} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>
         {workflow === "existing" && <label className="capture-field">Registry code<input value={code} onChange={e => setCode(e.target.value)} placeholder="FD-AB12CD34" /></label>}
         <label className="capture-field">Neighbourhood <span className="optional">optional</span><input value={neighbourhood} onChange={e => setNeighbourhood(e.target.value)} placeholder="Area or landmark" /><small>Only an approximate label is stored.</small></label>
-        <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> <span>I consent to storing an approximate location, not my precise GPS.</span></label>
+        <label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> <span>I consent to storing an approximate location, not my precise GPS.<small>Leave this off if you do not want to share a neighbourhood.</small></span></label>
         <button type="submit" disabled={saving}>{saving ? "Saving sighting…" : workflow === "new" ? "Register dog" : "Add sighting"}</button>
       </form>
       {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role="status">{message}</p>}
-      {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small></div>}
+      {suggestedDog && <div className="registry-code-panel"><span>Suggested existing passport</span><strong>{suggestedDog.public_code}</strong><Link className="registry-inline-link" to={`/report?workflow=existing&code=${suggestedDog.public_code}`}>Use this passport</Link></div>}
+      {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small><Link className="registry-inline-link" to="/registry">Open the shared registry</Link></div>}
     </section>
   </main>;
 }

@@ -79,7 +79,14 @@ export interface RegistryProfile {
     status: string;
   };
   aliases: { alias: string; neighborhood: string | null; source: string }[];
-  photos: { id: string; sighting_id: string | null; verification_status: string; source: string }[];
+  photos: {
+    id: string;
+    sighting_id: string | null;
+    verification_status: string;
+    source: string;
+    created_at: string;
+    url: string;
+  }[];
   sightings: {
     id: string;
     observed_at: string;

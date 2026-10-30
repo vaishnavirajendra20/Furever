@@ -33,7 +33,7 @@ export function RegistryProfilePage() {
           <h1>{dog.display_name || "Unnamed community dog"}</h1>
           <p className="registry-code">{dog.public_code} · {dog.status}</p>
         </div>
-        <Link className="registry-primary-link" to="/report">Add sighting</Link>
+        <Link className="registry-primary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
       </header>
       <section className="registry-facts" aria-label="Dog facts">
         <div><span>Known as</span><strong>{profile.aliases.map((item) => item.alias).join(", ") || "Not recorded"}</strong></div>
@@ -43,6 +43,12 @@ export function RegistryProfilePage() {
       </section>
       <section className="registry-section"><h2>Recent sightings</h2>
         {profile.sightings.length === 0 ? <p>No sightings recorded yet.</p> : profile.sightings.map((item) => <article className="registry-timeline-item" key={item.id}><strong>{item.location_label || "Location withheld"}</strong><span>{new Date(item.observed_at).toLocaleDateString()}</span><p>{item.notes || "Community sighting"}</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
+      </section>
+      <section className="registry-section"><h2>Reference photos</h2>
+        {profile.photos.length === 0 ? <p>No reference photos recorded yet.</p> : <div className="registry-photo-grid">
+          {profile.photos.map((photo) => <figure className="registry-photo-card" key={photo.id}><img src={photo.url} alt={`Reference photo for ${dog.display_name || dog.public_code}`} /><figcaption><span>{photo.verification_status}</span><small>{new Date(photo.created_at).toLocaleDateString()}</small></figcaption></figure>)}
+        </div>}
+        <p className="registry-help">These are privacy-clean copies used to compare future sightings. The same photo may be uploaded again for a follow-up check.</p>
       </section>
       <section className="registry-section"><h2>Care history</h2>
         {profile.veterinary_history.length === 0 && profile.care_events.length === 0 && profile.ai_observations.length === 0 ? <p>No care records recorded yet.</p> : <div className="registry-history-grid">

@@ -1,24 +1,113 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+
+type MatchResult = {
+  state: "candidates" | "needs_confirmation" | "new_or_uncertain";
+  message: string;
+  threshold: number;
+  dog_confidence: number;
+  candidates: {
+    dog_id: string;
+    public_code: string;
+    display_name: string | null;
+    score: number;
+    reference_photo_id: string;
+  }[];
+};
 
 export function RegistryMatchPage() {
   const [file, setFile] = useState<File>();
-  const [result, setResult] = useState<any>();
+  const [result, setResult] = useState<MatchResult>();
   const [message, setMessage] = useState("");
+  const [searching, setSearching] = useState(false);
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+
   const search = async () => {
-    if (!file) return setMessage("Choose a photo first.");
-    const body = new FormData(); body.append("file", file);
-    const response = await fetch("/api/registry/match", { method: "POST", body });
-    const data = await response.json();
-    if (!response.ok) return setMessage(data.detail?.message ?? "The photo could not be searched.");
-    setResult(data); setMessage("");
+    if (!file) {
+      setMessage("Choose a clear photo of one dog first.");
+      return;
+    }
+    const body = new FormData();
+    body.append("file", file);
+    setSearching(true);
+    setMessage("");
+    setResult(undefined);
+    try {
+      const response = await fetch("/api/registry/match", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.detail?.message ?? "The photo could not be searched.");
+        return;
+      }
+      setResult(data as MatchResult);
+    } catch {
+      setMessage("The registry service is not reachable. Start the backend and try again.");
+    } finally {
+      setSearching(false);
+    }
   };
-  return <main className="capture-page"><section className="capture-card">
-    <p className="eyebrow">Furever registry</p><h1>Find a dog</h1>
-    <p>Results are suggestions only. Confirm the dog before adding a sighting.</p>
-    <label>Photo<input type="file" accept="image/*" capture="environment" onChange={e => setFile(e.target.files?.[0])} /></label>
-    <button type="button" onClick={search}>Search registry</button>
-    {message && <p role="status">{message}</p>}
-    {result && <div role="status"><h2>{result.state === "new_or_uncertain" ? "New or uncertain dog" : "Possible matches"}</h2>
-      <p>No result is merged automatically.</p>{result.candidates.map((candidate: any) => <article key={candidate.dog_id}><strong>{candidate.public_code}</strong><span> similarity {candidate.score}</span></article>)}</div>}
-  </section></main>;
+
+  return (
+    <main className="registry-tool-page">
+      <section className="registry-tool-hero">
+        <div>
+          <p className="eyebrow">Furever identification</p>
+          <h1>Find this street dog</h1>
+          <p>Upload a photo of one dog. We check the dog itself, not the background, against the shared registry.</p>
+        </div>
+        <Link className="registry-secondary-link" to="/registry">Browse registry</Link>
+      </section>
+
+      <section className="registry-tool-card">
+        <div className="registry-upload-grid">
+          <div className="registry-preview" aria-label={file ? "Selected dog photo" : "No photo selected"}>
+            {preview ? <img src={preview} alt="Selected dog" /> : <span aria-hidden="true">🐕</span>}
+          </div>
+          <div className="registry-upload-copy">
+            <label className="registry-file-label">
+              <span>Dog photo</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={e => {
+                setFile(e.target.files?.[0]);
+                setResult(undefined);
+                setMessage("");
+              }} />
+              <strong>{file ? file.name : "Choose a photo"}</strong>
+            </label>
+            <p className="registry-help">Use a well-lit photo where the dog fills most of the frame. Photos with people, scenery, or multiple prominent dogs are rejected instead of guessed.</p>
+            <button className="registry-primary-button" type="button" onClick={search} disabled={searching}>
+              {searching ? "Checking the registry…" : "Identify dog"}
+            </button>
+          </div>
+        </div>
+        {message && <p className="registry-alert" role="alert">{message}</p>}
+      </section>
+
+      {result && (
+        <section className={`registry-match-result registry-match-${result.state}`} aria-live="polite">
+          <div className="registry-result-heading">
+            <div>
+              <p className="eyebrow">Identification result</p>
+              <h2>{result.state === "candidates" ? "Possible registry match" : result.state === "needs_confirmation" ? "Needs a human check" : "No safe match found"}</h2>
+            </div>
+            <span className="registry-confidence">Dog detected · {Math.round(result.dog_confidence * 100)}%</span>
+          </div>
+          <p>{result.message}</p>
+          {result.candidates.length > 0 && <div className="registry-match-list">
+            {result.candidates.map(candidate => (
+              <article className="registry-match-card" key={candidate.dog_id}>
+                <div>
+                  <span className="registry-result-code">{candidate.public_code}</span>
+                  <h3>{candidate.display_name || "Unnamed street dog"}</h3>
+                  <p>Visual similarity: <strong>{Math.round(candidate.score * 100)}%</strong></p>
+                </div>
+                <Link className="registry-primary-link" to={`/registry/dogs/${candidate.dog_id}`}>Open passport</Link>
+              </article>
+            ))}
+          </div>}
+          {result.state === "new_or_uncertain" && <Link className="registry-primary-link" to="/report">Register as a new dog</Link>}
+        </section>
+      )}
+      <p className="registry-disclaimer">Automatic matching is a suggestion. Always compare visible marks before adding a sighting, and contact a rescue or vet when the dog appears seriously unwell.</p>
+    </main>
+  );
 }

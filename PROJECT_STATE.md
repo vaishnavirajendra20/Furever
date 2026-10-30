@@ -6,11 +6,11 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 6 — Registry profile, sightings, and shared history UI
-- **Status:** Part 6 implementation in progress; registry profile and capture UI are built, with live browser verification still pending.
-- **Last completed part:** Part 5 — Human confirmation and identity confidence
-- **Next action:** run the Part 6 browser/accessibility and cross-dog leakage checks, then record Phase 1 completion if all acceptance criteria pass; commit only when explicitly requested by the user.
-- **Last updated:** 2026-10-29
+- **Current part:** Part 7 — Visible-health taxonomy and evidence contract
+- **Status:** Phase 1 complete; the shared street-dog registry, dog-aware re-identification flow, profile/history UI, and repeat-sighting flow have been browser-verified by the user.
+- **Last completed part:** Part 6 — Registry profile, sightings, and shared history UI
+- **Next action:** begin Part 7; commit only when explicitly requested by the user.
+- **Last updated:** 2026-10-30
 
 ## Part completion ledger
 
@@ -19,9 +19,9 @@ part so the current position and completed work travel with the repository to ev
 | 1 | Product contract and architecture reset | Complete | 9398a40 | Contract and architecture/API review recorded in `PRODUCT_CONTRACT.md`; protected safety suite: 126 passed, 531 deselected. |
 | 2 | Shared registry data model and migrations | Complete | Uncommitted — awaiting explicit user approval | Registry entities, provenance, privacy precision, legacy-dog bridge, repository contracts, Alembic head merge, and integrity tests completed. Migration up/down and protected tests pass. |
 | 3 | Street-dog photo ingestion and sighting workflow | Complete | Uncommitted — awaiting explicit user approval | Anonymous intake, privacy-safe image handling, pending sightings, and mobile capture are implemented; broader browser verification remains a later verification task. |
-| 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Deterministic descriptors, persisted embeddings, ranked candidates, top-k matching, and explicit new/uncertain abstention are implemented. |
+| 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Rebuilt after testing exposed false matches: RT-DETR dog validation/cropping, ConvNeXt dog-crop descriptors with flip augmentation, threshold/margin abstention, and incompatible-old-vector rejection are implemented. |
 | 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
-| 6 | Registry profile, sightings, and shared history UI | In progress | Uncommitted — awaiting explicit user approval | Search and public profile vertical slice is implemented; browser smoke, accessibility, and cross-dog leakage verification remain. |
+| 6 | Registry profile, sightings, and shared history UI | Complete | Uncommitted — awaiting explicit user approval | Search, public care passport, reference-photo gallery, repeat-photo sightings, duplicate-passport prevention, responsive UI, and browser smoke/accessibility/cross-dog verification completed. |
 | 7 | Visible-health taxonomy and evidence contract | Not started | — | |
 | 8 | Skin and visible-sign dataset pipeline | Not started | — | |
 | 9 | Visual health screening models | Not started | — | |
@@ -46,6 +46,13 @@ part so the current position and completed work travel with the repository to ev
   or base64.
 - Every part's implementation, verification result, decision, and commit must be recorded
   here before moving the current position forward.
+
+## Phase 1 completion record
+
+- **Phase:** Shared Street-Dog Registry Foundation (Parts 1–6)
+- **Completion:** Complete on 2026-10-30 after the user verified registration, same-dog lookup, repeat-angle lookup, non-dog rejection, repeat-photo sighting, passport history, duplicate-passport prevention, responsive behavior, and cross-dog isolation in the browser.
+- **Automated verification:** Registry/matching tests — **13 passed**; protected suite — **126 passed, 544 deselected**; frontend production build, Ruff, Python compilation, and `git diff --check` passed.
+- **Commit state:** All Phase 1 changes remain uncommitted because the user explicitly instructed not to commit without approval.
 
 ## Part 1 working record
 
@@ -89,13 +96,15 @@ part so the current position and completed work travel with the repository to ev
 
 ## Part 6 working record
 
-- **Deliverables in progress:** Added public registry search by code/name/alias, a care-passport profile endpoint, responsive profile/search screens, a community-registry navigation entry, and a direct “add sighting” path.
+- **Deliverables:** Added public registry search by code/name/alias, a care-passport profile endpoint with reference-photo gallery, responsive profile/search screens, a community-registry navigation entry, and a direct “add sighting” path.
 - **Repair recorded:** Corrected capture and match submissions to use the Vite `/api` proxy, added saving/error/success states, exposed the generated registry code, and replaced the hard-coded white capture card with theme-aware accessible contrast and clearer mobile form controls.
-- **Matching correction:** Replaced permissive raw-vector cosine scoring with bounded RGB/edge distance scoring, raised the public-match threshold to `0.92`, and stopped returning below-threshold candidates as apparent matches. Added a regression test for dramatically different images.
+- **Matching correction:** Replaced the unsafe raw RGB/edge descriptor with RT-DETR subject validation plus a local ConvNeXt dog-crop descriptor, horizontal-flip augmentation, a `0.72` retrieval threshold, a `0.06` candidate margin, and explicit `not_a_dog`, `multiple_dogs`, `needs_confirmation`, and `new_or_uncertain` outcomes. Old 1024-value descriptors cannot match the new 768-value vectors.
 - **Provenance presentation:** The profile separates veterinary history, community sightings/care events, AI observations, and medication records, showing source and verification status rather than presenting reports as confirmed facts.
-- **Verification so far:** Frontend production build passed (`tsc -b` and Vite build); registry/matching backend tests — **12 passed**; targeted Ruff checks, endpoint-path review, and `git diff --check` passed.
-- **Remaining acceptance work:** Run browser smoke with two contributors, verify no cross-dog data leakage, and perform accessibility/responsive review before marking Part 6 and Phase 1 complete.
-- **Last updated:** 2026-10-29
+- **Repeat-photo behavior:** Exact registry photos are allowed to be uploaded again for follow-up checks or an existing-dog sighting. A new-dog submission is searched against the registry first so it does not silently create a duplicate passport.
+- **Verification so far:** Neural descriptor checks on the previous three test uploads separated unrelated dogs (`0.028`) and rejected the person as `not_a_dog`; same-dog brightness variation scored `0.993`; registry/matching tests — **13 passed**; protected suite — **126 passed, 544 deselected**; frontend production build passed; targeted Ruff and `git diff --check` passed.
+- **Test-data cleanup:** Removed the exact test passport `FD-83CC8935`, its three registry rows/sightings, and the temporary smoke database. One old PNG remains locked by another local process and still needs removal once that handle is released; it is no longer referenced by the database or registry.
+- **Completion:** Part 6 and Phase 1 acceptance criteria are complete based on the user's browser verification. Work remains uncommitted pending explicit approval.
+- **Last updated:** 2026-10-30
 
 ## Update procedure for every device
 
