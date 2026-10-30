@@ -12,7 +12,8 @@ FLOW = [
     {"step": "capture", "method": "POST", "path": "/registry/sightings", "next": "matching"},
     {"step": "matching", "method": "POST", "path": "/registry/match", "next": "confirmation"},
     {"step": "confirmation", "method": "POST", "path": "/registry/photos/{photo_id}/decision", "next": "profile"},
-    {"step": "profile", "method": "GET", "path": "/registry/dogs/{dog_id}", "next": "care"},
+    {"step": "profile", "method": "GET", "path": "/registry/dogs/{dog_id}", "next": "care_summary"},
+    {"step": "care_summary", "method": "GET", "path": "/registry/dogs/{dog_id}/care-summary", "next": "care"},
     {"step": "care", "method": "POST", "path": "/registry/dogs/{dog_id}/health-observations", "next": "chat"},
     {"step": "chat", "method": "POST", "path": "/triage/sessions", "next": "escalation"},
     {"step": "escalation", "method": "POST", "path": "/vet/clinics", "next": "complete"},
@@ -20,7 +21,7 @@ FLOW = [
 
 
 @router.get("/contract")
-async def integration_contract() -> dict:
+def integration_contract() -> dict:
     """Return the supported capture-to-care flow and its honest failure behavior."""
     return {
         "version": 1,
@@ -32,5 +33,11 @@ async def integration_contract() -> dict:
             "precise vulnerable-dog locations are never public",
             "a failed optional service leaves the record intact and returns an actionable error",
         ],
+        "migration": {
+            "command": "backend/.venv/Scripts/python.exe backend/scripts/migrate_legacy_registry.py",
+            "default_mode": "dry_run",
+            "apply_flag": "--apply",
+            "preserves_legacy_history": True,
+        },
     }
 

@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { prepareForUpload } from "../lib/downscale";
+
 export function SightingCapturePage() {
   const [params] = useSearchParams();
   const [file, setFile] = useState<File | null>(null);
@@ -19,7 +21,8 @@ export function SightingCapturePage() {
       setSavedCode("");
       return setMessage("Choose a photo first.");
     }
-    const body = new FormData(); body.append("file", file); body.append("workflow", workflow);
+    const prepared = await prepareForUpload(file);
+    const body = new FormData(); body.append("file", prepared.blob, prepared.filename); body.append("workflow", workflow);
     if (workflow === "existing") body.append("public_code", code);
     if (neighbourhood) body.append("location_label", neighbourhood);
     body.append("location_consent", String(consent));

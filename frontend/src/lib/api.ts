@@ -247,14 +247,33 @@ function describeFailure(status: number, body: unknown): { message: string; code
 
 /** Exported so other API modules (e.g. lib/triageApi.ts) share the same error handling. */
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${BASE}${path}`, init);
-  } catch {
-    // "The server is not running" is by far the most common failure in development, and
-    // a generic network error would send someone hunting in the wrong place.
-    throw new ApiError(UNREACHABLE, undefined, "backend_unavailable");
+  const method = (init?.method ?? "GET").toUpperCase();
+  const retryable = method === "GET" || method === "HEAD";
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt += 1) {
+    try {
+      response = await fetch(`${BASE}${path}`, init);
+    } catch {
+      if (attempt === 0 && retryable) {
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        continue;
+      }
+      // "The server is not running" is by far the most common failure in development,
+      // and a generic network error would send someone hunting in the wrong place.
+      const offline = typeof navigator !== "undefined" && !navigator.onLine;
+      throw new ApiError(
+        offline ? "You appear to be offline. Reconnect and try again." : UNREACHABLE,
+        undefined,
+        offline ? "offline" : "backend_unavailable",
+      );
+    }
+    if (!(retryable && (response.status === 502 || response.status === 503 || response.status === 504) && attempt === 0)) {
+      break;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 250));
   }
+
+  if (!response) throw new ApiError(UNREACHABLE, undefined, "backend_unavailable");
 
   if (!response.ok) {
     let body: unknown = null;

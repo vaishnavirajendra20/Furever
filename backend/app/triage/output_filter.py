@@ -50,7 +50,7 @@ _DIAGNOSIS_PATTERNS = re.compile(
     r"your dog (has|is suffering from)|"
     r"this is (definitely|certainly|clearly)|"
     r"i (can )?(diagnose|confirm)|"
-    r"(this|it) confirms|"
+    r"(this|it|that) (definitely |certainly |clearly )?confirms?|"
     r"(is|are) definitely (a|an)\b"
     r")",
     re.IGNORECASE,

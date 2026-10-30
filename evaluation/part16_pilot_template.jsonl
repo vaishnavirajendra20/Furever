@@ -1,0 +1,6 @@
+{"case_id":"same-dog-photographer-a","cohort":"identity_same_dog","expected_identity":"dog-a","predicted_identity":"dog-a","record_round_trip_ok":true}
+{"case_id":"same-dog-photographer-b","cohort":"identity_same_dog","expected_identity":"dog-a","predicted_identity":"dog-a","record_round_trip_ok":true}
+{"case_id":"different-dog-hard-negative","cohort":"identity_different_dog","expected_identity":"dog-b","predicted_identity":"new_or_uncertain","record_round_trip_ok":true}
+{"case_id":"non-dog-negative","cohort":"non_dog","expected_identity":null,"predicted_identity":"not_a_dog","expected_is_dog":false,"predicted_is_dog":false,"record_round_trip_ok":true}
+{"case_id":"health-visible-sign","cohort":"health_observation","expected_health_present":true,"predicted_health_present":true,"health_abstained":false,"expected_urgency":"urgent","predicted_urgency":"urgent","record_round_trip_ok":true}
+{"case_id":"health-uncertain","cohort":"health_abstention","expected_health_present":true,"predicted_health_present":false,"health_abstained":true,"expected_urgency":"not_assessed","predicted_urgency":"not_assessed","record_round_trip_ok":true}

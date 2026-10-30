@@ -1,5 +1,17 @@
 /* Component styles. Every colour comes from a token in theme.css - none are hard-coded. */
 
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: .55rem 1rem;
+  background: var(--urgency-soon);
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* --- header ------------------------------------------------------------------------- */
 
 .site-header {

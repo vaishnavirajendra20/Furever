@@ -1,9 +1,22 @@
 from datetime import UTC, datetime
 
+import pytest
+
 from app.registry.governance import (
-    AbuseReport, RateLimiter, Role, audit_digest, can, export_subject,
-    moderation_decision, privacy_safe_location, retention_expiry, visible,
+    AbuseReport,
+    RateLimiter,
+    Role,
+    audit_digest,
+    can,
+    create_abuse_report,
+    export_subject,
+    moderation_decision,
+    privacy_safe_location,
+    retention_expiry,
+    review_abuse_report,
+    visible,
 )
+from app.registry.models import RegistryAbuseReport, RegistryAuditEvent
 
 
 def test_authorization_matrix_and_vulnerable_location() -> None:
@@ -39,3 +52,37 @@ def test_rate_limit() -> None:
     assert limiter.allow("u", now=1)
     assert not limiter.allow("u", now=2)
     assert limiter.allow("u", now=11)
+
+
+def test_reports_are_durable_and_admin_review_is_audited(db_session) -> None:  # noqa: ANN001
+    report = create_abuse_report(
+        db_session,
+        reporter_id="community-1",
+        subject_type="health_observation",
+        subject_id="observation-1",
+        reason="privacy",
+        details="The location is too specific.",
+    )
+    assert report.status == "queued"
+    assert db_session.query(RegistryAuditEvent).count() == 1
+
+    with pytest.raises(ValueError, match="only an administrator"):
+        review_abuse_report(
+            db_session,
+            report_id=report.id,
+            reviewer_id="volunteer-1",
+            reviewer_role=Role.VOLUNTEER,
+            decision="hold",
+        )
+
+    reviewed = review_abuse_report(
+        db_session,
+        report_id=report.id,
+        reviewer_id="admin-1",
+        reviewer_role=Role.ADMINISTRATOR,
+        decision="hold",
+    )
+    assert reviewed.status == "held"
+    assert db_session.query(RegistryAbuseReport).count() == 1
+    assert db_session.query(RegistryAuditEvent).count() == 2
+    assert db_session.query(RegistryAuditEvent).all()[1].previous_digest

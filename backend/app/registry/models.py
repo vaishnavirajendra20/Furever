@@ -173,6 +173,41 @@ class RegistryHealthObservationReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
+class RegistryAbuseReport(Base):
+    """A moderation queue item that never mutates the underlying care record."""
+
+    __tablename__ = "registry_abuse_reports"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    reporter_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    subject_type: Mapped[str] = mapped_column(String, nullable=False)
+    subject_id: Mapped[str] = mapped_column(String, nullable=False)
+    reason: Mapped[str] = mapped_column(String, nullable=False)
+    details: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="queued")
+    moderation_decision: Mapped[str | None] = mapped_column(String, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class RegistryAuditEvent(Base):
+    """Append-only governance event with a hash link to the previous event."""
+
+    __tablename__ = "registry_audit_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    actor_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    actor_role: Mapped[str] = mapped_column(String, nullable=False)
+    action: Mapped[str] = mapped_column(String, nullable=False)
+    subject_type: Mapped[str] = mapped_column(String, nullable=False)
+    subject_id: Mapped[str] = mapped_column(String, nullable=False)
+    event_data: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    previous_digest: Mapped[str | None] = mapped_column(String, nullable=True)
+    digest: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
 class MatchDecision(Base):
     """A human decision about one photo-to-dog candidate pair."""
 

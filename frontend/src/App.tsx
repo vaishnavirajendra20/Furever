@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom
 
 import { AuthProvider } from "./components/AuthProvider";
 import { ClickPaw } from "./components/ClickPaw";
+import { OfflineBanner } from "./components/OfflineBanner";
 import { Sidebar } from "./components/Sidebar";
 import { useAuth } from "./hooks/useAuth";
 import { AssistPage } from "./pages/AssistPage";
@@ -55,6 +56,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ClickPaw size={26} duration={500}>
+          <OfflineBanner />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/report" element={<SightingCapturePage />} />

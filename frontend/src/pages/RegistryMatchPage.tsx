@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { prepareForUpload } from "../lib/downscale";
+
 type MatchResult = {
   state: "candidates" | "needs_confirmation" | "new_or_uncertain";
   message: string;
@@ -27,8 +29,9 @@ export function RegistryMatchPage() {
       setMessage("Choose a clear photo of one dog first.");
       return;
     }
+    const prepared = await prepareForUpload(file);
     const body = new FormData();
-    body.append("file", file);
+    body.append("file", prepared.blob, prepared.filename);
     setSearching(true);
     setMessage("");
     setResult(undefined);

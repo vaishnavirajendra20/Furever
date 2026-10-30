@@ -6,11 +6,11 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 15 — Performance, offline resilience, and deployment
-- **Status:** Phases 1–2 complete; Parts 7–12 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
-- **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
-- **Next action:** continue Part 15 with hardware/model benchmarks and deployment rehearsal; commit only when explicitly requested by the user.
-- **Last updated:** 2026-10-30
+- **Current part:** Part 17 — Accessibility, UX polish, and competition presentation
+- **Status:** Parts 13–16 are implemented and internally verified; Phase 3 is in progress. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Last completed part:** Part 16 — Evaluation, field pilot, and safety sign-off
+- **Next action:** begin Part 17; commit only when explicitly requested by the user.
+- **Last updated:** 2026-10-31
 
 ## Part completion ledger
 
@@ -28,10 +28,10 @@ part so the current position and completed work travel with the repository to ev
 | 10 | Health observations in the dog care passport | Complete | Uncommitted — awaiting explicit user approval | Added traceable registry health observations, append-only review history, confirmation/dispute/escalation actions, verified-veterinarian gating, authenticated contributor review, screening-batch handoff, profile API output, and passport UI. |
 | 11 | Safe AI health chatbot | Complete | Uncommitted — awaiting explicit user approval | Existing deterministic triage and safe fallback are now connected to structured street-dog passport observations; public passport chat route, authenticated context, prompt-injection boundary, no-image guard, and non-prescriptive output filtering are implemented. |
 | 12 | Vet, rescue, and emergency escalation | Complete | Part 12 implementation commit | Deterministic escalation policy, privacy-safe care summary, vet/rescue actions, and human-review safety boundary are implemented and verified. |
-| 13 | Multi-user permissions, privacy, and moderation | In progress | Uncommitted — awaiting explicit user approval | Added the deterministic governance foundation: five-role authorization matrix, visibility controls, vulnerable-location rounding, abuse-report moderation decisions, process-local rate limiting, retention expiry, safe export filtering, chained audit digest helper, and focused tests. API/database wiring and full verification remain for the next Part 13 pass. |
-| 14 | Full end-to-end integration and data migration | In progress | Uncommitted — awaiting explicit user approval | Added the stable capture-to-care integration contract, contract test, read-only demo smoke script, and end-to-end scenario documentation. Existing subsystem routes remain the source of truth; live journey replay, migration verification, and approved demo seed data remain. |
-| 15 | Performance, offline resilience, and deployment | In progress | Uncommitted — awaiting explicit user approval | Added bounded in-process request metrics, `/metrics`, a repeat-request benchmark script, and an operations baseline documenting honest dependency failure behavior and model-release boundaries. Hardware/model, offline, backup/restore, and deployment rehearsal remain. |
-| 16 | Evaluation, field pilot, and safety sign-off | Not started | — | |
+| 13 | Multi-user permissions, privacy, and moderation | Complete | Uncommitted — awaiting explicit user approval | Durable abuse-report queue, administrator-only moderation service, chained governance audit events, privacy-safe export/location rules, retention policy, rate limiting, threat-model update, and focused tests are complete. |
+| 14 | Full end-to-end integration and data migration | Complete | Uncommitted — awaiting explicit user approval | Stable eight-step capture-to-care contract, care-summary handoff, read-only legacy bridge planner with explicit apply flag, migration documentation, clean-install migration rehearsal, and contract tests are complete. |
+| 15 | Performance, offline resilience, and deployment | Complete | Uncommitted — awaiting explicit user approval | Bounded request metrics, retry/offline UX, browser photo compression, backup/restore tooling, performance budget, clean deployment rehearsal, and operations documentation are complete. Hardware-dependent photo-match/chat latency remains an explicitly unclaimed measurement. |
+| 16 | Evaluation, field pilot, and safety sign-off | Complete | Uncommitted — awaiting explicit user approval | Evaluation protocol, anonymized manifest schema, scorecard runner, error taxonomy, red-team replay, safety checklist, known limitations, and remediation list are complete. External photographer/vet-rescue replay remains required before real-world claims. |
 | 17 | Accessibility, UX polish, and competition presentation | Not started | — | |
 | 18 | Final release and competition package | Not started | — | |
 
@@ -134,6 +134,48 @@ part so the current position and completed work travel with the repository to ev
   tests and the protected suite completed successfully without that live-client hang.
 - **Completion:** Part 12 acceptance criteria are met. The implementation commit and this
   ledger update are being committed and pushed at the user's explicit request.
+
+## Parts 13–15 completion record — 2026-10-31
+
+- **Part 13:** Added durable `registry_abuse_reports` and `registry_audit_events` tables,
+  public rate-limited report intake, administrator-only moderation service methods, chained
+  audit digests, privacy-safe exports, vulnerable-location rounding, retention rules, and
+  the governance threat-model document. Reports cannot rewrite verified medical history.
+- **Part 14:** Corrected and expanded the integrated journey to eight real API steps,
+  including the privacy-safe care summary. Added a dry-run-first legacy-dog bridge script
+  with an explicit `--apply` switch; it preserves legacy rows and medical history. Added
+  end-to-end scenario documentation and contract coverage.
+- **Part 15:** Added one-retry handling for safe GET requests, an offline banner, browser-side
+  image compression for registry capture/matching, SQLite backup/restore using the SQLite
+  backup API, clean-install deployment rehearsal, request metrics, benchmark tooling, and
+  an explicit performance budget. The local host prevented a live cross-process HTTP probe,
+  so no hardware-dependent photo-match or chatbot latency claim is made.
+- **Verification:** Focused Parts 13–15 suite — **8 passed**; protected safety suite —
+  **126 passed, 574 deselected**; clean Alembic upgrade through governance revision
+  `a6b7c8d9e0f1`; clean-install deployment rehearsal passed; frontend production build,
+  targeted Ruff, frontend lint (pre-existing warnings only), and `git diff --check` passed.
+- **Completion:** Parts 13–15 are complete in the working tree. No commit or push was made,
+  consistent with the user's instruction to require explicit approval before committing.
+
+## Part 16 completion record — 2026-10-31
+
+- **Evaluation kit:** Added the anonymized JSONL pilot schema and scoring tool for same-dog
+  retrieval, false merges, non-dog rejection, health-sign agreement/abstention, urgency
+  agreement, and record correctness. The repository template is explicitly labelled as an
+  example, not a field result.
+- **Safety sign-off:** Added the red-team prompt set, error taxonomy, safety checklist,
+  known-limitations document, and remediation list. Tightened the deterministic output
+  filter to block definitive phrasing such as “this definitely confirms”. Existing image
+  guard, non-prescriptive triage, red-flag floor, and observation-only boundaries remain
+  protected.
+- **Verification:** Part 16 plus Parts 13–15 focused tests — **14 passed**; protected safety
+  suite — **126 passed, 580 deselected**; targeted Ruff and `git diff --check` passed. The
+  sample manifest scores only synthetic/template cases and is not a competition metric.
+- **Sign-off boundary:** Internal safety checks pass. An external multi-photographer replay
+  and veterinary/rescue wording review are still required before claiming field accuracy or
+  medical performance; no such results were fabricated.
+- **Completion:** Part 16 implementation and internal sign-off artifacts are complete in the
+  working tree. No commit or push was made, consistent with the user's instruction.
 
 ## Cleanup audit — 2026-10-30
 
