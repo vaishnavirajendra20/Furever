@@ -27,7 +27,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 # Bump on any breaking change to the packet's shape. Consumers assert on this.
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 """A value in [0, 1]. Used for both confidences and calibrated probabilities."""
@@ -331,6 +331,50 @@ class BreedPrediction(StrictModel):
     calibrated: bool = Field(
         default=False, description="True once temperature scaling has been applied."
     )
+
+
+class HealthSign(StrEnum):
+    HAIR_LOSS = "hair_loss"
+    REDNESS = "redness"
+    CRUSTING = "crusting"
+    SCALING = "scaling"
+    WOUND = "wound"
+    SWELLING = "swelling"
+    DISCHARGE = "discharge"
+    EYE_CHANGE = "eye_change"
+    EAR_CHANGE = "ear_change"
+    VISIBLE_PARASITE = "visible_parasite"
+    BODY_CONDITION_CONCERN = "body_condition_concern"
+    MOBILITY_POSTURE = "mobility_posture"
+
+
+class HealthObservation(StrictModel):
+    """A bounded visual observation; never a diagnosis or treatment recommendation."""
+
+    sign: HealthSign
+    present: bool
+    confidence: Probability | None = None
+    quality_sufficient: bool = Field(
+        default=True,
+        description="False means the image is inadequate to support this observation.",
+    )
+    location: str | None = Field(
+        default=None,
+        description="Plain anatomical region only; not a disease, diagnosis, or prescription.",
+    )
+    extent: str | None = Field(default=None, description="Small, moderate, extensive, or unknown.")
+    evidence_note: str | None = Field(
+        default=None,
+        description="Neutral description of visible evidence; do not name a disease or treatment.",
+    )
+    possible_explanations: list[str] = Field(
+        default_factory=list,
+        description="Non-diagnostic possibilities for triage context, never confirmed causes.",
+    )
+    urgency: str = Field(
+        default="not_assessed",
+        description="Triage urgency only: not_assessed, routine, soon, or urgent.",
+    )
     ood_score: float | None = Field(
         default=None, description="Energy score. Higher means less like any known breed."
     )
@@ -373,6 +417,10 @@ class EvidencePacket(StrictModel):
     appearance: Appearance | None = None
     depth: DepthInfo | None = None
     breed_prediction: BreedPrediction | None = None
+    health_observations: list[HealthObservation] = Field(
+        default_factory=list,
+        description="Visible signs only. Empty means no health sign was recorded.",
+    )
 
     breed_reference: dict[str, object] = Field(
         default_factory=dict,
@@ -394,6 +442,8 @@ __all__ = [
     "BreedCandidate",
     "BreedDecision",
     "BreedPrediction",
+    "HealthObservation",
+    "HealthSign",
     "CoatLength",
     "CoatPattern",
     "CoatTexture",

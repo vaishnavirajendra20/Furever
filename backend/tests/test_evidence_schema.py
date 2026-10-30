@@ -19,6 +19,8 @@ from app.schemas.evidence import (
     Detection,
     EvidencePacket,
     ImageQuality,
+    HealthObservation,
+    HealthSign,
     Morphometrics,
     QualityIssue,
 )
@@ -101,3 +103,29 @@ def test_warnings_accumulate() -> None:
     packet = EvidencePacket(image_quality=ImageQuality(usable=True))
     packet.warnings.append("pose confidence low for muzzle landmarks")
     assert len(packet.warnings) == 1
+
+
+def test_health_observations_are_observations_not_diagnoses() -> None:
+    packet = EvidencePacket(
+        image_quality=ImageQuality(usable=True),
+        health_observations=[
+            HealthObservation(
+                sign=HealthSign.REDNESS,
+                present=True,
+                confidence=0.81,
+                location="left ear flap",
+                evidence_note="red colour change visible in the image",
+                possible_explanations=["irritation or another cause; not determined from image"],
+                urgency="soon",
+            )
+        ],
+    )
+    assert packet.health_observations[0].sign is HealthSign.REDNESS
+    assert packet.health_observations[0].present is True
+
+
+def test_health_observation_rejects_unbounded_confidence_and_unknown_fields() -> None:
+    with pytest.raises(ValidationError):
+        HealthObservation(sign=HealthSign.WOUND, present=True, confidence=1.1)
+    with pytest.raises(ValidationError):
+        HealthObservation(sign=HealthSign.WOUND, present=True, diagnosis="infection")
