@@ -32,6 +32,7 @@ class TriageConversation:
     # assessment can be saved to that dog's history. Both None for the anonymous path.
     dog_id: UUID | None = None
     dog_context: dict | None = None
+    registry_context: dict | None = None
     # Set once the assessment row has been written, so a repeated completion never duplicates it.
     assessment_saved: bool = False
 
@@ -62,6 +63,7 @@ class TriageService:
         predispositions: dict[str, list[str]] | None = None,
         dog_id: UUID | None = None,
         dog_context: dict | None = None,
+        registry_context: dict | None = None,
     ) -> TriageConversation:
         conversation = TriageConversation(
             session_id=uuid4(),
@@ -70,6 +72,7 @@ class TriageService:
             predispositions=predispositions or {},
             dog_id=dog_id,
             dog_context=dog_context,
+            registry_context=registry_context,
         )
         self._conversations[conversation.session_id] = conversation
         return conversation
@@ -166,6 +169,7 @@ class TriageService:
                 predispositions=conversation.predispositions,
                 client=self._llm_client,
                 dog_context=conversation.dog_context,
+                registry_context=conversation.registry_context,
             )
 
 

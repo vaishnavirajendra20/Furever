@@ -1,10 +1,9 @@
 /**
  * Triage conversation API client. PROJECT_ROADMAP.md Part 9.
  *
- * A standalone surface, not yet wired to a real analysis result - Track B is developed
- * against mock verification results ahead of Part 6/7 (PROJECT_STATE.md section 3.4). The
- * `mockVerification` field lets this page demonstrate breed-context gating (task 9) without
- * a real breed prediction existing yet; it is replaced by the real thing at Part 11.
+ * The conversation can run anonymously, or be grounded in a signed-in dog's context and
+ * structured visible observations from a shared street-dog passport. The `mockVerification`
+ * field remains only for deterministic development tests.
  *
  * Every call optionally carries the signed-in dog's bearer token (Task 2.5): when present,
  * the backend attaches the dog's profile/medical context and saves the completed assessment
@@ -65,6 +64,20 @@ export interface TriageState {
   is_complete: boolean;
   pending_question: PendingQuestion | null;
   result: TriageResultPayload | null;
+  registry_context: {
+    dog_id: string;
+    display_name: string;
+    observations: {
+      sign: string;
+      present: boolean;
+      confidence: number | null;
+      quality_sufficient: boolean;
+      location: string | null;
+      urgency: string;
+      verification_status: string;
+      evidence_note: string | null;
+    }[];
+  } | null;
 }
 
 function authHeaders(token?: string): Record<string, string> {
@@ -77,6 +90,7 @@ export const triageApi = {
       ageGroup?: AgeGroup;
       isPregnantOrRecentlyWhelped?: boolean;
       mockVerification?: MockVerificationKey;
+      registryDogId?: string;
     },
     token?: string,
   ) =>
@@ -87,6 +101,7 @@ export const triageApi = {
         age_group: options.ageGroup ?? "unknown",
         is_pregnant_or_recently_whelped: options.isPregnantOrRecentlyWhelped ?? false,
         mock_verification: options.mockVerification ?? "none",
+        registry_dog_id: options.registryDogId,
       }),
     }),
 

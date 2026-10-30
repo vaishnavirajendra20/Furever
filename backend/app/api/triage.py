@@ -19,6 +19,7 @@ from uuid import UUID
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.dogs import get_optional_current_dog
@@ -30,6 +31,7 @@ from app.assessments.models import (
 )
 from app.db.session import get_db
 from app.dogs.models import Dog
+from app.registry.models import RegistryDog, RegistryHealthObservation
 from app.schemas.triage import AgeGroup, AnimalContext, SeverityTrend
 from app.services.triage_service import TriageConversation, TriageService, get_triage_service
 from app.triage.breed_context import select_breed_context
@@ -50,6 +52,10 @@ class CreateSessionRequest(BaseModel):
             "for Part 8's real verification result - see app.triage.mock_verification. "
             "Omit or 'none' for no breed context at all."
         ),
+    )
+    registry_dog_id: UUID | None = Field(
+        default=None,
+        description="Optional shared-registry dog whose structured visual observations ground this chat.",
     )
 
 
@@ -185,6 +191,7 @@ async def _state(conversation: TriageConversation, service: TriageService) -> di
         "is_complete": conversation.result is not None,
         "pending_question": pending_question,
         "result": result_payload,
+        "registry_context": conversation.registry_context,
     }
 
 
@@ -213,6 +220,38 @@ async def create_session(
         if derived_age != "unknown":
             age_group = AgeGroup(derived_age)
 
+    registry_context = None
+    if body.registry_dog_id is not None:
+        registry_dog = db.get(RegistryDog, body.registry_dog_id)
+        if registry_dog is None or registry_dog.status == "merged":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "registry_dog_not_found", "message": "That shared dog passport could not be found."},
+            )
+        observations = db.scalars(
+            select(RegistryHealthObservation)
+            .where(RegistryHealthObservation.dog_id == registry_dog.id)
+            .order_by(RegistryHealthObservation.observed_at.desc())
+            .limit(12)
+        ).all()
+        registry_context = {
+            "dog_id": str(registry_dog.id),
+            "display_name": registry_dog.display_name or registry_dog.public_code,
+            "observations": [
+                {
+                    "sign": item.sign,
+                    "present": item.present,
+                    "confidence": item.confidence,
+                    "quality_sufficient": item.quality_sufficient,
+                    "location": item.location,
+                    "urgency": item.urgency,
+                    "verification_status": item.verification_status,
+                    "evidence_note": item.evidence_note,
+                }
+                for item in observations
+            ],
+        }
+
     context = AnimalContext(
         age_group=age_group,
         is_pregnant_or_recently_whelped=body.is_pregnant_or_recently_whelped,
@@ -223,6 +262,7 @@ async def create_session(
         predispositions=MOCK_PREDISPOSITIONS,
         dog_id=dog_id,
         dog_context=dog_context,
+        registry_context=registry_context,
     )
     logger.info(
         "triage.session.created",

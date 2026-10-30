@@ -65,7 +65,10 @@ export function RegistryProfilePage() {
           <h1>{dog.display_name || "Unnamed community dog"}</h1>
           <p className="registry-code">{dog.public_code} · {dog.status}</p>
         </div>
-        <Link className="registry-primary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
+        <div className="registry-profile-actions">
+          <Link className="registry-primary-link" to={`/registry/dogs/${dog.id}/chat`}>Ask the care assistant</Link>
+          <Link className="registry-primary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
+        </div>
       </header>
       <section className="registry-facts" aria-label="Dog facts">
         <div><span>Known as</span><strong>{profile.aliases.map((item) => item.alias).join(", ") || "Not recorded"}</strong></div>

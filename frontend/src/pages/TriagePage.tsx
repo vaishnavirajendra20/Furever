@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { ClinicList } from "../components/ClinicList";
 import { Strands } from "../components/Strands";
@@ -25,18 +25,18 @@ function ProcessingPanel({ busy }: { busy: boolean }) {
  * tappable answer chips plus free text, sticky urgency indicator once determined, an
  * emergency banner the instant a red flag fires.
  *
- * Standalone for now, reachable from the header nav rather than appended to the (not yet
- * built) real results screen - Track B is developed against a chosen mock verification
- * result ahead of Part 6/7/8 (PROJECT_STATE.md section 3.4), and this page's setup step is
- * where that choice is made explicit rather than hidden. Part 11 is what points this flow
- * at a real breed result instead.
+ * It is available from the signed-in AI Assist area and from a public registry passport's
+ * “Ask the care assistant” path. The latter supplies structured visible observations only;
+ * the assistant never receives the source image.
  */
 export function TriagePage() {
   const { token } = useAuth();
+  const { dogId } = useParams();
   const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
     useTriage(token);
+  const registryDogId = dogId ?? undefined;
 
-  if (phase === "setup") return <SetupStep onStart={start} busy={busy} />;
+  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId })} busy={busy} registryDogId={registryDogId} />;
 
   if (phase === "error") {
     return (
@@ -116,12 +116,14 @@ export function TriagePage() {
 function SetupStep({
   onStart,
   busy,
+  registryDogId,
 }: {
   onStart: (options: {
     ageGroup?: AgeGroup;
     isPregnantOrRecentlyWhelped?: boolean;
   }) => void;
   busy: boolean;
+  registryDogId?: string;
 }) {
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
   const [pregnant, setPregnant] = useState(false);
@@ -135,6 +137,9 @@ function SetupStep({
             A few questions about your dog&apos;s condition, so we can suggest how urgently
             they may need to see a vet.
           </p>
+          {registryDogId && (
+            <p className="registry-chat-context">This conversation will use the shared passport&apos;s visible observations as context. They are not diagnoses.</p>
+          )}
         </div>
 
         <label className="field">

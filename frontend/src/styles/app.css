@@ -1495,6 +1495,8 @@ button:disabled,
 .registry-health-actions button { font: inherit; cursor: pointer; }
 .registry-health-actions button:disabled { cursor: wait; opacity: .6; }
 .registry-health-meta { display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
+.registry-profile-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.registry-chat-context { padding: .75rem; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--text-muted); }
 
 /* --- dog identification tool ------------------------------------------------------ */
 .registry-tool-page { width: min(100%, 72rem); margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); display: grid; gap: 1.25rem; }

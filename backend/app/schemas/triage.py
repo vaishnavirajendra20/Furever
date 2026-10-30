@@ -188,7 +188,7 @@ class PossibleExplanation(StrictModel):
 
 
 class TriageResult(StrictModel):
-    """The conversation's output. Populated deterministically until Part 9's LLM layer lands."""
+    """The conversation's output: deterministic urgency plus filtered possible explanations."""
 
     urgency: UrgencyLevel
     triggered_red_flags: list[RedFlagCategory] = Field(default_factory=list)

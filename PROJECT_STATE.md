@@ -6,10 +6,10 @@ part so the current position and completed work travel with the repository to ev
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 11 — Safe AI health chatbot
-- **Status:** Phase 1 complete; Parts 7–10 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
-- **Last completed part:** Part 10 — Health observations in the dog care passport
-- **Next action:** begin Part 11; commit only when explicitly requested by the user.
+- **Current part:** Part 12 — Vet, rescue, and emergency escalation
+- **Status:** Phase 1 complete; Parts 7–11 are implemented and verified. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Last completed part:** Part 11 — Safe AI health chatbot
+- **Next action:** begin Part 12; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-30
 
 ## Part completion ledger
@@ -26,7 +26,7 @@ part so the current position and completed work travel with the repository to ev
 | 8 | Skin and visible-sign dataset pipeline | Complete | `e530573` | Dataset card, JSONL manifest validation, duplicate/provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling are implemented and tested. No image dataset was present in this checkout, so no fabricated baseline or performance claim was made. |
 | 9 | Visual health screening models | Complete | `2c2ac5f` | Quality-gated, observation-only screening stage with explicit abstention, strict predictor boundary, non-diagnostic language guard, and safe default predictor are implemented and tested. A trained-model metric remains intentionally deferred until an approved frozen Part 8 test split exists. |
 | 10 | Health observations in the dog care passport | Complete | Uncommitted — awaiting explicit user approval | Added traceable registry health observations, append-only review history, confirmation/dispute/escalation actions, verified-veterinarian gating, authenticated contributor review, screening-batch handoff, profile API output, and passport UI. |
-| 11 | Safe AI health chatbot | Not started | — | |
+| 11 | Safe AI health chatbot | Complete | Uncommitted — awaiting explicit user approval | Existing deterministic triage and safe fallback are now connected to structured street-dog passport observations; public passport chat route, authenticated context, prompt-injection boundary, no-image guard, and non-prescriptive output filtering are implemented. |
 | 12 | Vet, rescue, and emergency escalation | Not started | — | |
 | 13 | Multi-user permissions, privacy, and moderation | Not started | — | |
 | 14 | Full end-to-end integration and data migration | Not started | — | |
@@ -89,6 +89,30 @@ part so the current position and completed work travel with the repository to ev
   return an empty batch until an approved health checkpoint exists; the Part 10 persistence and
   review boundary safely handles that abstention without creating a false record.
 - **Commit state:** No commit was created in this turn, as requested by the user.
+
+## Part 11 completion record
+
+- **Deliverables:** Connected the safe triage conversation to the shared registry through an
+  optional `registry_dog_id` context. The chat receives only validated structured observations
+  such as visible sign, confidence, image quality, location, urgency, and verification status;
+  it never receives the source photo, URL, path, or image bytes.
+- **User experience:** Added a public `/registry/dogs/{dog_id}/chat` route and an “Ask the care
+  assistant” action on each passport. The existing deterministic question flow remains the
+  fallback and asks follow-up questions before producing a result.
+- **Safety:** Deterministic red-flag urgency remains authoritative. Possible explanations are
+  grounded in the curated knowledge base, uncertainty is schema-fixed as `possible`, the output
+  filter blocks definitive diagnoses, medication-plus-dosage text, and unsafe delay advice, and
+  the LLM system prompt treats dog/registry fields as untrusted data rather than instructions.
+  Ollama failure continues to fall back to safe deterministic explanations.
+- **Verification:** Registry-context renderer test — **1 passed**; synchronous triage/LLM safety
+  tests — **125 passed**; protected suite — **126 passed, 563 deselected**; backend compilation,
+  targeted Ruff, frontend production build, and `git diff --check` passed.
+- **Environment note:** The broader async triage test files could not be rerun on this Windows
+  host because the pytest process hung while creating the asyncio socketpair before entering a
+  test body. Existing protected and synchronous safety coverage passed; no live Ollama test was
+  used.
+- **Completion:** Part 11 acceptance criteria are met. No commit was created in this turn, as
+  requested by the user.
 
 ## Cleanup audit — 2026-10-30
 

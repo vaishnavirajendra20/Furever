@@ -61,6 +61,7 @@ export default function App() {
             <Route path="/find-dog" element={<RegistryMatchPage />} />
             <Route path="/registry" element={<RegistryPage />} />
             <Route path="/registry/dogs/:dogId" element={<RegistryProfilePage />} />
+            <Route path="/registry/dogs/:dogId/chat" element={<TriagePage />} />
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
                 {/* The authenticated default route is the Dog Profile. The old `/` and
