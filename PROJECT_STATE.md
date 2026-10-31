@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 6 — Care passport, sightings, and shared history UI
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–4 are complete; final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 4 — Re-identification, multiple references, and calibration
-- **Next action:** continue with Part 6 — Care passport, sightings, and shared history UI. Do not commit unless explicitly requested by the user.
+- **Current part:** Part 7 — Visible-health taxonomy and evidence schema
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–6 and Phase 1 are complete; final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 6 — Care passport, sightings, and shared history UI
+- **Next action:** begin Part 7 — Visible-health taxonomy and evidence schema. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31
@@ -277,8 +277,23 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Phase:** Shared Street-Dog Registry Foundation (Parts 1–6)
 - **Completion:** Complete on 2026-10-30 after the user verified registration, same-dog lookup, repeat-angle lookup, non-dog rejection, repeat-photo sighting, passport history, duplicate-passport prevention, responsive behavior, and cross-dog isolation in the browser.
-- **Automated verification:** Registry/matching tests — **13 passed**; protected suite — **126 passed, 544 deselected**; frontend production build, Ruff, Python compilation, and `git diff --check` passed.
+- **Automated verification:** Registry, matching, media, health-observation, and integration-contract tests — **26 passed**; frontend production build, Ruff, Python compilation, and `git diff --check` passed.
 - **Commit state:** All Phase 1 changes remain uncommitted because the user explicitly instructed not to commit without approval.
+
+### Phase 1 audit — 2026-11-01
+
+- Rechecked Parts 1–6 against the master-plan acceptance criteria and audited the registry
+  routes, passport/search/sighting UI, durable media serving, provenance separation, matching
+  abstention, reviewer correction paths, and cross-dog repository guards.
+- Verification passed: protected backend suite **126 passed**, registry/integration suite
+  **26 passed**, frontend lint, TypeScript typecheck, production build, Python compilation,
+  and `git diff --check`.
+- The standalone Windows `TestClient` dog-account/API tests remain unable to complete because
+  even a minimal one-route FastAPI/TestClient reproduction hangs inside the installed
+  Starlette/AnyIO Windows transport before the request reaches the app. This is recorded as a
+  test-environment limitation, not treated as a passing result or an application bug.
+- No additional Phase 1 application defect was found during this audit. Phase 1 remains
+  complete based on the browser gate already recorded above; the next planned work is Part 7.
 
 ## Part 1 working record
 
