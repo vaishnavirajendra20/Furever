@@ -30,7 +30,6 @@ from app.registry.models import (
 from app.schemas.evidence import HealthObservation
 from app.veterinarians.models import Veterinarian
 
-
 _MATCH_REVIEWER_ROLES = {"contributor", "volunteer", "veterinarian", "administrator"}
 _MERGE_REVIEWER_ROLES = {"volunteer", "veterinarian", "administrator"}
 

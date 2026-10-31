@@ -7,11 +7,11 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 5 — Human confirmation, conflicts, and identity confidence
+- **Current part:** Part 6 — Care passport, sightings, and shared history UI
 - **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–4 are complete; final human release verification remains deferred until after Part 24.
 - **Last completed part:** Part 4 — Re-identification, multiple references, and calibration
-- **Next action:** begin Part 5 — Human confirmation, conflicts, and identity confidence. Do not commit unless explicitly requested by the user.
-- **Last updated:** 2026-10-31
+- **Next action:** continue with Part 6 — Care passport, sightings, and shared history UI. Do not commit unless explicitly requested by the user.
+- **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31
 
@@ -351,8 +351,8 @@ Commit or push only when the user explicitly authorizes it.
 - **Hardening update — 2026-11-01:** Decision, merge, and split HTTP mutations now require an
   authenticated contributor account and overwrite any caller-supplied reviewer ID with the
   authenticated account ID. This closes reviewer impersonation through the API.
-- **Verification:** Registry API compilation and `git diff --check` passed. Full Part 5 pytest
-  execution remains required on an environment with the project development dependencies.
+- **Verification:** Registry API compilation and `git diff --check` passed. Full Part 5 registry
+  suite — **25 passed**; targeted Ruff checks — **all passed**.
 
 - **Deliverables:** Added side-by-side candidate comparison data with reference photo, aliases, distinguishing marks, score, and plain-language confidence; added explicit confirm/reject/new-dog/conflict decisions; and added contributor, volunteer, veterinarian, and administrator reviewer-role contracts.
 - **Safety and correction workflow:** Automatic matches remain advisory. Confirmation is required before reassignment; a rejection never deletes evidence. Conflicting confirmations are recorded as `flag_conflict` and do not overwrite the earlier confirmed identity.
@@ -361,7 +361,8 @@ Commit or push only when the user explicitly authorizes it.
 - **Migration:** Added revision `e8f1b2c3d4a5` with SQLite-safe batch alteration for merge redirects, decision records, and audit records.
 - **Verification:** Registry/re-identification tests — **11 passed**; protected safety suite — **126 passed, 542 deselected**; targeted Ruff checks — **all passed**; `git diff --check` — passed; fresh migration `upgrade head` and `downgrade c7e4a1b2d3f0` — passed; temporary migration database removed.
 - **Hardening:** Repository-level reviewer-role checks now protect match decisions and merge/split actions even when called outside the HTTP API.
-- **Completion:** Part 5 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
+- **Completion:** Part 5 acceptance criteria are met and verification is complete. Changes remain
+  uncommitted because the user explicitly asked not to commit without approval.
 - **Last updated:** 2026-10-29
 
 ## Part 6 working record

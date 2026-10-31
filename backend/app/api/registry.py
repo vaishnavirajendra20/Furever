@@ -23,9 +23,9 @@ from app.imaging.validation import UploadRejected, validate_upload
 from app.medications.models import Medication
 from app.registry.escalation import build_care_summary, escalation_policy
 from app.registry.matching import (
+    ENCODER_VERSION,
     MATCH_MARGIN,
     MATCH_THRESHOLD,
-    ENCODER_VERSION,
     DogImageRejected,
     IdentificationModelUnavailable,
     prepare_dog_image,

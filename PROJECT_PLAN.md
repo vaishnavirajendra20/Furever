@@ -16,9 +16,10 @@ has been merged into this structure. The old part history is retained in
 `PROJECT_STATE.md`; this 24-part numbering is the plan to follow from now on.
 
 **Current position:** The baseline implementation from the previous 18-part plan exists
-and its automated release gate passed. Parts 1–4 are complete, including source-diverse
-matching evidence and conservative calibration. The next active implementation is Part 5:
-human confirmation, conflicts, and identity confidence.
+and its automated release gate passed. Parts 1–5 are complete, including source-diverse
+matching evidence, conservative calibration, human confirmation, conflict handling, and
+audited corrections. The next active implementation is Part 6: care passport, sightings,
+and shared history UI.
 
 ---
 
