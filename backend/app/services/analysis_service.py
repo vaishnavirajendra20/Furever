@@ -56,6 +56,7 @@ class AnalysisJob:
     state: JobState = JobState.RUNNING
     packet: EvidencePacket | None = None
     message: str | None = None
+    rejection_code: str | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -245,9 +246,11 @@ class AnalysisService:
             if result.aborted:
                 job.state = JobState.REJECTED
                 job.message = result.abort_reason
+                job.rejection_code = result.rejection_code
             else:
                 job.state = JobState.COMPLETE
                 job.message = None
+                job.rejection_code = None
         finally:
             # Intermediate images are dropped as soon as the packet exists. Nothing
             # image-shaped travels further down the request.

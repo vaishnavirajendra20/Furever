@@ -1,6 +1,10 @@
+import pytest
 from PIL import Image
 
-from app.registry.matching import embedding, similarity
+from app.cv.detector import DetectedObject
+from app.cv.geometry import Box
+from app.registry import matching
+from app.registry.matching import DogImageRejected, embedding, prepare_dog_image, similarity
 
 
 def test_embedding_is_fixed_and_reproducible() -> None:
@@ -25,3 +29,49 @@ def test_dramatically_different_images_do_not_reach_match_threshold() -> None:
 
 def test_old_descriptor_length_cannot_match_neural_descriptor() -> None:
     assert similarity([0.5] * 1024, [0.5] * 768) == 0.0
+
+
+class _Detector:
+    def __init__(self, detections: list[DetectedObject]) -> None:
+        self.detections = detections
+
+    def detect(self, image: Image.Image) -> list[DetectedObject]:
+        return self.detections
+
+
+def test_registry_rejects_multiple_prominent_dogs(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        matching,
+        "_get_detector",
+        lambda: _Detector(
+            [
+                DetectedObject("dog", 0.90, Box(10, 10, 190, 190)),
+                DetectedObject("dog", 0.86, Box(210, 10, 390, 190)),
+            ]
+        ),
+    )
+    with pytest.raises(DogImageRejected, match="more than one prominent dog") as exc:
+        prepare_dog_image(Image.new("RGB", (400, 200), "orange"))
+    assert exc.value.code == "multiple_dogs"
+
+
+def test_registry_rejects_a_dog_that_is_too_small_in_frame(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        matching,
+        "_get_detector",
+        lambda: _Detector([DetectedObject("dog", 0.90, Box(0, 0, 20, 20))]),
+    )
+    with pytest.raises(DogImageRejected) as exc:
+        prepare_dog_image(Image.new("RGB", (400, 400), "orange"))
+    assert exc.value.code == "subject_too_small"
+
+
+def test_registry_rejects_a_clear_detection_with_unusable_crop(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        matching,
+        "_get_detector",
+        lambda: _Detector([DetectedObject("dog", 0.90, Box(20, 20, 380, 180))]),
+    )
+    with pytest.raises(DogImageRejected) as exc:
+        prepare_dog_image(Image.new("RGB", (400, 200), "black"))
+    assert exc.value.code == "needs_better_photo"

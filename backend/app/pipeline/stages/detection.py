@@ -114,7 +114,7 @@ class DetectionStage(PipelineStage):
             # detector then found nothing at all - not one object of any class. That
             # confirms the photo really is too degraded to read, so the quality problem is
             # what to report, because it is the thing the user can fix.
-            context.abort(str(pending))
+            context.abort(str(pending), code="needs_better_photo")
             return context
 
         # If the detector recognised *anything*, the picture is legible and the quality
@@ -149,7 +149,7 @@ class DetectionStage(PipelineStage):
                 "whole dog is visible and reasonably close to the camera."
             )
 
-        context.abort(reason)
+        context.abort(reason, code="not_a_dog")
         return context
 
     def _subject(
@@ -192,6 +192,20 @@ class DetectionStage(PipelineStage):
             # Occlusion needs the mask; the segmentation stage refines this.
             occluded=False,
         )
+
+        # Never silently analyse one arbitrary dog from an ambiguous frame. The first
+        # pass returns the ranked boxes and a machine-readable recovery code; the caller
+        # can choose a subject and ``AnalysisService.choose_subject`` reruns the pipeline
+        # with that explicit index.
+        if len(candidates) > 1 and not (
+            isinstance(forced, int) and 0 <= forced < len(candidates)
+        ):
+            context.abort(
+                "This photo contains more than one dog. Choose the dog you want to analyse, "
+                "or upload a photo with only one dog.",
+                code="multiple_dogs",
+            )
+            return context
 
         # No warning for several dogs, deliberately. `dog_count` and `dog_boxes` are
         # structured evidence the reasoning layer can act on, and the overlay caption

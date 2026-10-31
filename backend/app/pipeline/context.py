@@ -43,11 +43,13 @@ class PipelineContext:
     )
     aborted: bool = False
     abort_reason: str | None = None
+    rejection_code: str | None = None
 
-    def abort(self, reason: str) -> None:
+    def abort(self, reason: str, code: str | None = None) -> None:
         """Stop the run cleanly and record why, for the user-facing message."""
         self.aborted = True
         self.abort_reason = reason
+        self.rejection_code = code
         self.packet.warnings.append(reason)
 
     def mark_complete(self, stage_name: str) -> None:

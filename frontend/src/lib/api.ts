@@ -46,6 +46,7 @@ export interface AnalysisResult {
   analysis_id: string;
   state: AnalysisState;
   message: string | null;
+  rejection_code: "not_a_dog" | "multiple_dogs" | "subject_too_small" | "needs_better_photo" | null;
   packet: EvidencePacket | null;
 }
 

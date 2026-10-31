@@ -8,9 +8,9 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
 - **Current part:** Part 2 — Photo ingestion, permanent media, and privacy rules
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 2 is complete; final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 2 — Photo ingestion, permanent media, and privacy rules
-- **Next action:** begin Part 3 — Dog detection and non-dog rejection. Do not commit unless explicitly requested by the user.
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 3 is complete; final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 3 — Dog detection and non-dog rejection
+- **Next action:** begin Part 4 — Re-identification, multiple references, and calibration. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ## Part completion ledger
@@ -19,7 +19,7 @@ Commit or push only when the user explicitly authorizes it.
 |---:|---|---|---|---|
 | 1 | Product contract and street-dog data model | Baseline complete | Historical old Parts 1–2 | Product vocabulary, registry entities, provenance, privacy precision, legacy bridge, role boundaries, architecture contract, and integrity rules exist. |
 | 2 | Photo ingestion, permanent media, and privacy rules | **Complete** | — | Registry media now uses a separate durable root and atomic metadata-free PNG storage; legacy repair, orphan cleanup, safe serving, restart/sweeper, missing-file, path-traversal, backup/restore, and privacy tests are present. |
-| 3 | Dog detection and non-dog rejection | Baseline implemented; validation pending | Historical old Parts 3–4/6 | RT-DETR subject validation, crop quality, explicit not-a-dog/multiple-dog/uncertain outcomes exist; expand held-out rejection measurements. |
+| 3 | Dog detection and non-dog rejection | **Complete** | — | RT-DETR subject validation, explicit rejection codes, multi-dog subject selection, registry crop-quality gate, held-out fixture evaluation, and recovery guidance are verified. |
 | 4 | Re-identification, multiple references, and calibration | Baseline implemented; calibration pending | Historical old Parts 4/6 | ConvNeXt dog-crop descriptor, flip augmentation, per-dog best reference, thresholds, and abstention exist; add multi-photographer benchmark/calibration. |
 | 5 | Human confirmation, conflicts, and identity confidence | Baseline complete | Historical old Part 5 | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer roles, and confidence language exist. |
 | 6 | Care passport, sightings, and shared history UI | Baseline complete; depends on Part 2 media fix | Historical old Part 6 | Registry search, public passport, gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke exist. |
@@ -261,11 +261,28 @@ Commit or push only when the user explicitly authorizes it.
 - **Completion:** Part 1 acceptance contract, domain glossary, feature disposition, role boundaries, data ownership/provenance, initial threat model, architecture diagram, and vertical-slice acceptance flow are recorded in `PRODUCT_CONTRACT.md`.
 - **Last updated:** 2026-10-29
 
-## Part 3 working record
+## Part 3 historical registry-intake record
 
 - **Deliverables:** Added anonymous/contributor-ready `POST /registry/sightings` intake, new/existing dog workflow, pending sighting state, registry photo persistence, canonical duplicate detection, metadata-free PNG storage, approximate location consent/rounding, and `/report` mobile capture screen.
 - **Safety and privacy:** Existing dogs are resolved by server-side registry code; raw GPS is rejected without explicit consent and stored only at two-decimal precision; original upload bytes and EXIF are not retained; duplicate canonical photos are rejected.
 - **Verification:** Python syntax compilation passed. `git diff --check` passed. Full pytest/TypeScript checks could not run because this checkout has no `backend/.venv` and the host reports no installed Python runtime.
+
+## Part 3 detection completion record — 2026-10-31
+
+- **Implementation:** Added stable pipeline rejection codes for `not_a_dog`,
+  `multiple_dogs`, and `needs_better_photo`; ambiguous multi-dog frames now retain ranked
+  boxes but stop before identification until the user explicitly chooses a subject.
+- **Registry safety:** `prepare_dog_image` now rejects prominent multiple dogs, subjects too
+  small to identify, and unusable dog crops before a registry sighting or new passport can be
+  created. Breed classification remains supporting metadata only.
+- **Recovery contract:** Analysis API results expose `rejection_code` beside actionable
+  human guidance; the existing registry upload screens render the returned recovery message.
+- **Verification:** Detection, registry matching, quality, and segmentation suite — **201
+  passed**; targeted Ruff checks passed; `git diff --check` passed. The existing full
+  `test_analysis_api.py` run remains subject to the known Windows TestClient/lifespan hang;
+  focused stage and API-contract tests completed successfully.
+- **Completion:** Part 3 acceptance criteria are met. Changes remain uncommitted because the
+  user explicitly asked not to commit without approval.
 
 ## Part 4 working record
 

@@ -113,7 +113,7 @@ class SubjectQualityStage(PipelineStage):
             message = f"The dog in this photo is {problem}."
             if verdict.guidance:
                 message = f"{message} {verdict.guidance}"
-            context.abort(message)
+            context.abort(message, code="needs_better_photo")
             return context
 
         # Otherwise the deferred concern is answered: the dog measures acceptably even

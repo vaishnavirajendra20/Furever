@@ -197,9 +197,10 @@ def test_several_dogs_are_all_reported_in_the_packet(stage) -> None:
     assert packet_detection is not None
     assert packet_detection.dog_count == 2
     assert len(packet_detection.dog_boxes) == 2
-    # Structured evidence, not prose: the count is in the packet and the overlay caption
-    # is where the user reads it. Warning as well duplicated the sentence on screen.
-    assert not any("dogs were found" in w for w in context.packet.warnings)
+    # The first pass must not silently choose one dog. The packet still carries every box
+    # so the UI can offer an explicit subject choice and rerun the analysis.
+    assert context.aborted
+    assert context.rejection_code == "multiple_dogs"
 
 
 def test_the_user_can_force_a_different_subject(stage) -> None:
@@ -213,6 +214,7 @@ def test_the_user_can_force_a_different_subject(stage) -> None:
     assert packet_detection is not None
     assert packet_detection.subject_index == 1
     assert context.artifacts["subject_box"].x1 == 50
+    assert not context.aborted
 
 
 def test_an_out_of_range_forced_index_falls_back_and_says_so(stage) -> None:

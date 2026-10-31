@@ -39,9 +39,10 @@ than expected for the classifier in Part 6 and the LLM in Part 8.
 
 ### Which dog, when there are several
 
-Ranked by `confidence × area^0.5 × centrality^0.5`, the highest-scoring one analysed, all
-of them reported in `detection.dog_boxes`, and the user able to switch to any other from
-the overlay (`POST /analysis/{id}/subject`).
+Ranked by `confidence × area^0.5 × centrality^0.5`, all candidates are reported in
+`detection.dog_boxes`. An ambiguous multi-dog first pass is rejected with
+`rejection_code: "multiple_dogs"`; the user must choose a subject through
+`POST /analysis/{id}/subject` before downstream identification runs.
 
 Each factor alone picks the wrong dog in an obvious way: confidence favours the clearest
 dog even when it is a distant bystander, size favours whichever dog stood nearest the
@@ -79,6 +80,15 @@ here" is true and actionable, and when the most confident object is a person we 
 instead.
 
 The hard floors exist only to avoid spending GPU time on a frame with no signal in it.
+
+## Recovery codes and registry safety
+
+Rejected analysis results carry a stable `rejection_code` as well as human guidance:
+`not_a_dog`, `multiple_dogs`, or `needs_better_photo`. Registry photo intake applies the
+same subject checks before creating a sighting or passport and additionally returns
+`subject_too_small` when the detected dog occupies too little of the frame. A detected
+dog with a blurry, clipped, flat, or otherwise unusable crop cannot silently become a new
+registry identity.
 
 ### A mask is measured, not trusted
 

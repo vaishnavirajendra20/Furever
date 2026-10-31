@@ -37,6 +37,7 @@ def _job_response(job: Any) -> dict[str, Any]:
         "analysis_id": str(job.analysis_id),
         "state": str(job.state),
         "message": job.message,
+        "rejection_code": job.rejection_code,
         "packet": job.packet.model_dump(mode="json") if job.packet else None,
     }
 

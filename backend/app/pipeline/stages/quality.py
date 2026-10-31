@@ -82,7 +82,7 @@ class QualityStage(PipelineStage):
                 )
                 return context
 
-            context.abort(message)
+            context.abort(message, code="needs_better_photo")
             logger.info(
                 "quality.rejected",
                 analysis_id=str(context.analysis_id),

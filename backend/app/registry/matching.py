@@ -19,6 +19,8 @@ from PIL import Image, ImageFilter, ImageOps
 from app.config import get_settings
 from app.cv import coco
 from app.cv.detector import Detector
+from app.imaging import metrics as metrics_module
+from app.imaging import thresholds
 
 ENCODER_VERSION = "convnext-tiny-dog-reid-v1"
 MATCH_THRESHOLD = 0.72
@@ -95,8 +97,23 @@ def prepare_dog_image(image: Image.Image) -> PreparedDogImage:
                 "This photo contains more than one prominent dog. Crop the dog you want to identify and try again.",
             )
 
+    settings = get_settings()
+    frame_area = float(rgb.width * rgb.height)
+    if frame_area and best.box.area / frame_area < settings.min_subject_coverage:
+        raise DogImageRejected(
+            "subject_too_small",
+            "The dog is too small in this photo to identify safely. Move closer or crop less and try again.",
+        )
+
     used = best.box.expanded(0.12, rgb.width, rgb.height)
-    return PreparedDogImage(crop=rgb.crop(used.to_pixels()), dog_confidence=round(best.score, 4))
+    crop = rgb.crop(used.to_pixels())
+    verdict = thresholds.assess(metrics_module.measure(crop))
+    if not verdict.usable:
+        reason = thresholds.describe(verdict)
+        if verdict.guidance:
+            reason = f"{reason} {verdict.guidance}"
+        raise DogImageRejected("needs_better_photo", f"The dog photo is not clear enough. {reason}")
+    return PreparedDogImage(crop=crop, dog_confidence=round(best.score, 4))
 
 
 def _load_encoder() -> tuple[_EmbeddingEncoder, str]:
