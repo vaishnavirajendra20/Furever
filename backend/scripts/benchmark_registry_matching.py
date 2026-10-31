@@ -27,8 +27,10 @@ def load_manifest(path: Path) -> list[dict]:
         if not line.strip():
             continue
         row = json.loads(line)
-        if not {"image", "dog_id", "split"}.issubset(row):
-            raise ValueError(f"line {line_number}: image, dog_id, and split are required")
+        if not {"image", "dog_id", "split", "photographer"}.issubset(row):
+            raise ValueError(
+                f"line {line_number}: image, dog_id, split, and photographer are required"
+            )
         if row["split"] not in {"reference", "query"}:
             raise ValueError(f"line {line_number}: split must be reference or query")
         rows.append(row)
@@ -36,6 +38,13 @@ def load_manifest(path: Path) -> list[dict]:
         raise ValueError("manifest has no reference rows")
     if not any(row["split"] == "query" for row in rows):
         raise ValueError("manifest has no query rows")
+    reference_dogs = {row["dog_id"] for row in rows if row["split"] == "reference"}
+    query_dogs = {row["dog_id"] for row in rows if row["split"] == "query"}
+    missing = sorted(query_dogs - reference_dogs)
+    if missing:
+        raise ValueError(f"query dogs without references: {', '.join(missing)}")
+    if len({row["photographer"] for row in rows}) < 2:
+        raise ValueError("manifest must contain at least two photographers")
     return rows
 
 
@@ -74,6 +83,7 @@ def evaluate(rows: list[dict], root: Path, threshold: float, margin: float) -> d
     known = [item for item in results if item["dog_id"] in item["top5"]]
     accepted_known = [item for item in results if item["accepted"] and item["dog_id"] == item["top1"]]
     false_matches = [item for item in results if item["accepted"] and item["dog_id"] != item["top1"]]
+    rejected_known = [item for item in results if not item["accepted"] and item["dog_id"] in item["top5"]]
     return {
         "queries": len(results),
         "rank1_accuracy": round(sum(item["top1"] == item["dog_id"] for item in results) / len(results), 4),
@@ -81,6 +91,10 @@ def evaluate(rows: list[dict], root: Path, threshold: float, margin: float) -> d
         "accepted_correct": len(accepted_known),
         "false_matches": len(false_matches),
         "abstentions": sum(not item["accepted"] for item in results),
+        "known_rejection_rate": round(
+            sum(not item["accepted"] for item in results) / len(results), 4
+        ),
+        "known_retrieval_abstentions": len(rejected_known),
         "mean_top_score": round(mean(item["top_score"] for item in results), 4),
         "threshold": threshold,
         "margin": margin,
@@ -95,8 +109,28 @@ def main() -> None:
     parser.add_argument("--threshold", type=float, default=MATCH_THRESHOLD)
     parser.add_argument("--margin", type=float, default=MATCH_MARGIN)
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--sweep",
+        action="store_true",
+        help="also report threshold/margin combinations using the same stored scores",
+    )
     args = parser.parse_args()
     report = evaluate(load_manifest(args.manifest), args.root, args.threshold, args.margin)
+    if args.sweep:
+        report["sweep"] = []
+        for threshold in (0.60, 0.65, 0.70, 0.72, 0.75, 0.80, 0.85, 0.90):
+            for margin in (0.00, 0.03, 0.06, 0.10):
+                evaluated = evaluate(load_manifest(args.manifest), args.root, threshold, margin)
+                report["sweep"].append(
+                    {
+                        "threshold": threshold,
+                        "margin": margin,
+                        "rank1_accuracy": evaluated["rank1_accuracy"],
+                        "rank5_accuracy": evaluated["rank5_accuracy"],
+                        "false_matches": evaluated["false_matches"],
+                        "abstentions": evaluated["abstentions"],
+                    }
+                )
     output = json.dumps(report, indent=2)
     if args.out:
         args.out.write_text(output + "\n", encoding="utf-8")

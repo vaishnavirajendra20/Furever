@@ -7,11 +7,20 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 2 — Photo ingestion, permanent media, and privacy rules
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 3 is complete; final human release verification remains deferred until after Part 24.
+- **Current part:** Part 4 — Re-identification, multiple references, and calibration
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 3 is complete and Part 4 is in progress; final human release verification remains deferred until after Part 24.
 - **Last completed part:** Part 3 — Dog detection and non-dog rejection
-- **Next action:** begin Part 4 — Re-identification, multiple references, and calibration. Do not commit unless explicitly requested by the user.
+- **Next action:** add approved multi-photographer reference/query images, run the benchmark with `--sweep`, and record measured rank-1/rank-5, false-match, and abstention results. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-10-31
+
+### Part 4 progress note — 2026-10-31
+
+- Extended `backend/scripts/benchmark_registry_matching.py` so manifests require photographer
+  provenance, every query dog has a reference, and at least two photographers are represented.
+- Added explicit known-query abstention/rejection metrics and an optional threshold/margin sweep.
+- Verification: Python compilation and `git diff --check` passed. Focused pytest verification is
+  pending because pytest is not installed in the current host environment. No benchmark metrics
+  were fabricated because no approved image manifest is present.
 
 ## Part completion ledger
 
