@@ -25,6 +25,7 @@ backend/.cache/
 models/
 data/
 datasets/
+reference/
 *.pt
 *.pth
 *.safetensors
@@ -57,6 +58,12 @@ Thumbs.db
 # Real photo fixtures - local only, never committed
 fixtures/real/*
 !fixtures/real/README.md
+
+# Part 4 local benchmark manifests/results may describe downloaded datasets; keep the
+# images and generated score files out of the repository while retaining the benchmark
+# code and reports.
+part4_*manifest.jsonl
+part4_*results.json
 
 # Part 4 ground truth. The photographs are local only, but annotations.json is small,
 # hand-made and expensive to reproduce - an hour of a person looking at dogs - so it IS

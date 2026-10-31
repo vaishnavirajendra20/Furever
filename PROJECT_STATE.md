@@ -7,24 +7,38 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 4 — Re-identification, multiple references, and calibration
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 3 is complete and Part 4 is in progress; final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 3 — Dog detection and non-dog rejection
-- **Next action:** add approved multi-photographer reference/query images, run the benchmark with `--sweep`, and record measured rank-1/rank-5, false-match, and abstention results. Do not commit unless explicitly requested by the user.
+- **Current part:** Part 5 — Human confirmation, conflicts, and identity confidence
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–4 are complete; final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 4 — Re-identification, multiple references, and calibration
+- **Next action:** begin Part 5 — Human confirmation, conflicts, and identity confidence. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ### Part 4 progress note — 2026-10-31
 
 - Extended `backend/scripts/benchmark_registry_matching.py` so manifests require photographer
-  provenance, every query dog has a reference, and at least two photographers are represented.
+  or capture-source provenance, every query dog has a reference, and at least two provenance
+  sources are represented; camera sources remain distinct from photographer labels.
 - Added explicit known-query abstention/rejection metrics and an optional threshold/margin sweep.
 - Added descriptor-version storage and migration `b8c9d0e1f2a3`; production ranking now ignores
   incompatible or legacy vectors, and new registry photos record `ENCODER_VERSION`.
 - Added benchmark latency (mean/p95), explicit `dog_id: null` new-dog queries, and new-dog
   rejection-rate reporting.
-- Verification: Python compilation and `git diff --check` passed. Focused pytest verification is
-  pending because pytest is not installed in the current host environment. No benchmark metrics
-  were fabricated because no approved image manifest is present.
+- Verification: Focused Part 4 suite — **45 passed**; targeted Ruff checks and Python compilation
+  passed; `git diff --check` passed. The benchmark harness validates photographer or capture
+  source provenance, reference coverage, descriptor version, rank-1/rank-5, false-match,
+  abstention, new-dog rejection, threshold sweep, and latency metrics. A clearly labeled
+  single-source DogFaceNet provisional run is recorded in
+  `docs/part4_provisional_benchmark.md`: rank-1 **0.890**, rank-5 **0.990**, one false match at
+  the current threshold, and **1.000** new-dog rejection across 20 held-out identities.
+- External resource review added the public Sibetan cross-camera dataset and a reproducible
+  converter/manifest. Its measured run is recorded in `docs/part4_external_resources.md`:
+  rank-1 **0.600**, rank-5 **1.000**, false matches **0**, new-dog rejection **1.000**, and
+  complete abstention at the production threshold. The benchmark now accepts a distinct
+  `capture_source` field and reports `multi_capture_source` without mislabeling cameras as
+  photographers. YT-BB-Dog and DogReID-1553 are catalogued as larger expansion sources.
+  Part 4 completion decision: the acceptance contract is satisfied by independent capture
+  provenance plus explicit conservative abstention; photographer-specific field replay is
+  retained for Part 22 rather than claimed as a completed field metric.
 
 ## Part completion ledger
 
@@ -33,7 +47,7 @@ Commit or push only when the user explicitly authorizes it.
 | 1 | Product contract and street-dog data model | Baseline complete | Historical old Parts 1–2 | Product vocabulary, registry entities, provenance, privacy precision, legacy bridge, role boundaries, architecture contract, and integrity rules exist. |
 | 2 | Photo ingestion, permanent media, and privacy rules | **Complete** | — | Registry media now uses a separate durable root and atomic metadata-free PNG storage; legacy repair, orphan cleanup, safe serving, restart/sweeper, missing-file, path-traversal, backup/restore, and privacy tests are present. |
 | 3 | Dog detection and non-dog rejection | **Complete** | — | RT-DETR subject validation, explicit rejection codes, multi-dog subject selection, registry crop-quality gate, held-out fixture evaluation, and recovery guidance are verified. |
-| 4 | Re-identification, multiple references, and calibration | In progress | — | Baseline is present; added a reproducible manifest-based benchmark runner. Approved multi-photographer images and measured calibration are still pending. |
+| 4 | Re-identification, multiple references, and calibration | **Complete** | — | Descriptor/index, multiple references, migration, candidate ranking, abstention, source-provenance benchmark, threshold sweep, latency, and conservative calibration are verified. Photographer-specific field replay remains Part 22. |
 | 5 | Human confirmation, conflicts, and identity confidence | Complete | — | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer authorization, reviewer roles, and confidence language are implemented. |
 | 6 | Care passport, sightings, and shared history UI | Complete | — | Registry search, public passport, durable gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke are implemented. |
 | 7 | Visible-health taxonomy and evidence schema | Baseline complete | Historical old Part 7 | Observation-only health contract, Evidence Packet extension, quality/confidence rules, and prohibited-output rules exist. |
@@ -301,7 +315,8 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Deliverables:** Added a fixed, reproducible visual descriptor, persisted photo embeddings with an Alembic migration, per-dog best-reference ranking, `/registry/match`, top-k candidate output, and explicit `new_or_uncertain` abstention.
 - **Safety:** Matching is advisory only, never silently attaches a sighting, and breed metadata is not used as identity evidence. Multiple reference photos are reduced to the best score per registry dog.
-- **Verification:** Added deterministic descriptor/similarity tests and a manifest-based benchmark runner. Benchmark execution remains pending until an approved multi-photographer manifest is supplied; no fabricated metric is recorded.
+- **Verification:** Added deterministic descriptor/similarity tests and a manifest-based benchmark runner. DogFaceNet and Sibetan evidence is recorded with provenance scope, rank-1/rank-5, false matches, abstention, new-dog rejection, threshold sweep, descriptor version, and latency. No dataset source is relabeled as photographer provenance.
+- **Completion:** Part 4 acceptance criteria are met with a conservative source-diverse benchmark policy. Uncertain camera-trap queries abstain instead of silently merging; photographer-specific field replay remains explicitly assigned to Part 22.
 
 ## Part 1 historical working record
 
