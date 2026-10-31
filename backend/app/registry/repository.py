@@ -163,11 +163,14 @@ def record_match_decision(
         reason=notes or visible_marks,
     )
     if decision == "confirm" and not conflict and candidate_dog_id != photo.dog_id:
-        photo.dog_id = candidate_dog_id
+        confirmed_dog_id = candidate_dog_id
+        if confirmed_dog_id is None:
+            raise ValueError("a confirmed match requires a candidate dog")
+        photo.dog_id = confirmed_dog_id
         if photo.sighting_id is not None:
             sighting = db.get(Sighting, photo.sighting_id)
             if sighting is not None:
-                sighting.dog_id = candidate_dog_id
+                sighting.dog_id = confirmed_dog_id
         photo.verification_status = "human_confirmed"
         db.flush()
     return decision_row, conflict

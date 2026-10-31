@@ -215,8 +215,8 @@ def test_progress_for_unknown_analysis_is_404(client: TestClient) -> None:
 def test_stage_list_reflects_what_is_built(client: TestClient) -> None:
     """Only stages that actually exist are advertised.
 
-    Parts 2 to 4 shipped seven; Part 6 task 12 appends `breed`. This assertion grows with
-    them rather than promising stages the backend cannot run.
+    The list includes the conservative Part 9 health-screening stage, which abstains until
+    an approved measured checkpoint is installed.
     """
     stages = client.get("/pipeline/stages").json()
     assert [s["name"] for s in stages] == [
@@ -227,6 +227,7 @@ def test_stage_list_reflects_what_is_built(client: TestClient) -> None:
         "pose",
         "appearance",
         "breed",
+        "health_screening",
         "depth",
     ]
     assert stages[0]["label"] == "Checking photo quality"

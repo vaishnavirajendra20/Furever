@@ -3,7 +3,11 @@
 **Status:** Specification only. No interface has been built.
 **Created:** 2026-08-28
 **Version:** 1.0
-**Companion to:** `PROJECT_ROADMAP.md` (which part builds what) and `PROJECT_STATE.md` (what exists now)
+**Companion to:** `PROJECT_PLAN.md` (which part builds what) and `PROJECT_STATE.md` (what exists now)
+
+The older triage/private-pet references in this historical specification do not override
+the current registry-only navigation. The active UI is the Find → Identify → Register →
+Care passport journey described in `PROJECT_PLAN.md` Parts 6, 17, and 20–21.
 
 > This file is the design source of truth. When any part of the roadmap builds UI, it builds it
 > to this specification. If a design decision changes during development, **update this file**

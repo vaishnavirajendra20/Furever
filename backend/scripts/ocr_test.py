@@ -71,7 +71,7 @@ def main() -> None:
     if not output or not output.txts:
         print("(no text detected)")
         return
-    for text, score in zip(output.txts, output.scores):
+    for text, score in zip(output.txts, output.scores, strict=False):
         print(f"[{float(score):.3f}] {text}")
 
 

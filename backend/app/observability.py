@@ -9,7 +9,7 @@ from threading import Lock
 class RequestMetrics:
     def __init__(self, sample_size: int = 500) -> None:
         self._lock = Lock()
-        self._sample = deque(maxlen=sample_size)
+        self._sample: deque[float] = deque(maxlen=sample_size)
         self._requests = 0
         self._errors = 0
 

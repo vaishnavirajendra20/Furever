@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { ClinicList } from "../components/ClinicList";
+import { RegistryJourney } from "../components/RegistryJourney";
 import { Strands } from "../components/Strands";
 import { UrgencyBadge } from "../components/UrgencyBadge";
 import { useAuth } from "../hooks/useAuth";
@@ -25,9 +26,9 @@ function ProcessingPanel({ busy }: { busy: boolean }) {
  * tappable answer chips plus free text, sticky urgency indicator once determined, an
  * emergency banner the instant a red flag fires.
  *
- * It is available from the signed-in AI Assist area and from a public registry passport's
- * “Ask the care assistant” path. The latter supplies structured visible observations only;
- * the assistant never receives the source image.
+ * It is available from a public registry passport's “Ask the care assistant” path. The
+ * assistant receives structured visible observations only; it never receives the source
+ * image and never diagnoses or prescribes.
  */
 export function TriagePage() {
   const { token } = useAuth();
@@ -40,7 +41,7 @@ export function TriagePage() {
 
   if (phase === "error") {
     return (
-      <div className="page">
+      <TriageFrame registryDogId={registryDogId}>
         <div className="flow-panel">
           <div className="flow-text" role="alert">
             <h1 className="flow-heading">Something went wrong</h1>
@@ -52,7 +53,7 @@ export function TriagePage() {
             </button>
           </div>
         </div>
-      </div>
+      </TriageFrame>
     );
   }
 
@@ -60,7 +61,7 @@ export function TriagePage() {
 
   if (phase === "screen" && state.pending_question) {
     return (
-      <div className="page">
+      <TriageFrame registryDogId={registryDogId}>
         <ProcessingPanel busy={busy} />
         <ScreenStep
           prompt={state.pending_question.prompt}
@@ -68,26 +69,26 @@ export function TriagePage() {
           busy={busy}
           onSubmit={(ids, note) => void submitScreen(ids, note)}
         />
-      </div>
+      </TriageFrame>
     );
   }
 
   if (phase === "describe" && state.pending_question) {
     return (
-      <div className="page">
+      <TriageFrame registryDogId={registryDogId}>
         <ProcessingPanel busy={busy} />
         <DescribeStep
           prompt={state.pending_question.prompt}
           busy={busy}
           onSubmit={(text, episode) => void submitOpenText(text, episode)}
         />
-      </div>
+      </TriageFrame>
     );
   }
 
   if (phase === "conversation" && state.pending_question) {
     return (
-      <div className="page">
+      <TriageFrame registryDogId={registryDogId}>
         <ProcessingPanel busy={busy} />
         <UrgencyBadge level={state.urgency} sticky />
         <ConversationStep
@@ -98,19 +99,30 @@ export function TriagePage() {
             void submitAnswer(state.pending_question!.options[0].symptom_id, present, freeText)
           }
         />
-      </div>
+      </TriageFrame>
     );
   }
 
   if (phase === "complete" && state.result) {
     return (
-      <div className="page">
-        <ResultStep result={state.result} onRestart={reset} />
-      </div>
+      <TriageFrame registryDogId={registryDogId}>
+        <ResultStep result={state.result} onRestart={reset} registryDogId={registryDogId} />
+      </TriageFrame>
     );
   }
 
   return null;
+}
+
+function TriageFrame({ registryDogId, children }: { registryDogId?: string; children: ReactNode }) {
+  return (
+    <div className={registryDogId ? "registry-page" : "page"}>
+      {registryDogId && (
+        <RegistryJourney active="passport" passportPath={`/registry/dogs/${registryDogId}`} />
+      )}
+      {children}
+    </div>
+  );
 }
 
 function SetupStep({
@@ -127,12 +139,13 @@ function SetupStep({
 }) {
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
   const [pregnant, setPregnant] = useState(false);
+  const backPath = registryDogId ? `/registry/dogs/${registryDogId}` : "/registry";
 
   return (
-    <div className="page">
+    <TriageFrame registryDogId={registryDogId}>
       <div className="card flow-panel">
         <div className="flow-text">
-          <h1 className="flow-heading">Health conversation</h1>
+          <h1 className="flow-heading">Care assistant</h1>
           <p className="muted">
             A few questions about your dog&apos;s condition, so we can suggest how urgently
             they may need to see a vet.
@@ -179,12 +192,12 @@ function SetupStep({
           >
             Start
           </button>
-          <Link to="/assist" className="btn btn-secondary">
-            Back to AI Assist
+          <Link to={backPath} className="btn btn-secondary">
+            {registryDogId ? "Back to care passport" : "Back to registry"}
           </Link>
         </div>
       </div>
-    </div>
+    </TriageFrame>
   );
 }
 
@@ -436,6 +449,7 @@ function ConversationStep({
 function ResultStep({
   result,
   onRestart,
+  registryDogId,
 }: {
   result: {
     urgency: "emergency_now" | "urgent_24h" | "soon_routine" | "monitor_at_home";
@@ -447,7 +461,10 @@ function ResultStep({
     breed_context: string[];
   };
   onRestart: () => void;
+  registryDogId?: string;
 }) {
+  const backPath = registryDogId ? `/registry/dogs/${registryDogId}` : "/registry";
+
   return (
     <div className="flow-panel">
       <UrgencyBadge level={result.urgency} />
@@ -521,8 +538,8 @@ function ResultStep({
         <button type="button" className="btn btn-primary" onClick={onRestart}>
           Start a new conversation
         </button>
-        <Link to="/assist" className="btn btn-secondary">
-          Back to AI Assist
+        <Link to={backPath} className="btn btn-secondary">
+          {registryDogId ? "Back to care passport" : "Back to registry"}
         </Link>
       </div>
     </div>

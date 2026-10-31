@@ -43,7 +43,9 @@ if (-not (Test-Path "$repo\backend\tests\fixtures\generated\manifest.json")) {
 }
 
 Invoke-Check "Backend tests" {
-    Push-Location "$repo\backend"; & $venvPython -m pytest -q; Pop-Location
+    # Live Ollama/OSM and GPU/model tests are separate environment checks. The release
+    # gate must remain deterministic on a clean target machine without those services.
+    Push-Location "$repo\backend"; & $venvPython -m pytest -q -m "not gpu and not network and not ollama and not real_models"; Pop-Location
 }
 
 Invoke-Check "Quality threshold calibration" {
@@ -54,7 +56,7 @@ Invoke-Check "Quality threshold calibration" {
 Invoke-Check "Protected invariant tests" {
     # Called out separately so a failure here is impossible to miss. These enforce the
     # architecture's core rules - see PROJECT_STATE.md section 4.5.
-    Push-Location "$repo\backend"; & $venvPython -m pytest -q -m protected; Pop-Location
+    Push-Location "$repo\backend"; & $venvPython -m pytest -q -m "protected and not gpu and not network and not ollama and not real_models"; Pop-Location
 }
 
 Invoke-Check "Backend lint (ruff)" {

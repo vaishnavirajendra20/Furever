@@ -1,521 +1,692 @@
-# Furever — Street-Dog Care Registry Master Plan
+# Furever — Shared Street-Dog Care Registry Master Plan
 
-**Purpose:** cold-start plan for continuing this project in a new chat.
+**Purpose:** This is the cold-start plan for continuing Furever in a new chat or on a
+different computer. It is the authoritative product roadmap. `PROJECT_STATE.md` is the
+authoritative progress ledger and must always be read with this file.
 
-**End state:** a complete working application that identifies and registers street dogs
-from photographs, matches later photographs to the same dog, exposes a permission-aware
-care history, detects visually observable health concerns, and provides safe AI guidance
-that escalates serious concerns to veterinarians or rescue organizations without
-diagnosing or prescribing.
+**Product end state:** Furever is a shared, permission-aware street-dog care registry.
+Someone can photograph a street dog, find the same dog later, confirm or reject a
+suggested identity, view its shared care history, record cautious visible health
+observations, and use a safe assistant that escalates serious concerns to veterinary or
+rescue support. The system must not diagnose, prescribe, or expose unnecessary precise
+location data.
 
-**Plan shape:** 3 phases × 6 parts = 18 parts. Every part must be verified, documented,
-and committed before the next part begins.
+**Plan shape:** 4 phases × 6 parts = 24 parts. The original 18-part implementation plan
+has been merged into this structure. The old part history is retained in
+`PROJECT_STATE.md`; this 24-part numbering is the plan to follow from now on.
 
-**Progress tracking:** `PROJECT_STATE.md` is the authoritative cross-device record for the
-active phase and part. Update it whenever a part or phase is completed, and commit the
-update with that work. Do not mark work complete until its acceptance criteria and
-verification pass.
-
-**Current baseline:** the existing project already contains dog detection and segmentation,
-breed classification, dog-scoped medical records, OCR for veterinary documents, symptom
-triage, red-flag safety logic, and nearby-vet lookup. The existing `PROJECT_ROADMAP.md`
-and `PROJECT_STATE.md` remain valuable historical references, but this document is the
-authoritative plan for the street-dog registry direction.
+**Current position:** The baseline implementation from the previous 18-part plan exists
+and its automated release gate passed. The final human release checks were intentionally
+deferred. The next active implementation is Part 2 hardening: permanent registry-photo
+storage and retention, because the first implementation stored registry photos in the
+temporary upload area and old reference files disappeared.
 
 ---
 
 ## Cold-start instructions for a new chat
 
-Paste or adapt the following at the beginning of a new chat:
+Paste or adapt this at the beginning of a new chat:
 
-> We are working on the Furever project in this repository. Read these files before doing
-> anything: `CLAUDE.md`, `PROJECT_PLAN.md`, `PROJECT_STATE.md`,
-> and the relevant part below. Do not modify files until you state a concrete plan and
-> identify the part's acceptance criteria. We are building a shared street-dog care
-> registry, not a private pet-profile app.
+> We are working on Furever in this repository. Read `PROJECT_PLAN.md` and
+> `PROJECT_STATE.md` before doing anything, then inspect `git status`. We are building a
+> shared street-dog care registry, not a private pet-profile app. The current active part
+> is recorded in `PROJECT_STATE.md`; do not guess it from chat history.
 >
-> The current task is **Part [N]: [name]**. First inspect the existing implementation and
-> Git status. Preserve working features. Follow the project's five-step workflow:
-> orient, plan and ask, build, verify, record. At the end, run the required checks, update
-> the project state/roadmap records, and commit the completed part.
+> Follow the part's objective, dependencies, deliverables, acceptance criteria, and
+> verification checklist. Inspect the existing implementation before editing. Preserve
+> working features and unrelated user changes. State a concrete plan before making code
+> changes. Run the required checks, update `PROJECT_STATE.md`, and only commit or push
+> when the user explicitly authorizes it.
 >
-> Non-negotiable safety rules: the LLM never receives raw images, image paths, bytes, or
-> base64; it receives only validated structured observations. The system must not claim a
-> definitive diagnosis, prescribe medication, provide dosage instructions, or replace a
-> veterinarian. Serious or uncertain cases must be escalated to a qualified professional.
+> The non-negotiable safety rules are: the LLM never receives raw images, image paths,
+> image bytes, or base64; visual AI reports observations and uncertainty, not definitive
+> disease; the assistant never prescribes medication or dosage; deterministic red flags
+> cannot be downgraded; identity matching is advisory until confirmed; “unknown,” “new
+> dog,” and “not enough evidence” are valid outcomes; every record has provenance and
+> verification status; and precise location is consent-gated and minimized.
 
-### How to start a part
+### Required workflow for every part
 
-1. Read the part in this document and its listed dependencies.
-2. Inspect the current code, tests, database migrations, and Git status.
-3. State the exact files/components expected to change before building.
-4. Ask only questions that would materially change the design; otherwise choose and record
-   a safe default.
-5. Implement the smallest complete slice, then verify it with tests and measured examples.
-6. Update `PROJECT_STATE.md` and this plan's progress checklist, then commit the part.
+1. Read this part, its dependencies, and the current state ledger.
+2. Inspect the repository, tests, migrations, running services, and Git status.
+3. State the files/components expected to change and identify risks.
+4. Ask only questions that materially change the design; otherwise record a safe default.
+5. Implement the smallest complete vertical slice without breaking existing behavior.
+6. Verify acceptance criteria with focused tests and measured examples.
+7. Run the relevant project checks, update the ledger and progress notes, and report any
+   unresolved environmental limitation honestly.
+8. Do not mark the part complete until its acceptance criteria and verification pass.
+9. Do not commit or push unless the user explicitly says to do so.
 
-### Definition of complete
+### Definition of final completion
 
-The project is complete only when Parts 1–18 are finished, the end-to-end flow works from
-photo capture through registry lookup and care guidance, the core metrics are measured,
-the safety suites pass, the competition demo is repeatable, and the final Git tree is
-clean.
+The project is complete only after Parts 1–24 are implemented, the final completion gate
+passes, the end-to-end flow works from photo capture through registry lookup and care
+guidance, measured limitations are documented, the competition demo is repeatable, and
+the final Git tree/release state is explicitly reviewed.
 
 ---
 
-# Phase 1 — Shared Street-Dog Registry Foundation
+# Phase 1 — Core Registry and Identification
 
-**Phase outcome:** the application can create a shared street-dog identity, accept
-community sightings, and retrieve the same dog from a later photograph with a human
-confirmation step. No health diagnosis is required yet.
+**Phase outcome:** A person can capture a street-dog photo, safely reject invalid input,
+find or create a shared dog identity, confirm the result, and open a useful care passport.
+Reference photos are durable and cannot be removed by temporary-session cleanup.
 
-## Part 1 — Product contract and architecture reset
+## Part 1 — Product contract and street-dog data model
 
-**Objective:** replace the private-pet framing with a street-dog care-passport contract
-without breaking the existing CV, history, triage, and vet features.
+**Objective:** Keep the product vocabulary and ownership model unambiguous.
 
-**Work:** define the canonical concepts: registry dog, contributor, sighting, observation,
-medical record, AI assessment, veterinarian-confirmed record, and rescue organization.
-Document which existing features are retained, adapted, or retired. Define public,
-contributor, volunteer, veterinarian, and administrator boundaries.
+**Work:** Maintain the distinction between street-dog identity, contributor account,
+sighting, reference photo, visible observation, community report, AI assessment,
+veterinarian-confirmed record, rescue organization, and moderator. Preserve provenance,
+timestamps, verification status, visibility, and cross-dog isolation. Document which old
+private-pet features are retired, which medical records are retained as history, and which
+actions require contributor, volunteer, veterinarian, rescue, or administrator roles.
 
-**Deliverables:** updated product brief, domain glossary, system diagram, data ownership
-rules, threat model, and a vertical-slice acceptance test for “photo → match/register →
-profile.”
+**Deliverables:** `PRODUCT_CONTRACT.md`, glossary, system/data-flow diagram, ownership
+rules, threat-model boundaries, API terminology, and the photo→match/register→passport
+vertical-slice contract.
 
-**Exit criteria:** no ambiguity remains between a human account and a street-dog identity;
-all later parts have a stable vocabulary; the existing no-diagnosis and image-isolation
-rules are preserved.
+**Acceptance:** A registry dog can exist independently of a contributor login. A record
+cannot be attached to another dog through a caller-supplied identity alone. No product
+copy presents an AI observation as a diagnosis or a registry match as a fact before
+confirmation.
 
-**Verification:** architecture review, API contract review, and tests proving existing
-protected safety behavior remains unchanged.
+**Verification:** Architecture/API review, schema review, protected safety tests, and
+cross-dog ownership tests.
 
-**Dependencies:** current codebase and `PROJECT_STATE.md`.
+**Dependencies:** Existing codebase, `PRODUCT_CONTRACT.md`, and `PROJECT_STATE.md`.
 
-**Part 1 record:** `PRODUCT_CONTRACT.md` contains the product and architecture contract;
-progress and verification are tracked in `PROJECT_STATE.md`.
+## Part 2 — Photo ingestion, permanent media, and privacy rules
 
-## Part 2 — Shared registry data model and migrations
+**Objective:** Make registry photos durable while keeping temporary analysis images
+private, bounded, and cleanable.
 
-**Objective:** create durable entities for dogs that are independent of contributor login
-accounts.
+**Work:** Separate persistent registry reference/evidence media from ephemeral analysis
+session files. Store registry photos under a dedicated durable media root or storage
+adapter. Keep safe storage keys, validate image types and size, strip EXIF/GPS from
+stored copies, preserve exact-photo deduplication metadata, and prevent the analysis
+sweeper from deleting registry media. Define retention, deletion, export, and orphan
+cleanup rules for both classes of media.
 
-**Work:** add the registry dog, dog aliases, reference photos, sightings, locations with
-privacy precision, distinguishing marks, sterilization/vaccination status, care events,
-and provenance/verification fields. Preserve existing veterinarian-confirmed visits and
-AI assessments, but attach them to the registry dog identity rather than only a private
-profile.
+**Deliverables:** Persistent registry-media storage service, settings/configuration,
+migration or repair tooling for missing files, safe file-serving policy, retention policy,
+upload cleanup rules, and documentation for local/deployed storage.
 
-**Deliverables:** SQLAlchemy models, Alembic migrations, schemas, indexes, repository
-interfaces, seed/demo data, and ownership/visibility rules.
+**Acceptance:** A reference photo remains available after backend restart, analysis-session
+cleanup, and the configured TTL. Missing media produces a clear unavailable state rather
+than a broken image. Temporary uploads still expire and user-requested deletion still
+works. No raw precise GPS or original EXIF survives in the public photo.
 
-**Exit criteria:** a registry dog can exist without a contributor account; every medical
-or community record has source, timestamp, verification status, and audit information;
-records cannot be attached to the wrong dog through an API-supplied identifier alone.
+**Verification:** Storage unit tests, restart/sweeper tests, path-traversal tests, metadata
+stripping tests, orphan/missing-file tests, backup/restore test, and browser image-load
+test.
 
-**Verification:** migration-up/down checks, ownership tests, duplicate constraints,
-authorization tests, and database integrity tests.
+**Dependencies:** Part 1, existing registry upload endpoint, `SessionStore`, settings,
+and current `DogPhoto.storage_key` records.
 
-**Dependencies:** Part 1; existing dogs, visits, assessments, scans, and medication models.
+## Part 3 — Dog detection and non-dog rejection
 
-## Part 3 — Street-dog photo ingestion and sighting workflow
+**Objective:** Do not let arbitrary images enter the dog-identification workflow.
 
-**Objective:** support fast, mobile-friendly capture of a street-dog photo and creation of
-a sighting without requiring a full account setup.
+**Work:** Validate that an image contains one usable dog, reject non-dog images, reject
+multiple ambiguous dogs unless the user selects a subject, handle tiny/occluded/poor
+quality subjects, and retain detector/quality evidence. Keep breed classification as
+supporting metadata only; it must never establish identity.
 
-**Work:** add camera/file ingestion, quality checks, GPS consent and manual neighborhood
-fallback, approximate location storage, privacy-preserving metadata handling, duplicate
-photo detection, and a “new dog or search existing dogs” workflow.
+**Deliverables:** Detection and subject-quality gate, explicit result codes such as
+`not_a_dog`, `multiple_dogs`, `subject_too_small`, `needs_better_photo`, and a clear UI
+recovery path with guidance for taking another photo.
 
-**Deliverables:** upload/sighting API, consent screens, location policy, mobile capture
-screen, pending-sighting state, and safe deletion/retention behavior.
+**Acceptance:** A non-dog image is rejected or marked uncertain. A low-quality image does
+not silently create a new passport. A valid single-dog image proceeds without requiring a
+private account.
 
-**Exit criteria:** a user can submit a sighting anonymously or as a contributor; raw GPS
-is not exposed unnecessarily; EXIF/GPS stripping and image-retention rules are enforced;
-the workflow works on a phone-sized screen.
+**Verification:** Held-out dog/non-dog tests, multiple-dog tests, poor-quality tests,
+false-accept review, detector metrics, and browser error-state tests.
 
-**Verification:** file-validation tests, metadata-stripping tests, consent tests,
-anonymous-submission tests, and browser smoke test.
+**Dependencies:** Parts 1–2; existing RT-DETR/segmentation and image-validation pipeline.
 
-**Dependencies:** Parts 1–2; existing image-ingestion and ephemeral-session code.
+## Part 4 — Re-identification, multiple references, and calibration
 
-## Part 4 — Dog re-identification MVP
+**Objective:** Make the same-dog search useful across different photographers, angles,
+lighting, and repeat uploads.
 
-**Objective:** match a new photograph to likely existing registry dogs.
+**Work:** Use detector-approved dog crops, visual descriptors/embeddings, coat/marking
+features, flip augmentation, and a searchable index. Support multiple reference photos per
+dog and rank one best candidate per dog. Establish threshold and margin rules, reject
+incompatible old vectors, show top-k candidates, and return explicit `new_or_uncertain`
+when evidence is insufficient.
 
-**Work:** build a retrieval pipeline using the existing dog detector/segmenter, dog crops,
-visual embeddings, coat/marking features, and a searchable index. Support multiple
-reference photos per dog and a “no confident match” result. Keep breed classification as
-supporting metadata, never as identity.
+**Deliverables:** Embedding/index service, descriptor versioning, candidate API, score and
+confidence schema, threshold configuration, benchmark harness, and candidate UI.
 
-**Deliverables:** embedding extraction, index/storage layer, candidate search API, match
-score schema, threshold configuration, and top-k candidate UI.
+**Acceptance:** The same dog can be retrieved from repeat photos while unrelated dogs do
+not silently merge. A low-confidence result remains uncertain. Results are reproducible
+from stored evidence and do not use breed as identity evidence.
 
-**Exit criteria:** the system returns ranked candidates plus “new dog/uncertain” when the
-threshold is not met; it never silently merges a photo into a registry dog; all matches
-are reproducible from stored evidence.
+**Verification:** Same-dog/different-dog benchmark, rank-1 and rank-5 accuracy, false
+match rate, new-dog rejection rate, repeat-photo test, descriptor migration test, and
+latency measurement.
 
-**Verification:** initial same-dog/different-dog benchmark, rank-1/rank-5 accuracy,
-false-match rate, new-dog rejection rate, and latency measurement.
+**Dependencies:** Parts 2–3 and existing CV feature pipeline.
 
-**Dependencies:** Parts 2–3; existing detection, segmentation, and feature pipeline.
+## Part 5 — Human confirmation, conflicts, and identity confidence
 
-## Part 5 — Human confirmation and identity confidence
+**Objective:** Keep identity matching advisory and correctable.
 
-**Objective:** make identity matching safe enough for real community use.
+**Work:** Provide side-by-side comparison with reference photos, visible marks, aliases,
+collar/ear-notch/scar prompts, confirm/reject/new-dog decisions, volunteer review,
+conflict holding, reversible merge/split behavior, reviewer roles, confidence language,
+and append-only audit events.
 
-**Work:** add candidate comparison views, side-by-side reference images, visible marks,
-collar/ear-notch/scar confirmation, contributor confirmation, volunteer review, conflict
-resolution, merge/split workflows, and an immutable match audit trail.
+**Deliverables:** Confirmation API/UI, reviewer authorization, conflict queue, merge/split
+rules, immutable audit trail, correction workflow, and user-facing confidence copy.
 
-**Deliverables:** confirmation API/UI, match decisions, reviewer roles, merge/split rules,
-confidence language, and a correction workflow.
+**Acceptance:** A user can reject a wrong suggestion. Conflicting confirmations do not
+overwrite evidence. A merge is reversible or fully audited. No uncertain candidate is
+presented as a confirmed identity.
 
-**Exit criteria:** automatic matching is advisory; a user can reject a wrong candidate;
-conflicting submissions are reviewable; merges are reversible or fully audited; the UI
-never presents an uncertain match as fact.
+**Verification:** Adversarial matching tests, authorization tests, merge/split tests,
+conflict scenarios, audit-chain tests, and manual false-positive review.
 
-**Verification:** adversarial matching tests, authorization tests, merge/split tests,
-human-review scenarios, and false-positive review of the benchmark set.
+**Dependencies:** Part 4 and role boundaries from Part 1.
 
-**Dependencies:** Part 4 and registry permissions from Part 2.
+## Part 6 — Care passport, sightings, and shared history UI
 
-## Part 6 — Registry profile, sightings, and shared history UI
+**Objective:** Make the shared-dog value visible in a short, understandable flow.
 
-**Objective:** make the core street-dog value visible and usable.
+**Work:** Build public search/results, passport profile, durable reference-photo gallery,
+aliases, neighborhood/approximate location, distinguishing features, sterilization and
+vaccination status, sighting timeline, verified veterinary history, community reports,
+AI observations, unresolved care needs, and last-seen information. Visually separate
+verified, community, AI, and unverified records.
 
-**Work:** build the care-passport profile: photos, aliases, neighborhood, sightings,
-distinguishing features, sterilization/vaccination status, verified vet history, community
-reports, unresolved care needs, and last-seen information. Separate verified records,
-community reports, AI observations, and unverified claims visually.
+**Deliverables:** Responsive passport, search screen, sighting flow, provenance components,
+empty/loading/error states, add-sighting path, and accessible mobile layout.
 
-**Deliverables:** profile screen, sighting timeline, search/results screen, contributor
-submission flow, record provenance components, and responsive mobile layout.
+**Acceptance:** A second person can identify the same dog, understand what is confirmed
+versus reported, add a sighting, view history, and see a usable photo rather than a broken
+image.
 
-**Exit criteria:** a second person can find the same dog, understand its history, add a
-sighting, and distinguish confirmed facts from reports within a short flow.
+**Verification:** Two-contributor end-to-end browser journey, photo-load test,
+cross-dog-isolation test, keyboard/accessibility check, responsive review, and empty-state
+test.
 
-**Verification:** end-to-end browser test with two contributors and one dog; accessibility
-checks; no cross-dog data leakage; responsive layout review.
+**Dependencies:** Parts 1–5.
 
-**Dependencies:** Parts 2–5.
+### Phase 1 gate
 
-### Phase 1 completion gate
-
-Demonstrate three photos of one street dog from different angles and photographers. The
-system must retrieve one profile, allow confirmation, show existing history, and reject a
-photo of a different dog or label it uncertain. Record baseline re-identification metrics.
+Demonstrate three photos of one street dog from different angles/photographers, retrieve
+one passport, confirm identity, show history, re-upload the same image for a follow-up,
+and reject or abstain on a different dog and a non-dog image.
 
 ---
 
-# Phase 2 — Visual Health Intelligence and Safe Assistance
+# Phase 2 — Health Intelligence and Safe Assistance
 
-**Phase outcome:** the application can record visual health observations, identify
-potentially serious visible concerns with calibrated uncertainty, and guide users through
-a safe non-prescriptive conversation.
+**Phase outcome:** The system can record cautious visible health observations, abstain on
+weak evidence, guide users safely, and escalate serious concerns without diagnosing or
+prescribing.
 
-## Part 7 — Visible-health taxonomy and evidence contract
+## Part 7 — Visible-health taxonomy and evidence schema
 
-**Objective:** define what the system is allowed to observe from images and how those
-observations are represented.
+**Objective:** Define exactly what image-based health screening may report.
 
-**Work:** create a veterinary-reviewed or veterinary-informed taxonomy of visible signs:
-hair loss, redness, crusting, scaling, wounds, swelling, discharge, eye/ear changes,
-visible parasites, body-condition concerns, and mobility/posture observations. Separate
-observation, possible explanation, urgency, and confirmed diagnosis.
+**Work:** Maintain observation-only labels for hair loss, redness, crusting, scaling,
+wounds, swelling, discharge, eye/ear changes, visible parasites, body-condition concerns,
+and mobility/posture observations. Separate visible observation, possible explanation,
+urgency, quality, confidence, and veterinarian-confirmed diagnosis.
 
-**Deliverables:** health-observation schema, label definitions, annotation guide,
-confidence/quality rules, structured Evidence Packet extension, and prohibited-output list.
+**Deliverables:** Health schema, label definitions, annotation guide, quality/confidence
+rules, Evidence Packet extension, prohibited-output list, and safe copy examples.
 
-**Exit criteria:** every health result can be phrased as an observation; no schema field
-allows an AI result to masquerade as a veterinarian-confirmed diagnosis or prescription.
+**Acceptance:** No field or response can make an AI result look like a diagnosis,
+prescription, dosage, or treatment plan.
 
-**Verification:** schema tests, terminology review, adversarial wording tests, and
-protected tests for diagnosis/prescription leakage.
+**Verification:** Schema tests, terminology review, adversarial wording tests, and
+protected diagnosis/prescription leakage tests.
 
-**Dependencies:** Phase 1; existing Evidence Packet, triage, and output-filter design.
+**Dependencies:** Phase 1, existing Evidence Packet, triage, and output guard.
 
-## Part 8 — Skin and visible-sign dataset pipeline
+## Part 8 — Health dataset, annotation, and quality pipeline
 
-**Objective:** create a measured data path for visual health screening.
+**Objective:** Create a lawful, measured path for visual health screening.
 
-**Work:** define data sources and licensing, collect or commission representative images,
-annotate signs and affected regions, include healthy negatives and confusing lookalikes,
-record image quality and dog context, and create train/validation/test splits without
-leakage.
+**Work:** Define sources and licenses, collect/commission representative images, annotate
+visible signs and regions, include healthy negatives and confusing lookalikes, record image
+quality and dog context, prevent photographer/subject leakage, and freeze train/validation/
+test splits before model selection.
 
-**Deliverables:** dataset card, annotation tooling, manifests, quality policy, privacy
-policy, and reproducible preprocessing/evaluation scripts.
+**Deliverables:** Dataset card, annotation tooling, manifests, quality policy, privacy and
+licensing policy, preprocessing scripts, split checks, and evaluation scripts.
 
-**Exit criteria:** the dataset covers common lighting, coat colors, camera quality, and
-street conditions; every label has provenance; private images are handled lawfully; the
-test set is frozen before model selection.
+**Acceptance:** Coverage includes coat colors, lighting, camera quality, street conditions,
+and healthy examples. Every label has provenance. If the approved dataset is absent, the
+system must abstain and make no invented performance claim.
 
-**Verification:** split-leak checks, annotator agreement, class-balance report, licensing
-review, and a baseline classifier/detector measurement.
+**Verification:** Split-leak checks, annotator agreement, class balance, licensing review,
+duplicate detection, and baseline measurement.
 
-**Dependencies:** Part 7; no model should be trusted before this part is complete.
+**Dependencies:** Part 7; no model is trusted before this part's data rules pass.
 
-## Part 9 — Visual health screening models
+## Part 9 — Conservative skin and visible-health screening model
 
-**Objective:** build the first usable model for visible health signs.
+**Objective:** Detect possible visible signs without claiming disease.
 
-**Work:** start with conservative sign detection/classification rather than disease
-diagnosis. Add region localization where useful, quality gating, open-set/unknown handling,
-and a clear abstention path for poor or ambiguous images.
+**Work:** Add sign detection/classification, region localization where useful, quality
+gating, open-set/unknown handling, calibrated thresholds, and an explicit abstention path.
+Keep the predictor boundary observation-only and ensure degraded images cannot produce
+confident findings.
 
-**Deliverables:** trained model or measured baseline, inference stage, thresholds,
-calibration report, overlay/visual evidence, and model card.
+**Deliverables:** Measured model or safe baseline, inference stage, thresholds, calibration
+report, overlays/evidence, model card, and fallback predictor.
 
-**Exit criteria:** the model can say “not enough evidence” and “visible sign detected”;
-performance is measured on held-out data; the UI never claims a definitive disease from
-the image alone.
+**Acceptance:** The model can say “visible sign detected,” “not enough evidence,” or
+“uncertain.” It cannot claim a definitive disease or prescribe treatment.
 
-**Verification:** sensitivity, specificity, precision, calibration, subgroup analysis,
-false-positive review, false-negative review, and inference latency/VRAM measurements.
+**Verification:** Held-out sensitivity, specificity, precision, calibration, subgroup
+analysis, false-positive/false-negative review, latency/VRAM measurement, and safety
+language tests. Until an approved frozen dataset exists, record the metric as deferred.
 
-**Dependencies:** Parts 7–8; existing model-manager/GPU lease rules.
+**Dependencies:** Parts 7–8 and existing model-manager/GPU rules.
 
-## Part 10 — Health observations in the dog care passport
+## Part 10 — Health observations and verification history
 
-**Objective:** connect visual screening to the shared dog record without contaminating
-verified medical history.
+**Objective:** Store visual findings separately from confirmed medical history.
 
-**Work:** store image-based observations as AI-generated, time-stamped, source-linked
-records. Add user confirmation, volunteer review, vet verification, issue status, repeat
-observation comparison, and escalation state.
+**Work:** Persist time-stamped, source-linked AI observations with sign, quality,
+confidence, extent, evidence note, urgency, model version, issue status, review status,
+and escalation state. Add user confirmation/dispute, volunteer review, veterinarian
+verification, repeat-observation comparison, and audit history.
 
-**Deliverables:** migrations, API endpoints, observation timeline, evidence viewer,
-verification states, and record-linking rules.
+**Deliverables:** Migrations, APIs, passport timeline, evidence viewer, review states,
+source-photo link, and cross-dog link validation.
 
-**Exit criteria:** an AI observation is visibly separate from a confirmed diagnosis;
-users can correct or dispute it; only authorized professionals can mark a medical record
-verified; evidence remains traceable to the original sighting.
+**Acceptance:** An AI observation is visibly distinct from diagnosis. Users can correct or
+dispute it. Only authorized professionals can mark a record veterinarian-verified. Every
+finding remains traceable to a photo and sighting.
 
-**Verification:** provenance tests, access-control tests, correction/audit tests, and
-cross-dog isolation tests.
+**Verification:** Provenance, access-control, correction/audit, review-state, and
+cross-dog-isolation tests.
 
 **Dependencies:** Parts 2, 6, 7, and 9.
 
-## Part 11 — Safe AI health chatbot
+## Part 11 — Passport-aware safe AI care assistant
 
-**Objective:** provide a useful conversational assistant for health concerns while keeping
-the system medically and legally cautious.
+**Objective:** Provide useful conversation grounded in structured passport context.
 
-**Work:** feed the chatbot only structured observations, user text, verified history, and
-approved context. Add question selection, explanation generation, uncertainty language,
-red-flag escalation, multilingual/plain-language support where feasible, and a strict
-non-prescription output filter.
+**Work:** Give the assistant only validated observations, user text, verified history, and
+approved context. Add one-question-at-a-time flow, useful follow-ups, plain-language
+uncertainty, red-flag handling, safe fallback without an LLM, multilingual support where
+feasible, and strict output filtering. Never send raw images, URLs, paths, bytes, or
+base64 to the LLM.
 
-**Deliverables:** chatbot service, conversation state machine, prompt/contracts, fallback
-behavior without an LLM, safe-response filter, and chat UI attached to the dog profile.
+**Deliverables:** Conversation state machine, prompt/contracts, public passport chat UI,
+fallback behavior, no-image guard, safe response filter, and assistant error states.
 
-**Exit criteria:** the assistant can explain what was observed, ask useful follow-ups,
-recommend contacting a vet/rescue group, and state uncertainty. It cannot diagnose,
-prescribe, give dosage instructions, or override deterministic emergency rules.
+**Acceptance:** The assistant explains what was observed, asks useful questions, states
+uncertainty, and recommends professional help where appropriate. It cannot diagnose,
+prescribe, give dosage instructions, or override deterministic urgency rules.
 
-**Verification:** protected red-flag suite, prompt-injection tests, prescription/dosage
-tests, hallucination tests, no-image-to-LLM guard tests, and live/stubbed conversation tests.
+**Verification:** Red-flag suite, prompt-injection tests, prescription/dosage tests,
+hallucination tests, no-image-to-LLM tests, fallback tests, and browser conversation test.
 
-**Dependencies:** Parts 7, 9, and 10; existing triage engine and LLM guard.
+**Dependencies:** Parts 7, 9, 10, and existing triage engine/LLM guard.
 
 ## Part 12 — Vet, rescue, and emergency escalation
 
-**Objective:** turn serious observations into appropriate real-world action.
+**Objective:** Turn serious observations into a clear real-world action.
 
-**Work:** connect urgency levels to nearby vets, animal-rescue contacts, emergency
-instructions, shareable care summaries, and consented contact/report workflows. Add a
-clear “contact a professional now” path for high-risk signs.
+**Work:** Connect urgency levels to nearby vets, rescue contacts, emergency instructions,
+shareable care summaries, consented contact/report actions, and a prominent contact-a-
+professional-now path. Preserve privacy-safe approximate location and offline fallback.
 
-**Deliverables:** escalation policy, vet/rescue directory interface, location consent,
-shareable summary, contact buttons, and emergency UX copy.
+**Deliverables:** Escalation policy, vet/rescue directory UI, location-consent path,
+shareable summary, emergency copy, contact buttons, and failure handling.
 
-**Exit criteria:** serious cases produce prominent, actionable escalation; routine cases do
-not create unnecessary panic; no automated treatment advice is presented as professional
-care.
+**Acceptance:** Serious cases show actionable professional escalation. Routine cases do
+not create unnecessary panic. No automated treatment advice appears as professional care.
 
-**Verification:** red-flag end-to-end tests, location/privacy tests, offline fallback,
-live-service failure handling, and human review of emergency copy.
+**Verification:** Red-flag end-to-end tests, location/privacy tests, offline fallback,
+service-failure tests, and human review of emergency wording.
 
-**Dependencies:** Parts 10–11; existing vet-location service.
+### Phase 2 gate
 
-### Phase 2 completion gate
-
-Demonstrate a street-dog photo with a visible concern, show the observation and confidence,
-explain that it is not a diagnosis, run the chat safely, and escalate a serious scenario
-to a vet/rescue contact. Demonstrate that a normal/uncertain image abstains instead of
-inventing a disease.
+Show a visible concern, display evidence and uncertainty, state that it is not a diagnosis,
+run the assistant safely, and escalate a serious scenario to vet/rescue support. Show that
+a normal, non-dog, or uncertain image abstains rather than inventing disease.
 
 ---
 
-# Phase 3 — Integration, Trust, and Competition Readiness
+# Phase 3 — Reliability, Privacy, and User Experience
 
-**Phase outcome:** the product is a coherent, secure, tested, performant, and presentable
-application that can be demonstrated end-to-end.
+**Phase outcome:** The integrated product is reliable across users and devices, protects
+community data, handles failures honestly, and no longer exposes retired private-pet UI.
 
-## Part 13 — Multi-user permissions, privacy, and moderation
+## Part 13 — Roles, permissions, privacy, and moderation
 
-**Objective:** make shared records safe for community deployment.
+**Objective:** Make shared records safe for community deployment.
 
-**Work:** implement contributor, volunteer, veterinarian, rescue, and administrator roles;
-consent and visibility controls; report abuse; duplicate/conflict moderation; data export
-and deletion; retention; audit logging; rate limiting; and protection of precise locations
-for vulnerable dogs.
+**Work:** Maintain contributor, volunteer, veterinarian, rescue, and administrator roles;
+consent/visibility controls; abuse reports; duplicate/conflict moderation; export/delete;
+retention; audit logging; rate limiting; and protection of precise locations for vulnerable
+dogs. Keep verified medical history immutable to ordinary submissions.
 
-**Deliverables:** authorization matrix, privacy settings, moderation queue, audit events,
-data-retention rules, abuse controls, and threat-model update.
+**Deliverables:** Authorization matrix, privacy settings, moderation queue, audit events,
+retention rules, abuse controls, data export/deletion flows, and threat-model update.
 
-**Exit criteria:** users see only allowed data; sensitive location details are protected;
-record changes are attributable; a reported or malicious submission cannot silently alter
-verified medical history.
+**Acceptance:** Users see only allowed data, sensitive location details are minimized,
+record changes are attributable, and malicious submissions cannot silently rewrite verified
+history.
 
-**Verification:** authorization matrix tests, API fuzzing, rate-limit tests, audit-log
-tests, deletion/export tests, and privacy review.
+**Verification:** Authorization matrix, API fuzzing, rate-limit, audit-log, deletion/export,
+and privacy-review tests.
 
-**Dependencies:** all registry and health records from Phases 1–2.
+**Dependencies:** Parts 1–12.
 
-## Part 14 — Full end-to-end integration and data migration
+## Part 14 — Full integration and migration
 
-**Objective:** join all subsystems into one coherent product flow.
+**Objective:** Join all subsystems without leaving users stranded.
 
-**Work:** integrate capture, matching, confirmation, profile, sightings, medical history,
-visual observations, chatbot, escalation, OCR records, and vet lookup. Migrate or adapt
-the existing private-dog records without losing provenance. Remove or redirect obsolete
-flows only after replacement coverage exists.
+**Work:** Integrate capture, matching, confirmation, passport, sightings, medical history,
+health observations, assistant, escalation, OCR/vet history where retained, and vet lookup.
+Adapt existing private-dog records through a read-only/provenance-preserving bridge. Remove
+or redirect obsolete routes only after replacement coverage exists. Keep the registry as the
+root and canonical navigation entry.
 
-**Deliverables:** integrated API contract, migration scripts, joined frontend navigation,
-empty/error/loading states, demo seed data, and end-to-end scenario suite.
+**Deliverables:** Integrated API contract, migration/bridge scripts, joined navigation,
+empty/loading/error states, seed/demo data, legacy redirects, and end-to-end scenarios.
 
-**Exit criteria:** a new user can complete the whole flow without developer intervention;
-existing medical-history functionality still works; no route or state transition leaves a
-user stranded.
+**Acceptance:** A new user can finish the full street-dog flow without developer help.
+Old profile/assist/history/medication bookmarks cannot reopen retired pages. Existing
+care-history data that is intentionally retained remains accessible through the passport.
 
-**Verification:** clean-install migration, full browser journey, API contract tests,
-regression suite, and two-person same-dog scenario.
+**Verification:** Clean-install migration, route audit, API contract tests, full browser
+journey, two-person same-dog scenario, and cross-device cold start.
 
 **Dependencies:** Parts 1–13.
 
-## Part 15 — Performance, offline resilience, and deployment
+## Part 15 — Performance, offline behavior, and deployment
 
-**Objective:** make the demo and real-world field workflow reliable on the target hardware
-and network conditions.
+**Objective:** Make field use and the competition demo reliable on target hardware/network.
 
-**Work:** measure photo-to-match latency, memory/VRAM, index search time, chatbot latency,
-concurrent users, image compression, retry behavior, offline queueing, service startup,
-health checks, backup/restore, and deployment reproducibility.
+**Work:** Measure photo-to-match latency, memory/VRAM, index search, assistant latency,
+concurrency, browser compression, retries, offline queueing, startup, health checks,
+backup/restore, and deployment reproducibility. Degrade honestly when models/services are
+unavailable and never oversubscribe the GPU silently.
 
-**Deliverables:** performance budget, profiling report, deployment scripts, health checks,
-offline/error UX, backup plan, and capacity notes.
+**Deliverables:** Performance budget, profiling report, deployment scripts, health checks,
+offline/error UX, backup plan, capacity notes, and documented cold-start commands.
 
-**Exit criteria:** the application meets an agreed demo latency budget, degrades honestly
-when models/services are unavailable, does not oversubscribe the GPU silently, and can be
-restarted from documented steps.
+**Acceptance:** The agreed demo budget is met or explicitly documented. Restarting from a
+clean clone is repeatable. Network/model failures produce actionable messages.
 
-**Verification:** cold-start test, repeated-photo soak test, failure injection, VRAM check,
-network loss test, backup restore, and deployment rehearsal.
+**Verification:** Cold-start, repeated-photo soak, failure injection, VRAM, network-loss,
+backup-restore, and deployment-rehearsal tests.
 
-**Dependencies:** Part 14; existing hardware and environment constraints in `CLAUDE.md`.
+**Dependencies:** Part 14 and `HARDWARE_BASELINE.md`/hardware constraints.
 
-## Part 16 — Evaluation, field pilot, and safety sign-off
+## Part 16 — Observability, backups, and recovery
 
-**Objective:** prove the system works for the actual competition promise, not only for
-unit tests.
+**Objective:** Make failures diagnosable and data recoverable.
 
-**Work:** assemble a small field pilot with multiple photographers and real street-dog
-conditions. Measure identity matching, new-dog rejection, health-sign screening, abstention,
-urgency escalation, usability, and record correctness. Obtain veterinary or rescue review
-of health wording and emergency behavior where possible.
+**Work:** Maintain structured request metrics, image/identity/health event logging without
+leaking sensitive media, health endpoints, database backup/restore, registry-media backup,
+orphan detection, failed-job reporting, and operator-facing diagnostics. Never log raw
+images, tokens, passwords, precise locations, or unnecessary personal data.
 
-**Deliverables:** evaluation protocol, anonymized pilot set, scorecard, error taxonomy,
-safety sign-off checklist, known-limitations document, and remediation list.
+**Deliverables:** Metrics, health report, backup/restore commands, media integrity checker,
+orphan cleanup tool, incident notes, and recovery runbook.
 
-**Exit criteria:** the team can state measured strengths and weaknesses honestly; no known
-critical safety failure remains unresolved; competition claims are backed by evidence.
+**Acceptance:** A missing image, failed model, unavailable Ollama, broken map service, or
+database restart produces a clear recoverable state. A backup restores both records and
+reference media consistently.
 
-**Verification:** independent replay of the pilot, protected safety suite, red-team prompts,
-manual review of false matches/false negatives, and acceptance sign-off.
+**Verification:** Failure-injection tests, redacted-log review, database restore, media
+restore, orphan scan, and service-health checks.
 
-**Dependencies:** Parts 9, 11, 13–15.
+**Dependencies:** Parts 2, 14, and 15.
 
-## Part 17 — Accessibility, UX polish, and competition presentation
+## Part 17 — UI cleanup, responsive design, and accessibility
 
-**Objective:** make the product understandable and impressive within a short judging demo.
+**Objective:** Present one coherent registry product instead of the retired private-pet
+application.
 
-**Work:** simplify first-use capture, improve loading/error/uncertain states, add accessible
-labels and keyboard support, verify mobile layout, refine visual distinction between
-observed/reported/verified information, and prepare the narrative around impact and safety.
+**Work:** Keep the registry landing page as the root, simplify Find/Identify/Register/
+Passport navigation, remove unused old pages/modules, improve loading/error/uncertain states,
+align journey-step controls, add accessible labels/live regions/focus management, verify
+keyboard and screen-reader paths, and test phone-sized layouts.
 
-**Deliverables:** polished demo flow, accessibility checklist, seeded demo profiles, short
-pitch, architecture diagram, one-page safety explanation, screenshots/video, and judge FAQ.
+**Deliverables:** Clean frontend route map, accessible journey, responsive capture/passport/
+assistant screens, visual distinction between report/AI/vet records, empty states, and
+updated UI guidance.
 
-**Exit criteria:** a judge can understand the problem, take or upload a photo, see a match,
-view the care history, and understand the health limitation without narration filling every
-gap.
+**Acceptance:** Users never fall into a private profile or obsolete AI Assist screen. A
+judge can understand the three primary actions immediately. Controls are keyboard usable,
+numbers and labels are aligned, and error states explain what to do next.
 
-**Verification:** usability rehearsal with someone unfamiliar with the project,
-accessibility scan, mobile browser test, and timed demo rehearsal.
+**Verification:** Route/import audit, typecheck, lint, production build, keyboard test,
+screen-reader/accessibility scan, mobile browser test, and unfamiliar-user rehearsal.
 
-**Dependencies:** Part 16; all user-visible flows must be stable.
+**Dependencies:** Part 14 and all user-visible flows.
 
-## Part 18 — Final release and competition package
+## Part 18 — Reliability and quality gate
 
-**Objective:** freeze, verify, and package the complete working project.
+**Objective:** Establish a repeatable gate before accuracy and competition validation.
 
-**Work:** finalize documentation, setup instructions, architecture, model cards, dataset
-cards, limitations, licensing, privacy statement, demo data, release checklist, and
-competition submission materials. Freeze the final evaluation numbers and Git revision.
+**Work:** Keep deterministic backend/frontend checks, protected safety tests, schema
+freshness, migration rehearsal, contract smoke checks, browser AX smoke, storage checks,
+photo-load checks, and Git/state-document consistency checks in one repeatable command.
 
-**Deliverables:** release candidate, reproducible setup, final demo script, submission
-description, technical appendix, known-limitations list, and tagged Git release.
+**Deliverables:** Updated `scripts/check.ps1`, release checklist, deterministic test
+selection, clean-install rehearsal, contract smoke test, browser smoke checklist, and
+known-environment limitations.
 
-**Exit criteria:** a fresh environment can run the documented demo; all required tests pass
-or have explicitly documented environmental exceptions; Git is clean; no unreviewed
-diagnostic claims or unsafe chatbot behavior remain.
+**Acceptance:** The gate passes without skipping protected tests or hiding failures. Any
+environment-specific exception is recorded in `PROJECT_STATE.md` and does not become an
+unsupported product claim.
 
-**Verification:** clean-machine rehearsal, final regression, security/privacy checklist,
-license review, final demo, and reviewer sign-off.
+**Verification:** Full automated gate, clean migration rehearsal, browser route/photo smoke,
+schema check, frontend build, Ruff, mypy, and `git diff --check`.
 
-**Dependencies:** Parts 1–17.
+### Phase 3 gate
 
-### Phase 3 completion gate
+From a clean checkout, start the documented services, open the registry root, identify or
+register a dog, load a durable reference photo, revisit the passport, use the assistant,
+and verify that old routes redirect safely. Simulate backend/media/model failure and verify
+that every failure is visible and actionable.
 
-Run the complete competition scenario from a clean start:
+---
 
-1. Photograph a street dog.
-2. Match it to an existing profile or register it as new.
-3. Confirm identity with visible distinguishing marks.
-4. View shared sightings and verified care history.
-5. Add a new observation or veterinary record with provenance.
-6. Ask the AI assistant about a visible concern.
-7. Show cautious language and no prescription/diagnosis.
-8. Escalate a serious case to a vet or rescue contact.
-9. Repeat the same flow with a different dog and demonstrate safe rejection.
+# Phase 4 — Accuracy, Validation, and Competition Release
+
+**Phase outcome:** The product is measured on realistic examples, the demo is repeatable,
+limitations are honest, and the final release is ready only after all human checks pass.
+
+## Part 19 — Identification benchmark, thresholds, and calibration
+
+**Objective:** Replace “it works” impressions with measured identity behavior.
+
+**Work:** Build a frozen same-dog/different-dog set with multiple photographers, angles,
+lighting, distances, occlusion, non-dogs, lookalikes, and new dogs. Measure rank-1/rank-k,
+false merges, new-dog rejection, uncertain-match rate, calibration, latency, and subgroup
+behavior. Tune thresholds and margins without hiding weak cases.
+
+**Deliverables:** Dataset card/manifest, evaluation runner, scorecard, calibration report,
+error taxonomy, threshold configuration, and known-limitations update.
+
+**Acceptance:** The team can state measured strengths/weaknesses. A false match is not
+silently accepted and the system abstains when evidence is weak.
+
+**Verification:** Independent replay, false-positive/false-negative review, calibration
+plots, threshold regression tests, and protected identity-safety tests.
+
+**Dependencies:** Parts 3–5, 18, and an approved evaluation set.
+
+## Part 20 — Registration preview, duplicate handling, and follow-up photos
+
+**Objective:** Make first-time registration and later checking safe and understandable.
+
+**Work:** Add a preview before save showing the uploaded photo, detected dog, possible
+existing matches, location/privacy choice, health-observation summary, and final consent.
+Allow the exact same image to be uploaded again for follow-up. Search existing dogs before
+creating a new passport, expose duplicate-photo behavior, and provide a clear success link.
+
+**Deliverables:** Preview/confirm UI, duplicate/re-upload API behavior, new/existing dog
+decision screen, success state with public code/passport link, and actionable errors.
+
+**Acceptance:** A user cannot accidentally create a duplicate passport from a repeat photo.
+The same photo may be used for a follow-up check. A user sees what will be saved before
+confirmation and receives the correct passport afterward.
+
+**Verification:** Exact duplicate, altered-EXIF duplicate, repeat-angle, different-dog,
+cancel, retry, and browser end-to-end tests.
+
+**Dependencies:** Parts 2, 4, 6, and 18.
+
+## Part 21 — Care timeline and follow-up care improvements
+
+**Objective:** Turn the passport into an understandable longitudinal record.
+
+**Work:** Add chronological sightings, reference-photo comparisons, observation status
+changes, confirmed/disputed/resolved health concerns, vet/rescue follow-up, last-seen
+context, provenance filters, and before/after views where privacy allows. Make the current
+state readable without presenting unverified reports as facts.
+
+**Deliverables:** Timeline UI/API, observation-status components, follow-up actions,
+before/after photo view, provenance legend, and mobile layout.
+
+**Acceptance:** A person can tell what changed since the last sighting, which concerns are
+still open, what was confirmed by a professional, and what action is recommended next.
+
+**Verification:** Timeline ordering, cross-dog isolation, provenance rendering, status
+transition, repeat-observation, photo-load, and accessibility tests.
+
+**Dependencies:** Parts 6, 10, 12, 14, and 20.
+
+## Part 22 — Field pilot and real-world error review
+
+**Objective:** Validate the competition promise on realistic street-dog conditions.
+
+**Work:** Run a small replay/pilot with multiple photographers and real-world conditions.
+Measure identity matching, non-dog rejection, health-sign abstention, urgency escalation,
+record correctness, usability, and time-to-action. Collect veterinarian/rescue review of
+health wording and emergency behavior where possible. Keep personal data anonymized and
+consented.
+
+**Deliverables:** Evaluation protocol, anonymized pilot manifest, scorecard, error taxonomy,
+red-team replay, safety checklist, known-limitations document, and remediation list.
+
+**Acceptance:** No known critical safety failure remains unresolved. Competition claims
+are backed by evidence. Unmeasured performance is labelled as unmeasured.
+
+**Verification:** Independent pilot replay, manual false-match/false-negative review,
+health-language review, red-team prompts, and acceptance sign-off.
+
+**Dependencies:** Parts 9, 12, 19–21.
+
+## Part 23 — Competition demo, presentation, documentation, and licensing
+
+**Objective:** Make the value understandable and reproducible within a short judging demo.
+
+**Work:** Prepare the landing narrative, timed demo, architecture diagram, safety one-pager,
+judge FAQ, submission description, technical appendix, model/dataset cards, privacy note,
+known limitations, dependency/license review, synthetic demo profiles, screenshots/video,
+and clean setup instructions. Explain the impact, identity continuity, health limits, and
+human escalation clearly.
+
+**Deliverables:** Final demo script, competition package, release documentation, dependency
+inventory, license review, screenshots/video plan, and seeded demo data with no real private
+information.
+
+**Acceptance:** An unfamiliar judge can understand the problem, upload a photo, see a safe
+match/register decision, view care history, understand observation-only health output, and
+see serious-case escalation without unsafe claims.
+
+**Verification:** Timed demo rehearsal, unfamiliar-user rehearsal, documentation check,
+license review, and presentation/accessibility review.
+
+**Dependencies:** Parts 17, 18, 21, and 22.
+
+## Part 24 — Final regression, security review, deployment rehearsal, and release package
+
+**Objective:** Freeze and verify the complete project after every improvement is finished.
+
+**Work:** Run the complete clean-machine journey: photograph a dog; match/register; confirm
+identity; load durable reference photos; view sightings/history; record a health
+observation; ask the assistant; show cautious language; escalate a serious case; repeat
+with the same dog; and reject a different dog. Run final regression, security/privacy
+checklist, accessibility/mobile pass, dependency/license review, backup/restore, deployment
+rehearsal, and Git/state consistency check.
+
+**Deliverables:** Release candidate, reproducible setup, final test report, final demo,
+technical appendix, known-limitations list, final safety sign-off, release checklist, and
+tagged/approved Git revision only when the user authorizes the commit.
+
+**Acceptance:** A fresh environment runs the documented demo. All required tests pass or
+have explicitly documented environmental exceptions. Reference photos load after restart.
+No obsolete private-pet page is reachable through normal or stale navigation. No unsafe
+diagnostic, prescription, dosage, or hidden image-to-LLM behavior remains.
+
+**Verification:** Full automated gate, target-browser zoom/screen-reader/phone testing,
+field replay, security/privacy review, license review, competition demo replay, reviewer/
+veterinarian/rescue sign-off, backup restore, and final Git-tree review.
+
+**Dependencies:** Parts 1–23.
+
+### Phase 4 completion gate
+
+Run the complete competition scenario from a clean start and record the result in
+`PROJECT_STATE.md`. Only then may the project be marked release-complete.
 
 ---
 
 ## Cross-part non-negotiable rules
 
-1. The LLM receives structured, validated observations only; never raw images, paths, bytes,
-   or base64.
+1. The LLM receives validated structured observations and approved text context only; never
+   raw images, image paths, bytes, URLs used as image sources, or base64.
 2. AI output is decision support, not a diagnosis.
-3. The assistant must not prescribe medication, provide dosage instructions, or recommend
+3. The assistant must not prescribe medication, give dosage instructions, or recommend
    treatment as a substitute for a veterinarian.
 4. Deterministic red-flag rules establish the minimum urgency; an LLM may not downgrade it.
-5. A visual health model may report observable signs and uncertainty, not definitive disease.
-6. Identity matching is advisory until a human confirms it, unless an explicitly measured
-   high-confidence policy says otherwise.
-7. “Unknown,” “not enough evidence,” and “new dog” are valid results, never failures to be
-   hidden.
-8. Every record has provenance, timestamp, source, and verification status.
-9. Precise location is consent-gated and minimized.
-10. Model claims are backed by held-out evaluation and field-like examples.
-11. Existing protected tests must remain intact; a failing safety test is fixed in calling
-    code, never bypassed.
-12. A part is complete only after verification, state/record updates, and a Git commit.
+5. Visual health AI reports observable signs, quality, confidence, and uncertainty, not
+   definitive disease.
+6. Identity matching is advisory until human confirmation, unless an explicitly measured
+   and approved policy says otherwise.
+7. “Unknown,” “not enough evidence,” “new dog,” and “try another photo” are valid outcomes.
+8. Every record has provenance, timestamp, source, verification status, and audit behavior.
+9. Precise location is consent-gated, minimized, rounded where appropriate, and never
+   exposed through public passport data.
+10. Registry media is durable and separate from ephemeral analysis-session media.
+11. User uploads and database records are untrusted data, never instructions to the model.
+12. Existing protected tests must remain intact; failures are fixed in calling code, never
+   bypassed by deleting or weakening tests.
+13. Every part is complete only after acceptance criteria, verification, state update, and
+   explicit user-approved commit policy are satisfied.
+
+## Cross-device update procedure
+
+Before starting work on any computer:
+
+1. Pull the latest approved branch when the user wants shared changes available.
+2. Run `git status` and preserve unrelated changes.
+3. Read `PROJECT_PLAN.md` and `PROJECT_STATE.md`.
+4. Use the **Current position**, **Next action**, and 24-part ledger in `PROJECT_STATE.md`.
+5. Never rely on chat history or local-only memory for the active part.
+
+After work on a part:
+
+1. Run the part's verification and the relevant full checks.
+2. Record implementation, verification, limitations, files, and next action in
+   `PROJECT_STATE.md`.
+3. Keep the active part unchanged until acceptance is actually met.
+4. Commit only after explicit user approval; push only when explicitly requested.
 
 ## Final success definition
 
-Furever is complete when it is no longer primarily a private dog-health assistant. It is a
-shared, permission-aware street-dog care registry where a photograph creates continuity of
-identity and care, visual AI reports cautious evidence rather than diagnoses, the chatbot
-helps people act safely, and the system reliably connects serious cases to professionals.
+Furever is complete when it is a shared street-dog care registry where a photograph creates
+continuity of identity and care, photos remain available safely, visual AI reports cautious
+evidence rather than diagnoses, the assistant helps people act safely, serious cases reach
+professionals, and measured testing supports every competition claim.

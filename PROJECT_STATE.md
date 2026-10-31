@@ -1,39 +1,46 @@
 # Project State — Furever Street-Dog Registry
 
-This file is the Git-tracked progress ledger. Update it in the same commit as each completed
-part so the current position and completed work travel with the repository to every device.
+This file is the Git-tracked progress ledger. Update it after every part or material state
+change so the current position and completed work travel with the repository to every device.
+Commit or push only when the user explicitly authorizes it.
 
 ## Current position
 
-- **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
-- **Current part:** Part 18 — Final release and competition package
-- **Status:** Parts 13–18 release artifacts are implemented; final target-machine verification and reviewer sign-off remain pending. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
-- **Last completed part:** Part 17 — Accessibility, UX polish, and competition presentation
-- **Next action:** run the Part 18 release checklist on the target machine; commit only when explicitly requested by the user.
+- **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
+- **Current part:** Part 2 — Photo ingestion, permanent media, and privacy rules
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 2 is the next active implementation because registry photos were previously stored under temporary `uploads` and disappeared after cleanup. Final human release verification is deferred until after Part 24.
+- **Last completed part:** Part 1 — Product contract and street-dog data model (baseline equivalent of old Parts 1–2)
+- **Next action:** separate durable registry reference/evidence media from ephemeral analysis-session storage, repair the serving path, and add restart/sweeper/photo-load tests. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ## Part completion ledger
 
 | Part | Name | Status | Commit | Notes |
 |---:|---|---|---|---|
-| 1 | Product contract and architecture reset | Complete | 9398a40 | Contract and architecture/API review recorded in `PRODUCT_CONTRACT.md`; protected safety suite: 126 passed, 531 deselected. |
-| 2 | Shared registry data model and migrations | Complete | Uncommitted — awaiting explicit user approval | Registry entities, provenance, privacy precision, legacy-dog bridge, repository contracts, Alembic head merge, and integrity tests completed. Migration up/down and protected tests pass. |
-| 3 | Street-dog photo ingestion and sighting workflow | Complete | Uncommitted — awaiting explicit user approval | Anonymous intake, privacy-safe image handling, pending sightings, and mobile capture are implemented; broader browser verification remains a later verification task. |
-| 4 | Dog re-identification MVP | Complete | Uncommitted — awaiting explicit user approval | Rebuilt after testing exposed false matches: RT-DETR dog validation/cropping, ConvNeXt dog-crop descriptors with flip augmentation, threshold/margin abstention, and incompatible-old-vector rejection are implemented. |
-| 5 | Human confirmation and identity confidence | Complete | Uncommitted — awaiting explicit user approval | Human decisions, comparison data, visible-mark notes, conflict holding, reversible merge/split redirects, reviewer roles, confidence language, and append-only hash-linked audit events are implemented and verified. |
-| 6 | Registry profile, sightings, and shared history UI | Complete | Uncommitted — awaiting explicit user approval | Search, public care passport, reference-photo gallery, repeat-photo sightings, duplicate-passport prevention, responsive UI, and browser smoke/accessibility/cross-dog verification completed. |
-| 7 | Visible-health taxonomy and evidence contract | Complete | `5a4952c` | Observation-only health taxonomy, Evidence Packet extension, annotation guide, confidence/quality rules, and prohibited-output contract are implemented and tested. |
-| 8 | Skin and visible-sign dataset pipeline | Complete | `e530573` | Dataset card, JSONL manifest validation, duplicate/provenance/licensing checks, healthy-negative rules, deterministic subject-group splits, and summary tooling are implemented and tested. No image dataset was present in this checkout, so no fabricated baseline or performance claim was made. |
-| 9 | Visual health screening models | Complete | `2c2ac5f` | Quality-gated, observation-only screening stage with explicit abstention, strict predictor boundary, non-diagnostic language guard, and safe default predictor are implemented and tested. A trained-model metric remains intentionally deferred until an approved frozen Part 8 test split exists. |
-| 10 | Health observations in the dog care passport | Complete | Uncommitted — awaiting explicit user approval | Added traceable registry health observations, append-only review history, confirmation/dispute/escalation actions, verified-veterinarian gating, authenticated contributor review, screening-batch handoff, profile API output, and passport UI. |
-| 11 | Safe AI health chatbot | Complete | Uncommitted — awaiting explicit user approval | Existing deterministic triage and safe fallback are now connected to structured street-dog passport observations; public passport chat route, authenticated context, prompt-injection boundary, no-image guard, and non-prescriptive output filtering are implemented. |
-| 12 | Vet, rescue, and emergency escalation | Complete | Part 12 implementation commit | Deterministic escalation policy, privacy-safe care summary, vet/rescue actions, and human-review safety boundary are implemented and verified. |
-| 13 | Multi-user permissions, privacy, and moderation | Complete | Uncommitted — awaiting explicit user approval | Durable abuse-report queue, administrator-only moderation service, chained governance audit events, privacy-safe export/location rules, retention policy, rate limiting, threat-model update, and focused tests are complete. |
-| 14 | Full end-to-end integration and data migration | Complete | Uncommitted — awaiting explicit user approval | Stable eight-step capture-to-care contract, care-summary handoff, read-only legacy bridge planner with explicit apply flag, migration documentation, clean-install migration rehearsal, and contract tests are complete. |
-| 15 | Performance, offline resilience, and deployment | Complete | Uncommitted — awaiting explicit user approval | Bounded request metrics, retry/offline UX, browser photo compression, backup/restore tooling, performance budget, clean deployment rehearsal, and operations documentation are complete. Hardware-dependent photo-match/chat latency remains an explicitly unclaimed measurement. |
-| 16 | Evaluation, field pilot, and safety sign-off | Complete | Uncommitted — awaiting explicit user approval | Evaluation protocol, anonymized manifest schema, scorecard runner, error taxonomy, red-team replay, safety checklist, known limitations, and remediation list are complete. External photographer/vet-rescue replay remains required before real-world claims. |
-| 17 | Accessibility, UX polish, and competition presentation | Complete | Uncommitted — awaiting explicit user approval | Four-step registry journey, keyboard skip navigation, accessible labels/live states, mobile-first capture polish, demo script, judge FAQ, safety one-pager, architecture diagram, synthetic demo profiles, accessibility checklist, and visual capture plan are complete. |
-| 18 | Final release and competition package | Implementation complete; verification pending | — | Added release checklist, final demo script, submission description, technical appendix, and refreshed README. Target-machine regression, clean-install rehearsal, accessibility/mobile pass, and reviewer sign-off remain open. |
+| 1 | Product contract and street-dog data model | Baseline complete | Historical old Parts 1–2 | Product vocabulary, registry entities, provenance, privacy precision, legacy bridge, role boundaries, architecture contract, and integrity rules exist. |
+| 2 | Photo ingestion, permanent media, and privacy rules | **Active / hardening required** | — | Anonymous intake and metadata-safe uploads exist, but registry photos were stored in temporary `uploads`; implement durable media separation, retention, repair, and photo-load verification. |
+| 3 | Dog detection and non-dog rejection | Baseline implemented; validation pending | Historical old Parts 3–4/6 | RT-DETR subject validation, crop quality, explicit not-a-dog/multiple-dog/uncertain outcomes exist; expand held-out rejection measurements. |
+| 4 | Re-identification, multiple references, and calibration | Baseline implemented; calibration pending | Historical old Parts 4/6 | ConvNeXt dog-crop descriptor, flip augmentation, per-dog best reference, thresholds, and abstention exist; add multi-photographer benchmark/calibration. |
+| 5 | Human confirmation, conflicts, and identity confidence | Baseline complete | Historical old Part 5 | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer roles, and confidence language exist. |
+| 6 | Care passport, sightings, and shared history UI | Baseline complete; depends on Part 2 media fix | Historical old Part 6 | Registry search, public passport, gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke exist. |
+| 7 | Visible-health taxonomy and evidence schema | Baseline complete | Historical old Part 7 | Observation-only health contract, Evidence Packet extension, quality/confidence rules, and prohibited-output rules exist. |
+| 8 | Health dataset, annotation, and quality pipeline | Baseline complete; approved image set absent | Historical old Part 8 | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, and tooling exist; no fabricated model metric is allowed. |
+| 9 | Conservative skin and visible-health screening model | Safety stage complete; metric deferred | Historical old Part 9 | Quality gate, abstention, observation boundary, safe default predictor, and language guard exist; trained checkpoint awaits approved dataset. |
+| 10 | Health observations and verification history | Baseline complete | Historical old Part 10 | Traceable observations, review history, confirmation/dispute/escalation, vet gating, batch handoff, profile API, and passport UI exist. |
+| 11 | Passport-aware safe AI care assistant | Baseline complete | Historical old Part 11 | Structured passport context, public chat route, no-image guard, deterministic fallback, prompt boundary, and non-prescriptive filter exist. |
+| 12 | Vet, rescue, and emergency escalation | Baseline complete | Historical old Part 12 | Deterministic escalation, privacy-safe summary, vet/rescue actions, and human-review safety boundary exist. |
+| 13 | Roles, permissions, privacy, and moderation | Baseline complete | Historical old Part 13 | Abuse reports, admin moderation, chained governance audit, privacy-safe export/location, retention, rate limits, and threat model exist. |
+| 14 | Full integration and migration | Baseline complete; final route/media audit included | Historical old Part 14 | Eight-step capture-to-care contract, read-only legacy bridge, migration rehearsal, and integrated navigation exist. |
+| 15 | Performance, offline behavior, and deployment | Baseline complete; hardware claims pending | Historical old Part 15 | Retry/offline UX, compression, backup/restore, performance budget, deployment rehearsal, and operations docs exist. |
+| 16 | Observability, backups, and recovery | Partially covered; hardening pending | Merged improvement scope | Extend metrics, redacted diagnostics, registry-media backup/restore, orphan detection, and recovery runbook. |
+| 17 | UI cleanup, responsive design, and accessibility | Baseline implemented; final target pass pending | Historical old Part 17 + current cleanup | Registry root, legacy redirects, retired page removal, journey UI, accessibility states, mobile polish, and care-assistant layout exist. |
+| 18 | Reliability and quality gate | Automated gate passed; human gate deferred | Historical old Part 18 | Deterministic checks, migration rehearsal, contract smoke, browser AX smoke, and release artifacts exist; final target-machine checks wait until Part 24. |
+| 19 | Identification benchmark, thresholds, and calibration | Not started | — | Build approved multi-photographer evaluation set, scorecard, calibration report, error taxonomy, and threshold regression tests. |
+| 20 | Registration preview, duplicate handling, and follow-up photos | Not started | — | Add preview/consent, duplicate/re-upload flow, new/existing decision, success passport link, and browser scenarios. |
+| 21 | Care timeline and follow-up care improvements | Not started | — | Add chronological timeline, before/after comparisons, health status transitions, vet/rescue follow-up, and provenance filters. |
+| 22 | Field pilot and real-world error review | Not started | — | Run multi-photographer replay, measure identity/health/usability behavior, and obtain vet/rescue wording review. |
+| 23 | Competition demo, presentation, documentation, and licensing | Not started | — | Finalize demo, judge FAQ, safety one-pager, technical appendix, dependency/license review, screenshots, and synthetic demo data. |
+| 24 | Final regression, security review, deployment rehearsal, and release package | Not started | — | Run complete clean-machine journey and all final automated/manual gates; release only after explicit user approval. |
 
 ## Durable decisions and constraints
 
@@ -46,6 +53,11 @@ part so the current position and completed work travel with the repository to ev
   or base64.
 - Every part's implementation, verification result, decision, and commit must be recorded
   here before moving the current position forward.
+- The revised roadmap is 4 phases × 6 parts = 24 parts. The detailed old 18-part records
+  below are historical evidence and cross-reference the baseline work now grouped into the
+  revised parts above.
+- The local project database was intentionally cleared on 2026-10-31 for a clean test state;
+  the Alembic schema remains at head `a6b7c8d9e0f1`, and no upload files were modified.
 
 ## Parts 7–9 completion record
 
@@ -203,17 +215,33 @@ part so the current position and completed work travel with the repository to ev
   `docs/part18_technical_appendix.md`.
 - **Documentation repair:** Updated `README.md` so the product description, status, and
   plan references match the shared street-dog registry implemented in Parts 1–17.
-- **Verification boundary:** The checklist explicitly keeps target-machine regression,
-  clean-install rehearsal, accessibility/mobile review, license review, and external
-  photographer/vet-rescue review open until they are actually run. No unsupported release,
-  field-accuracy, or medical-performance claim was added.
-- **Completion:** Part 18 implementation artifacts are complete in the working tree; final
-  release verification and reviewer sign-off are pending. No commit was created.
+- **Release gate:** `scripts/check.ps1` passed with 826 deterministic tests passed, 9
+  optional dataset tests skipped, 11 optional live/GPU tests deselected, 126 protected
+  invariants passed, Ruff, mypy, schema freshness, frontend typecheck, and frontend build
+  all passing. `scripts/rehearse.ps1` passed on a clean database through Alembic head
+  `a6b7c8d9e0f1`.
+- **Integration/browser smoke:** The temporary backend contract check passed all 8
+  capture-to-escalation steps. Local browser AX smoke passed registry, identification,
+  registration, keyboard focus, accessible labels, and existing-dog controls. No source
+  photo was uploaded through the browser automation.
+- **Release fixes:** Optional live probes now fail closed when Ollama/network certificates
+  are unavailable; stale stage expectations, missing optional dataset fixtures, Ruff/mypy
+  errors, the generated Evidence Packet schema, and nondeterministic veterinary-visit
+  ordering were corrected. The root URL and sidebar brand now open the public Community
+  Registry; the retired private-dog dashboard is no longer part of the frontend. Legacy
+  bookmarks redirect to `/registry` so users stay in the shared street-dog workflow.
+- **Frontend cleanup:** Removed the retired private-dog pages and their unused frontend
+  modules, changed sign-in to reviewer-only access, grounded the care assistant in the
+  registry passport, and corrected journey-step number centering.
+- **Completion:** Part 18 implementation and automated release verification are complete in
+  the working tree. Target-browser zoom/screen-reader/phone checks, competition demo replay,
+  dependency/license review, and reviewer sign-off remain open. No commit was created.
 
-## Cleanup audit — 2026-10-30
+## Cleanup audit — 2026-10-31
 
-- Audited all `frontend/src/pages` routes and imports; every page is currently used, so no
-  functional page was removed.
+- Audited all `frontend/src/pages` routes and imports. Removed the retired private-dog
+  profile, AI Assist, history, medication, scan, veterinarian, and sidebar frontend modules;
+  old bookmarks now redirect to `/registry`.
 - Removed the stale `AI_PROJECT_TECHNICAL_REFERENCE.txt` report-agent reference and unused
   Vite starter assets (`react.svg`, `vite.svg`, `hero.png`, `favicon.svg`, and `icons.svg`).
 - Verification after cleanup: frontend production build passed; `git diff --check` passed.

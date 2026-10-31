@@ -11,8 +11,8 @@ frontend and Ollama together.
 from __future__ import annotations
 
 import asyncio
-import time
 import sys
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 
@@ -43,8 +43,8 @@ from app.api import (
 )
 from app.config import get_settings
 from app.logging_config import configure_logging
-from app.pipeline.model_manager import device_summary, model_manager
 from app.observability import request_metrics
+from app.pipeline.model_manager import device_summary, model_manager
 from app.storage.session_store import session_store, sweeper_loop
 
 logger = structlog.get_logger(__name__)

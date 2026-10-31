@@ -13,22 +13,17 @@ support.
 
 ## Status
 
-**Release status:** Parts 1–17 are implemented and internally verified; Part 18 release
-artifacts are complete in the working tree. See `PROJECT_STATE.md` for the authoritative
-status and `docs/part18_release_checklist.md` before publishing.
+**Release status:** The previous 18-part baseline implementation and automated release gate
+are complete. The merged roadmap is now **4 phases × 6 parts = 24 parts**. The next active
+work is Part 2: separating durable registry reference photos from temporary analysis
+uploads. Final human release verification is intentionally deferred until Part 24. See
+`PROJECT_PLAN.md` and `PROJECT_STATE.md` for the authoritative roadmap and status.
 
-**Track B (understanding & vet help, Parts 8-10), built in parallel against mock Evidence
-Packets ahead of Track A finishing: Part 9 (conversational triage) and Part 10 (vet
-location services) are both complete.** Only Part 8 (the LLM verification agent) remains in
-Track B, deliberately sequenced last since it's more valuable once a real classifier exists
-to verify against. The two tracks join for real in Part 11.
-
-You can already: upload a photo and see the dog found, outlined, and shown back to you (or
-told specifically what was there instead); and, independently, go through a full
-LLM-adaptive symptom conversation at `/triage` - front-loaded emergency screening, free-text
-understanding grounded in a 60+ condition veterinary knowledge base (exact-match plus real
-semantic search via local embeddings), and nearby-vet lookup - built and tested against a
-choice of mock breed results until Track A's classifier is ready to plug in for real.
+You can already use the shared registry flow: open the Community Registry, identify a
+street dog, register a sighting, open a care passport, view provenance-labelled history,
+and ask the passport-aware care assistant. The assistant is safety-oriented decision
+support, not a diagnosis or prescription service. Retired private-dog routes redirect to
+the registry.
 
 Measured on 45 labelled COCO photographs: dog/not-dog precision 1.000, recall 1.000, mean
 mask IoU 0.870, ~0.25 s per photo. See `docs/part3_measurements.md`.
@@ -68,7 +63,7 @@ To verify everything at once:
 | Python | **3.12** (not 3.13, not the Microsoft Store 3.11 - see `docs/ARCHITECTURE.md` section 7) |
 | Node | 20+ |
 | GPU | NVIDIA with CUDA. Developed against an RTX 3060 Laptop, 6 GB |
-| Ollama | Needed for the `/triage` conversation (Part 9) and, eventually, Part 8. `winget install Ollama.Ollama` |
+| Ollama | Optional for the passport-aware care assistant (Part 11); deterministic fallback remains available. `winget install Ollama.Ollama` |
 
 ## Ollama
 
@@ -77,16 +72,14 @@ behaviour. `/health` reports its status.
 
 ```powershell
 winget install Ollama.Ollama
-ollama pull qwen2.5:3b-instruct-q4_K_M   # Part 9: question selection, explanations, extraction
-ollama pull nomic-embed-text              # Part 9: semantic search over the condition knowledge base
+ollama pull qwen2.5:3b-instruct-q4_K_M   # Part 11: question selection and explanations
+ollama pull nomic-embed-text              # Part 11: semantic search over care guidance
 ```
 
-**Not** `qwen2.5:7b-instruct-q4_K_M` for Part 9 - that's the documented target for Part 8's
-future verification agent (`settings.ollama_model`), a separate, larger model
-(`settings.triage_llm_model` is the one Part 9 actually uses). `qwen2.5:0.5b` was tried
-first for Part 9 and measurably failed at free-text symptom extraction (missed clear
-symptoms, hallucinated red flags on text describing none at all) - 3B is the smallest model
-that measured reliably. See `PROJECT_STATE.md` §3.5.
+**Not** `qwen2.5:7b-instruct-q4_K_M` unless the target hardware supports it. The 3B model
+is the documented local choice because the smaller 0.5B model missed clear free-text
+symptoms and hallucinated red flags in earlier testing. The deterministic fallback remains
+the safe path when Ollama is unavailable. See `PROJECT_STATE.md`.
 
 Note from the Part 1 GPU benchmark: a 7B Q4 model needs ~5.2-5.6 GB and only ~5.6 GB is
 usable on this card - it fits, barely, and only when no CV model is loaded. The two models
@@ -98,8 +91,8 @@ above together are under 2.5 GB and comfortable. See `HARDWARE_BASELINE.md`.
 
 | Path | What |
 |---|---|
-| `backend/app/cv/`, `pipeline/` | The CV domain (Track A): detection, segmentation, pose, appearance |
-| `backend/app/triage/`, `vet/` | The reasoning domain (Track B): symptom ontology, red-flag rules, the LLM-adaptive conversation, the veterinary knowledge base + semantic retrieval, and vet clinic lookup |
+| `backend/app/cv/`, `pipeline/` | Detection, segmentation, descriptors, quality gates, and evidence generation |
+| `backend/app/triage/`, `vet/` | Symptom ontology, red-flag rules, safe conversation, veterinary guidance, and clinic lookup |
 | `backend/app/llm/` | Ollama client + the image-isolation guard - the one hard boundary between the two domains above |
 | `backend/app/schemas/` | The Evidence Packet, triage, and vet-location contracts |
 | `frontend/` | React + TypeScript + Vite UI |
@@ -112,7 +105,7 @@ above together are under 2.5 GB and comfortable. See `HARDWARE_BASELINE.md`.
 | File | Purpose |
 |---|---|
 | `PROJECT_STATE.md` | **Start here.** Status, decisions, next step |
-| `PROJECT_ROADMAP.md` | The 11-part development plan |
+| `PROJECT_PLAN.md` | The authoritative 4-phase, 24-part cold-start plan |
 | `UI_SPEC.md` | Interface design and binding copy rules |
 | `docs/ARCHITECTURE.md` | How the code is organised and why |
 | `HARDWARE_BASELINE.md` | Measured GPU limits |
@@ -128,7 +121,8 @@ converses over it. This keeps every claim attributable to a named measurement, k
 confidence calibrated, and lets the classifier be swapped without re-prompting anything.
 
 It is enforced at type, runtime and test level. `backend/tests/test_llm_guard.py` is a
-protected test - it must never be skipped or deleted. See `PROJECT_ROADMAP.md` section 1.1.
+protected test - it must never be skipped or deleted. See `PROJECT_PLAN.md` and
+`PROJECT_STATE.md` for the current part's safety boundary.
 
 ---
 

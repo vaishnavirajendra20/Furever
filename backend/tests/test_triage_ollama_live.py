@@ -28,7 +28,7 @@ def _ollama_reachable() -> bool:
     try:
         response = httpx.get(f"{get_settings().ollama_base_url}/api/tags", timeout=2.0)
         return response.status_code == 200
-    except httpx.HTTPError:
+    except (httpx.HTTPError, OSError):
         return False
 
 

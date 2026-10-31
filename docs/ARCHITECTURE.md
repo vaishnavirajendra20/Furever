@@ -1,9 +1,11 @@
 # ARCHITECTURE
 
-**Scope:** how the code is organised and why. The *plan* lives in `PROJECT_ROADMAP.md`;
-this file describes what has actually been built and the conventions later parts follow.
+**Scope:** how the code is organised and why. The active plan lives in `PROJECT_PLAN.md`;
+the cross-device status lives in `PROJECT_STATE.md`; this file describes the architecture
+and historical implementation conventions.
 
-**Last updated:** 2026-09-10 (end of Part 10; Part 9 complete; Track A still at Part 5)
+**Last updated:** 2026-10-31. For current implementation status and the merged 24-part
+roadmap, use the root `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 
 **Coverage note:** sections 1-10 below describe Track A through Part 3 in detail and
 predate Parts 4-8. Part 4 is deferred (code-complete but not accuracy-gated - see
@@ -397,7 +399,7 @@ exception:**
 
 **The knowledge base (`conditions.py`) is retrieval, not training.** 62 canine conditions,
 each written in this project's own words from public veterinary references - facts
-gathered, never prose copied, the same rule `CLAUDE.md` already applies to breed-standard
+gathered, never prose copied, the same image-isolation rule in `PROJECT_PLAN.md` applies to breed-standard
 content. Two independent retrieval paths feed `assessment.py`, merged additively (exact
 matches first, semantic matches filling remaining slots, never duplicating or reordering):
 

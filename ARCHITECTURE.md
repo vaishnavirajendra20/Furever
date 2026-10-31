@@ -62,9 +62,9 @@ resident at once (§7).
 | Depth | `depth-anything/Depth-Anything-V2-Small-hf` | **built but disabled** (gated, off by default) |
 | Breed | `convnext_tiny_finetuned.pt` (in `models/breed_classifier/`) | 120-breed classifier, 86.8% top-1, ECE 0.029, OOD AUROC 0.982 |
 
-Model choices and their measurements are documented in the original project's
-`PROJECT_ROADMAP.md` / `MODEL_CARD.md` / `HARDWARE_BASELINE.md` (see §8 — not yet copied
-into this repo).
+Model choices and their measurements are documented in `MODEL_CARD.md` and
+`HARDWARE_BASELINE.md`. The active 4-phase, 24-part continuation plan is in
+`PROJECT_PLAN.md`; the cross-device status is in `PROJECT_STATE.md`.
 
 ### 3.2 Reasoning domain — the local LLM
 
@@ -215,17 +215,17 @@ Two constraints shape every decision:
 The original project's documentation was copied into this repo so the working tree is
 self-contained and no file is read from `E:\IVP`:
 
-- Root: `PROJECT_ROADMAP.md`, `PROJECT_STATE.md`, `CLAUDE.md`, `MODEL_CARD.md`,
+- Root: `PROJECT_PLAN.md`, `PROJECT_STATE.md`, `MODEL_CARD.md`,
   `HARDWARE_BASELINE.md`, `DATASET_CARD.md`, `UI_SPEC.md`, `IDEA.md`, `README.md`.
 - `docs/`: `ARCHITECTURE.md` (the inherited IVP architecture), `part3_*`, `part4_*`,
   `part5_*`, `part6_*`, `pose_bakeoff.md`, `quality_calibration.md`, and the eval
   reports/figures.
 
-These describe the *original* IVP project (its 11-part roadmap and Track A/B/C). They are
-the "why" behind the CV model choices and hardware baseline quoted in §3.1/§7, and are the
-target of the `PROJECT_STATE.md` / `PROJECT_ROADMAP.md` / `CLAUDE.md` references still in
-the code comments. This file (root `ARCHITECTURE.md`) is the *current* project's architecture
-(Parts 1/2/3 under `PROJECT_STRUCTURES.txt`); `docs/ARCHITECTURE.md` is the inherited one.
+Some implementation comments and older documents describe the original IVP project and
+its Track A/B/C history. They explain why certain CV/model choices exist, but they do not
+override the current product roadmap. Use `PROJECT_PLAN.md` and `PROJECT_STATE.md` for
+active street-dog registry work. This file remains the current project's architecture
+reference; `docs/ARCHITECTURE.md` is a historical detailed architecture note.
 
 ## 9. Data flow (as built)
 

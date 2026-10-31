@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import structlog
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.dogs import get_current_dog
@@ -107,6 +107,25 @@ def _record_audit(db: Session, visit: VeterinaryVisit, action: str) -> None:
     )
 
 
+def _next_created_at(db: Session, dog_id: uuid.UUID) -> datetime:
+    """Return a strictly increasing timestamp for one dog's visit history.
+
+    SQLite can receive two API requests within the same clock tick. A strict timestamp
+    keeps the documented newest-first ordering deterministic without exposing a database
+    row identifier as a user-facing sequence.
+    """
+    now = datetime.now(UTC)
+    latest = db.scalar(
+        select(func.max(VeterinaryVisit.created_at)).where(VeterinaryVisit.dog_id == dog_id)
+    )
+    if latest is not None:
+        if latest.tzinfo is None:
+            latest = latest.replace(tzinfo=UTC)
+        if now <= latest:
+            now = latest + timedelta(microseconds=1)
+    return now
+
+
 def _get_owned_visit(db: Session, dog: Dog, visit_id: uuid.UUID) -> VeterinaryVisit:
     visit = db.get(VeterinaryVisit, visit_id)
     if visit is None or visit.dog_id != dog.id:
@@ -123,7 +142,7 @@ async def create_visit(
     db: Session = Depends(get_db),
     dog: Dog = Depends(get_current_dog),
 ) -> dict:
-    now = datetime.now(UTC)
+    now = _next_created_at(db, dog.id)
     visit = VeterinaryVisit(
         dog_id=dog.id,
         source=body.source.value,

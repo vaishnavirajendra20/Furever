@@ -24,7 +24,7 @@ def _network_reachable() -> bool:
     try:
         response = httpx.get("https://nominatim.openstreetmap.org/status", timeout=5.0)
         return response.status_code == 200
-    except httpx.HTTPError:
+    except (httpx.HTTPError, OSError):
         return False
 
 

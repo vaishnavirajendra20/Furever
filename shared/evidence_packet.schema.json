@@ -168,12 +168,10 @@
             }
           ],
           "default": null,
-          "description": "Energy score. Higher means less like any known breed.",
           "title": "Ood Score"
         },
         "possible_mixed_breed": {
           "default": false,
-          "description": "Heuristic, and labelled as one. Set when probability mass spreads across breeds from different groups. Most real dogs are mixed; no public dataset contains them.",
           "title": "Possible Mixed Breed",
           "type": "boolean"
         },
@@ -481,6 +479,116 @@
       "title": "FeatureAgreement",
       "type": "object"
     },
+    "HealthObservation": {
+      "additionalProperties": false,
+      "description": "A bounded visual observation; never a diagnosis or treatment recommendation.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "evidence_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Neutral description of visible evidence; do not name a disease or treatment.",
+          "title": "Evidence Note"
+        },
+        "extent": {
+          "$ref": "#/$defs/ObservationExtent",
+          "default": "unknown"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Plain anatomical region only; not a disease, diagnosis, or prescription.",
+          "title": "Location"
+        },
+        "possible_explanations": {
+          "description": "Non-diagnostic possibilities for triage context, never confirmed causes.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Possible Explanations",
+          "type": "array"
+        },
+        "present": {
+          "title": "Present",
+          "type": "boolean"
+        },
+        "quality_sufficient": {
+          "default": true,
+          "description": "False means the image is inadequate to support this observation.",
+          "title": "Quality Sufficient",
+          "type": "boolean"
+        },
+        "sign": {
+          "$ref": "#/$defs/HealthSign"
+        },
+        "urgency": {
+          "$ref": "#/$defs/HealthUrgency",
+          "default": "not_assessed",
+          "description": "Triage urgency only: not_assessed, routine, soon, or urgent."
+        }
+      },
+      "required": [
+        "sign",
+        "present"
+      ],
+      "title": "HealthObservation",
+      "type": "object"
+    },
+    "HealthSign": {
+      "enum": [
+        "hair_loss",
+        "redness",
+        "crusting",
+        "scaling",
+        "wound",
+        "swelling",
+        "discharge",
+        "eye_change",
+        "ear_change",
+        "visible_parasite",
+        "body_condition_concern",
+        "mobility_posture"
+      ],
+      "title": "HealthSign",
+      "type": "string"
+    },
+    "HealthUrgency": {
+      "enum": [
+        "not_assessed",
+        "routine",
+        "soon",
+        "urgent"
+      ],
+      "title": "HealthUrgency",
+      "type": "string"
+    },
     "ImageQuality": {
       "additionalProperties": false,
       "description": "Stage A output. Populated in Part 2.",
@@ -717,6 +825,16 @@
       "title": "Morphometrics",
       "type": "object"
     },
+    "ObservationExtent": {
+      "enum": [
+        "small",
+        "moderate",
+        "extensive",
+        "unknown"
+      ],
+      "title": "ObservationExtent",
+      "type": "string"
+    },
     "Pose": {
       "additionalProperties": false,
       "description": "Stage F output. Populated in Part 4.",
@@ -899,7 +1017,7 @@
   "$id": "https://ivp.local/schemas/evidence_packet.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The contract between the computer-vision pipeline and the reasoning layer. Version 1.0. Contains no image data by design - see PROJECT_ROADMAP.md section 1.1.",
+  "description": "The contract between the computer-vision pipeline and the reasoning layer. Version 1.1. Contains no image data by design - see PROJECT_ROADMAP.md section 1.1.",
   "properties": {
     "analysis_id": {
       "format": "uuid",
@@ -968,6 +1086,14 @@
       "title": "Feature Agreement",
       "type": "array"
     },
+    "health_observations": {
+      "description": "Visible signs only. Empty means no health sign was recorded.",
+      "items": {
+        "$ref": "#/$defs/HealthObservation"
+      },
+      "title": "Health Observations",
+      "type": "array"
+    },
     "image_quality": {
       "$ref": "#/$defs/ImageQuality"
     },
@@ -994,7 +1120,7 @@
       "default": null
     },
     "schema_version": {
-      "default": "1.0",
+      "default": "1.1",
       "title": "Schema Version",
       "type": "string"
     },

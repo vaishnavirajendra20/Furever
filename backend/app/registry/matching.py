@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from threading import Lock
+from typing import Any, Protocol, cast
 
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
@@ -37,6 +38,12 @@ class IdentificationModelUnavailable(RuntimeError):
     """The machine is missing the local weights needed for production matching."""
 
 
+class _EmbeddingEncoder(Protocol):
+    def forward_features(self, batch: Any) -> Any: ...
+
+    def forward_head(self, features: Any, *, pre_logits: bool = False) -> Any: ...
+
+
 @dataclass(frozen=True)
 class PreparedDogImage:
     crop: Image.Image
@@ -45,7 +52,7 @@ class PreparedDogImage:
 
 _detector: Detector | None = None
 _detector_lock = Lock()
-_encoder: object | None = None
+_encoder: _EmbeddingEncoder | None = None
 _encoder_device: str | None = None
 _encoder_lock = Lock()
 
@@ -92,7 +99,7 @@ def prepare_dog_image(image: Image.Image) -> PreparedDogImage:
     return PreparedDogImage(crop=rgb.crop(used.to_pixels()), dog_confidence=round(best.score, 4))
 
 
-def _load_encoder() -> tuple[object, str]:
+def _load_encoder() -> tuple[_EmbeddingEncoder, str]:
     global _encoder, _encoder_device
     if _encoder is not None and _encoder_device is not None:
         return _encoder, _encoder_device
@@ -120,9 +127,10 @@ def _load_encoder() -> tuple[object, str]:
         )
         model.load_state_dict(checkpoint_data["state_dict"])
         model.to(device).eval()
-        _encoder = model
+        encoder = cast(_EmbeddingEncoder, model)
+        _encoder = encoder
         _encoder_device = device
-        return model, device
+        return encoder, device
 
 
 def _deep_embedding(image: Image.Image) -> list[float]:
@@ -150,9 +158,16 @@ def _deep_embedding(image: Image.Image) -> list[float]:
 def _classical_embedding(image: Image.Image) -> list[float]:
     """Deterministic fallback used only when the neural checkpoint is unavailable."""
     resized = image.convert("RGB").resize((16, 16))
-    pixels = list(resized.getdata())
+    pixels = [
+        cast(tuple[int, int, int], resized.getpixel((x, y)))
+        for y in range(16)
+        for x in range(16)
+    ]
     values = [p[channel] / 255.0 for channel in range(3) for p in pixels]
-    values.extend(p / 255.0 for p in resized.convert("L").filter(ImageFilter.FIND_EDGES).getdata())
+    edges = resized.convert("L").filter(ImageFilter.FIND_EDGES)
+    values.extend(
+        cast(int, edges.getpixel((x, y))) / 255.0 for y in range(16) for x in range(16)
+    )
     return [round(v, 4) for v in values]
 
 

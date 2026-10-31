@@ -8,6 +8,7 @@ actionable language and a shareable summary that contains no source-photo URL or
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
@@ -102,8 +103,8 @@ def _observation_rank(observation: Any) -> int:
 
 def build_care_summary(
     dog: Any,
-    observations: list[Any],
-    sightings: list[Any],
+    observations: Sequence[Any],
+    sightings: Sequence[Any],
 ) -> dict[str, Any]:
     """Build a shareable, non-diagnostic care summary without precise location data."""
 
@@ -137,7 +138,7 @@ def build_care_summary(
     public_code = getattr(dog, "public_code", "unknown")
     location_line = f"Last reported area: {location['label']} ({location['precision']})" if location else "Last reported area: withheld"
     observation_lines = [
-        f"- {record['sign'].replace('_', ' ')}: {record['urgency']} ({record['verification_status']})"
+        f"- {str(record['sign']).replace('_', ' ')}: {record['urgency']} ({record['verification_status']})"
         for record in records
         if record["present"]
     ] or ["- No active visible health concern is recorded."]
