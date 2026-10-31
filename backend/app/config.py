@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / "uploads"
     session_ttl_seconds: int = 3600
     max_upload_bytes: int = 15 * 1024 * 1024
+    # Registry reference/evidence photos are durable and must never share the ephemeral
+    # analysis-session root. Deployments should point this at persistent storage.
+    registry_media_dir: Path = REPO_ROOT / "registry_media"
+    registry_media_orphan_ttl_seconds: int = 24 * 3600
     # Durable storage for preserved veterinary documents (Task 2.3). Unlike data_dir, this
     # is never swept: a visit document is part of the dog's medical record.
     documents_dir: Path = REPO_ROOT / "documents"

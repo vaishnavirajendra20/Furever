@@ -8,9 +8,9 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
 - **Current part:** Part 2 — Photo ingestion, permanent media, and privacy rules
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 2 is the next active implementation because registry photos were previously stored under temporary `uploads` and disappeared after cleanup. Final human release verification is deferred until after Part 24.
-- **Last completed part:** Part 1 — Product contract and street-dog data model (baseline equivalent of old Parts 1–2)
-- **Next action:** separate durable registry reference/evidence media from ephemeral analysis-session storage, repair the serving path, and add restart/sweeper/photo-load tests. Do not commit unless explicitly requested by the user.
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Part 2 is complete; final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 2 — Photo ingestion, permanent media, and privacy rules
+- **Next action:** begin Part 3 — Dog detection and non-dog rejection. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ## Part completion ledger
@@ -18,7 +18,7 @@ Commit or push only when the user explicitly authorizes it.
 | Part | Name | Status | Commit | Notes |
 |---:|---|---|---|---|
 | 1 | Product contract and street-dog data model | Baseline complete | Historical old Parts 1–2 | Product vocabulary, registry entities, provenance, privacy precision, legacy bridge, role boundaries, architecture contract, and integrity rules exist. |
-| 2 | Photo ingestion, permanent media, and privacy rules | **Active / hardening required** | — | Anonymous intake and metadata-safe uploads exist, but registry photos were stored in temporary `uploads`; implement durable media separation, retention, repair, and photo-load verification. |
+| 2 | Photo ingestion, permanent media, and privacy rules | **Complete** | — | Registry media now uses a separate durable root and atomic metadata-free PNG storage; legacy repair, orphan cleanup, safe serving, restart/sweeper, missing-file, path-traversal, backup/restore, and privacy tests are present. |
 | 3 | Dog detection and non-dog rejection | Baseline implemented; validation pending | Historical old Parts 3–4/6 | RT-DETR subject validation, crop quality, explicit not-a-dog/multiple-dog/uncertain outcomes exist; expand held-out rejection measurements. |
 | 4 | Re-identification, multiple references, and calibration | Baseline implemented; calibration pending | Historical old Parts 4/6 | ConvNeXt dog-crop descriptor, flip augmentation, per-dog best reference, thresholds, and abstention exist; add multi-photographer benchmark/calibration. |
 | 5 | Human confirmation, conflicts, and identity confidence | Baseline complete | Historical old Part 5 | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer roles, and confidence language exist. |
@@ -273,14 +273,33 @@ Commit or push only when the user explicitly authorizes it.
 - **Safety:** Matching is advisory only, never silently attaches a sighting, and breed metadata is not used as identity evidence. Multiple reference photos are reduced to the best score per registry dog.
 - **Verification:** Added deterministic descriptor/similarity tests and ran `git diff --check`. Full tests and benchmark remain pending because this host has no installed Python runtime.
 
-## Part 2 working record
+## Part 1 historical working record
 
 - **Deliverables:** Added independent `contributors`, `registry_dogs`, aliases, approximate-location sightings, reference photos, care events, provenance/verification fields, and a one-to-one `registry_dog_legacy_links` bridge for existing private-dog records.
 - **Safety and integrity:** Registry writes resolve an internal server-side UUID through `app.registry.repository`; unknown identities are rejected. Public codes are unique, legacy links are one-to-one, location precision is constrained by the schema contract, and records retain source/verification timestamps.
 - **Migration:** Added registry revision `d1f4a8c2e6b0` and merge revision `f2b6d0a4c8e1` so the existing mood branch and registry branch converge at one Alembic head.
 - **Verification:** `tests/test_registry_models.py` — **6 passed**; protected suite — **126 passed, 537 deselected**; registry-focused Ruff checks passed; `git diff --check` passed; fresh `alembic upgrade head` and `alembic downgrade e5a7c3d9f1b4` passed. Temporary migration database was removed.
-- **Completion:** Part 2 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
+- **Completion:** Historical registry data-model acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
 - **Last updated:** 2026-10-29
+
+## Part 2 durable-media completion record — 2026-10-31
+
+- **Implementation:** Added `RegistryMediaStore` with a dedicated configurable
+  `registry_media_dir`, generated UUID-based keys, path-traversal rejection, atomic writes,
+  metadata-free PNG rewriting, exact canonical SHA-256 preservation, safe deletion, and
+  age-gated orphan cleanup.
+- **Integration:** Registry sighting intake now stores photos under durable `references/`
+  media after the database photo row is created. Public serving validates the stored key and
+  returns a clear `photo_unavailable` response for missing media. The analysis session store
+  remains rooted at ephemeral `data_dir`, so its sweeper cannot reach registry media.
+- **Repair and operations:** Added `backend/scripts/repair_registry_media.py` for dry-run
+  audit, legacy `uploads/registry/*` migration, missing-file reporting, and reviewed orphan
+  cleanup. Documented persistent-root configuration and database/media backup pairing.
+- **Verification:** Part 2 focused suite — **29 passed**, including restart/load, metadata
+  stripping, path traversal, missing/orphan handling, session-sweeper isolation, and
+  backup/restore checks. `git diff --check` passed.
+- **Completion:** Part 2 acceptance criteria are met. Changes remain uncommitted because the
+  user explicitly asked not to commit without approval.
 
 ## Part 5 working record
 

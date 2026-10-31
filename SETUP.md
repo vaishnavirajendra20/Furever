@@ -41,6 +41,8 @@ Parts 2 and 3 add these settings — set them in `.env` for any non-development 
 | `IVP_AUTH_TOKEN_SECRET` | signs the bearer tokens issued at dog login (Task 2.1). The committed default (`dev-insecure-secret-change-me`) is for development only — a real deployment **must** set a secret, or tokens are forgeable. |
 | `IVP_DATABASE_URL` | defaults to `sqlite:///<repo>/ivp.db`. |
 | `documents_dir` | durable storage for preserved veterinary visit documents (Task 2.3) — never swept, unlike `uploads/`. |
+| `IVP_REGISTRY_MEDIA_DIR` | durable registry reference/evidence photos — keep this on persistent storage and separate from `IVP_DATA_DIR`. |
+| `IVP_REGISTRY_MEDIA_ORPHAN_TTL_SECONDS` | age before an unreferenced durable registry photo may be removed by the repair/cleanup command (default: 86400). |
 | `IVP_TRIAGE_LLM_MODEL` | `qwen2.5:3b-instruct-q4_K_M` — the model Part 9's symptom conversation actually uses. |
 | `IVP_EMBEDDING_MODEL` | `nomic-embed-text` — semantic retrieval over the condition knowledge base. |
 | `breed_checkpoint_path` | `models/breed_classifier/convnext_tiny_finetuned.pt` — the trained classifier checkpoint. |

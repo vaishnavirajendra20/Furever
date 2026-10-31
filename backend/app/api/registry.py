@@ -7,7 +7,6 @@ import io
 import json
 import secrets
 from datetime import datetime
-from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
@@ -63,9 +62,11 @@ from app.registry.schemas import (
     RegistryHealthObservationCreate,
     SplitCreate,
 )
+from app.registry.storage import RegistryMediaError, RegistryMediaStore
 from app.visits.models import VeterinaryVisit
 
 router = APIRouter(prefix="/registry", tags=["registry"])
+registry_media_store = RegistryMediaStore()
 
 
 def _problem(code: str, message: str, code_status: int = 422) -> HTTPException:
@@ -478,14 +479,17 @@ async def create_sighting(
             longitude_approx=round(longitude, 2) if longitude is not None else None,
             location_precision="neighborhood", notes=notes, verification_status="pending",
         )
-        key = f"registry/{sighting.id}.png"
-        path = Path(settings.data_dir) / key
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(canonical.getvalue())
-        photo = DogPhoto(dog_id=dog.id, sighting_id=sighting.id, storage_key=key, sha256=digest,
+        photo = DogPhoto(dog_id=dog.id, sighting_id=sighting.id, storage_key="pending", sha256=digest,
                          embedding_json=serialise(query),
                          source="community_upload", verification_status="pending", created_at=utc_now())
         db.add(photo)
+        db.flush()
+        try:
+            key, stored_digest = registry_media_store.save(photo.id, canonical.getvalue())
+        except RegistryMediaError as exc:
+            raise _problem("media_store_failed", str(exc), 500) from exc
+        photo.storage_key = key
+        photo.sha256 = stored_digest
         db.commit()
         return {"state": "pending", "dog_id": str(dog.id), "public_code": dog.public_code,
                 "sighting_id": str(sighting.id), "photo_id": str(photo.id),
@@ -539,17 +543,22 @@ async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5
 @router.get("/photos/{photo_id}")
 async def registry_photo(photo_id: UUID) -> FileResponse:
     """Serve the privacy-clean registry reference image for a public passport."""
-    settings = get_settings()
     db = SessionLocal()
     try:
         photo = db.get(DogPhoto, photo_id)
         if photo is None:
             raise _problem("photo_not_found", "That registry photo could not be found.", 404)
-        root = Path(settings.data_dir).resolve()
-        path = (root / photo.storage_key).resolve()
-        if root not in path.parents or not path.is_file():
-            raise _problem("photo_not_found", "That registry photo is no longer available.", 404)
-        return FileResponse(path, media_type="image/png")
+        try:
+            path = registry_media_store.path_for(photo.storage_key)
+        except RegistryMediaError as exc:
+            raise _problem("photo_unavailable", "That registry photo is unavailable.", 404) from exc
+        if not path.is_file():
+            raise _problem("photo_unavailable", "That registry photo is no longer available.", 404)
+        return FileResponse(
+            path,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
     finally:
         db.close()
 

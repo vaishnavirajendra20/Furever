@@ -303,7 +303,7 @@ Calibration lives in `backend/scripts/calibrate_thresholds.py` and writes
 emitted for a `good` fixture — a warning that fires on everything teaches users to ignore
 all of them.
 
-## 9. Ephemeral storage
+## 9. Media storage and retention
 
 `uploads/<analysis_id>/` holds `working.png` and `analysis.png` for one session. Paths derive
 from a UUID, never from a client-supplied filename, so no traversal surface exists.
@@ -311,6 +311,17 @@ from a UUID, never from a client-supplied filename, so no traversal surface exis
 Deletion happens three ways: the user's explicit control, the TTL sweeper running in the
 background, and a sweep at startup (a crash must not leave sessions behind — "ephemeral" has
 to survive process death to mean anything).
+
+Registry reference and evidence photos are different data. They live under
+`registry_media/references/<photo-uuid>.png` (configurable with `IVP_REGISTRY_MEDIA_DIR`),
+never under `uploads/`, and are written atomically as metadata-free PNGs. The analysis
+sweeper only walks the session root, so it cannot delete registry media. Public photo serving
+revalidates the generated key and returns an explicit unavailable response if the file is
+missing; it never serves a caller-supplied path. Use
+`backend/scripts/repair_registry_media.py` to audit/migrate legacy `uploads/registry/*`
+records and, after review, remove old unreferenced durable files. Backups must include the
+durable registry-media directory and the database together; restore is valid only when both
+are restored as a pair.
 
 ## 10. Conventions
 

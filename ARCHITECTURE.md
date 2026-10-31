@@ -247,6 +247,7 @@ Vite dev proxy  ->  FastAPI (8000)
                      +-- (Part 3) RapidOCR, CPU, on the uploaded document's bytes
 ```
 
-Uploaded images are ephemeral (`data_dir`, TTL-swept); preserved veterinary documents live
-in the durable `documents_dir` (never swept). Both derive paths from UUIDs, never from
+Analysis images are ephemeral (`data_dir`, TTL-swept); registry reference/evidence photos
+live in the separate durable `registry_media_dir`, and preserved veterinary documents live
+in the durable `documents_dir` (neither durable root is swept). All derive paths from UUIDs, never from
 client filenames.
