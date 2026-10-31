@@ -348,6 +348,12 @@ Commit or push only when the user explicitly authorizes it.
 
 ## Part 5 working record
 
+- **Hardening update — 2026-11-01:** Decision, merge, and split HTTP mutations now require an
+  authenticated contributor account and overwrite any caller-supplied reviewer ID with the
+  authenticated account ID. This closes reviewer impersonation through the API.
+- **Verification:** Registry API compilation and `git diff --check` passed. Full Part 5 pytest
+  execution remains required on an environment with the project development dependencies.
+
 - **Deliverables:** Added side-by-side candidate comparison data with reference photo, aliases, distinguishing marks, score, and plain-language confidence; added explicit confirm/reject/new-dog/conflict decisions; and added contributor, volunteer, veterinarian, and administrator reviewer-role contracts.
 - **Safety and correction workflow:** Automatic matches remain advisory. Confirmation is required before reassignment; a rejection never deletes evidence. Conflicting confirmations are recorded as `flag_conflict` and do not overwrite the earlier confirmed identity.
 - **Merge/split workflow:** Dog merges use a reversible, audited redirect instead of destructive record movement. A split reverses the redirect and records a second audit event.

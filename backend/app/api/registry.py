@@ -623,12 +623,18 @@ async def compare_match_candidates(photo_id: UUID, top_k: int = 5) -> dict:
 
 
 @router.post("/photos/{photo_id}/decision", status_code=status.HTTP_201_CREATED)
-async def decide_match(photo_id: UUID, payload: MatchDecisionCreate = Body(...)) -> dict:
+async def decide_match(
+    photo_id: UUID,
+    payload: MatchDecisionCreate = Body(...),
+    reviewer: Dog = Depends(get_current_dog),
+) -> dict:
     """Record an explicit human decision; conflicting confirmations are held for review."""
     db = SessionLocal()
     try:
         try:
-            decision, conflict = record_match_decision(db, photo_id=photo_id, **payload.model_dump())
+            values = payload.model_dump()
+            values["reviewer_id"] = reviewer.id
+            decision, conflict = record_match_decision(db, photo_id=photo_id, **values)
         except ValueError as exc:
             raise _problem("invalid_match_decision", str(exc), 404 if "does not exist" in str(exc) else 422) from exc
         db.commit()
@@ -646,11 +652,15 @@ async def decide_match(photo_id: UUID, payload: MatchDecisionCreate = Body(...))
 
 
 @router.post("/dogs/merge")
-async def merge_dogs(payload: MergeCreate = Body(...)) -> dict:
+async def merge_dogs(
+    payload: MergeCreate = Body(...), reviewer: Dog = Depends(get_current_dog)
+) -> dict:
     db = SessionLocal()
     try:
         try:
-            target = merge_registry_dog(db, **payload.model_dump())
+            values = payload.model_dump()
+            values["reviewer_id"] = reviewer.id
+            target = merge_registry_dog(db, **values)
         except ValueError as exc:
             raise _problem("invalid_merge", str(exc)) from exc
         db.commit()
@@ -660,11 +670,15 @@ async def merge_dogs(payload: MergeCreate = Body(...)) -> dict:
 
 
 @router.post("/dogs/split")
-async def split_dog(payload: SplitCreate = Body(...)) -> dict:
+async def split_dog(
+    payload: SplitCreate = Body(...), reviewer: Dog = Depends(get_current_dog)
+) -> dict:
     db = SessionLocal()
     try:
         try:
-            dog = split_registry_dog(db, **payload.model_dump())
+            values = payload.model_dump()
+            values["reviewer_id"] = reviewer.id
+            dog = split_registry_dog(db, **values)
         except ValueError as exc:
             raise _problem("invalid_split", str(exc)) from exc
         db.commit()
