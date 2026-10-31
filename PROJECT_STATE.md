@@ -18,6 +18,10 @@ Commit or push only when the user explicitly authorizes it.
 - Extended `backend/scripts/benchmark_registry_matching.py` so manifests require photographer
   provenance, every query dog has a reference, and at least two photographers are represented.
 - Added explicit known-query abstention/rejection metrics and an optional threshold/margin sweep.
+- Added descriptor-version storage and migration `b8c9d0e1f2a3`; production ranking now ignores
+  incompatible or legacy vectors, and new registry photos record `ENCODER_VERSION`.
+- Added benchmark latency (mean/p95), explicit `dog_id: null` new-dog queries, and new-dog
+  rejection-rate reporting.
 - Verification: Python compilation and `git diff --check` passed. Focused pytest verification is
   pending because pytest is not installed in the current host environment. No benchmark metrics
   were fabricated because no approved image manifest is present.

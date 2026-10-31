@@ -4,6 +4,8 @@ Manifest format (JSONL): one image per line::
 
     {"image": "photos/dog-a-1.jpg", "dog_id": "dog-a", "photographer": "p1", "split": "query"}
 
+Unknown/new-dog queries use ``"dog_id": null`` and are reported separately as rejection rate.
+
 Reference rows use ``split=reference``.  Queries are compared with every reference,
 then reduced to one best score per dog, matching the production search behavior.
 No manifest means no benchmark: this script never invents labels or metrics.
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from time import perf_counter
 from pathlib import Path
 from statistics import mean
 
@@ -39,7 +42,9 @@ def load_manifest(path: Path) -> list[dict]:
     if not any(row["split"] == "query" for row in rows):
         raise ValueError("manifest has no query rows")
     reference_dogs = {row["dog_id"] for row in rows if row["split"] == "reference"}
-    query_dogs = {row["dog_id"] for row in rows if row["split"] == "query"}
+    query_dogs = {
+        row["dog_id"] for row in rows if row["split"] == "query" and row["dog_id"] is not None
+    }
     missing = sorted(query_dogs - reference_dogs)
     if missing:
         raise ValueError(f"query dogs without references: {', '.join(missing)}")
@@ -56,9 +61,11 @@ def evaluate(rows: list[dict], root: Path, threshold: float, margin: float) -> d
                 references.append((row["dog_id"], embedding(image.copy())))
 
     results = []
+    timings_ms = []
     for row in rows:
         if row["split"] != "query":
             continue
+        started = perf_counter()
         with Image.open(root / row["image"]) as image:
             query = embedding(image.copy())
         best_by_dog: dict[str, float] = {}
@@ -79,23 +86,29 @@ def evaluate(rows: list[dict], root: Path, threshold: float, margin: float) -> d
                 "accepted": accepted,
             }
         )
+        timings_ms.append((perf_counter() - started) * 1000)
 
-    known = [item for item in results if item["dog_id"] in item["top5"]]
+    known = [item for item in results if item["dog_id"] is not None]
+    known_in_top5 = [item for item in known if item["dog_id"] in item["top5"]]
     accepted_known = [item for item in results if item["accepted"] and item["dog_id"] == item["top1"]]
     false_matches = [item for item in results if item["accepted"] and item["dog_id"] != item["top1"]]
-    rejected_known = [item for item in results if not item["accepted"] and item["dog_id"] in item["top5"]]
+    rejected_known = [item for item in known if not item["accepted"] and item["dog_id"] in item["top5"]]
+    unknown = [item for item in results if item["dog_id"] is None]
+    unknown_rejected = [item for item in unknown if not item["accepted"]]
     return {
         "queries": len(results),
-        "rank1_accuracy": round(sum(item["top1"] == item["dog_id"] for item in results) / len(results), 4),
-        "rank5_accuracy": round(len(known) / len(results), 4),
+        "rank1_accuracy": round(sum(item["top1"] == item["dog_id"] for item in known) / len(known), 4) if known else 0.0,
+        "rank5_accuracy": round(len(known_in_top5) / len(known), 4) if known else 0.0,
         "accepted_correct": len(accepted_known),
         "false_matches": len(false_matches),
         "abstentions": sum(not item["accepted"] for item in results),
-        "known_rejection_rate": round(
-            sum(not item["accepted"] for item in results) / len(results), 4
-        ),
+        "known_rejection_rate": round(len(rejected_known) / len(known), 4) if known else 0.0,
         "known_retrieval_abstentions": len(rejected_known),
+        "new_dog_queries": len(unknown),
+        "new_dog_rejection_rate": round(len(unknown_rejected) / len(unknown), 4) if unknown else 0.0,
         "mean_top_score": round(mean(item["top_score"] for item in results), 4),
+        "mean_query_latency_ms": round(mean(timings_ms), 3),
+        "p95_query_latency_ms": round(sorted(timings_ms)[max(0, int(len(timings_ms) * 0.95) - 1)], 3),
         "threshold": threshold,
         "margin": margin,
         "results": results,

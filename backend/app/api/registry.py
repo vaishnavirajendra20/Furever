@@ -25,6 +25,7 @@ from app.registry.escalation import build_care_summary, escalation_policy
 from app.registry.matching import (
     MATCH_MARGIN,
     MATCH_THRESHOLD,
+    ENCODER_VERSION,
     DogImageRejected,
     IdentificationModelUnavailable,
     prepare_dog_image,
@@ -92,6 +93,8 @@ def _rank_matches(db, query: list[float], top_k: int = 5, exclude_photo_id: UUID
         except (TypeError, json.JSONDecodeError):
             continue
         score = similarity(query, stored)
+        if photo.descriptor_version != ENCODER_VERSION:
+            continue
         if photo.dog_id not in best or score > best[photo.dog_id][0]:
             best[photo.dog_id] = (score, photo)
     ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)[: max(1, min(top_k, 10))]
@@ -481,6 +484,7 @@ async def create_sighting(
         )
         photo = DogPhoto(dog_id=dog.id, sighting_id=sighting.id, storage_key="pending", sha256=digest,
                          embedding_json=serialise(query),
+                         descriptor_version=ENCODER_VERSION,
                          source="community_upload", verification_status="pending", created_at=utc_now())
         db.add(photo)
         db.flush()
@@ -528,6 +532,7 @@ async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5
             "state": state,
             "threshold": MATCH_THRESHOLD,
             "margin": MATCH_MARGIN,
+            "descriptor_version": ENCODER_VERSION,
             "dog_confidence": dog_confidence,
             "candidates": candidates if state != "new_or_uncertain" else [],
             "message": {
