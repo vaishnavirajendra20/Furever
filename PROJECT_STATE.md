@@ -7,9 +7,9 @@ part so the current position and completed work travel with the repository to ev
 
 - **Active plan:** `PROJECT_PLAN.md` (3 phases, 18 parts)
 - **Current part:** Part 18 — Final release and competition package
-- **Status:** Parts 13–17 are implemented and internally verified; Phase 3 is in progress. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
+- **Status:** Parts 13–18 release artifacts are implemented; final target-machine verification and reviewer sign-off remain pending. Part 9 remains conservatively abstaining until an approved labelled health dataset and measured checkpoint exist.
 - **Last completed part:** Part 17 — Accessibility, UX polish, and competition presentation
-- **Next action:** begin Part 18; commit only when explicitly requested by the user.
+- **Next action:** run the Part 18 release checklist on the target machine; commit only when explicitly requested by the user.
 - **Last updated:** 2026-10-31
 
 ## Part completion ledger
@@ -33,7 +33,7 @@ part so the current position and completed work travel with the repository to ev
 | 15 | Performance, offline resilience, and deployment | Complete | Uncommitted — awaiting explicit user approval | Bounded request metrics, retry/offline UX, browser photo compression, backup/restore tooling, performance budget, clean deployment rehearsal, and operations documentation are complete. Hardware-dependent photo-match/chat latency remains an explicitly unclaimed measurement. |
 | 16 | Evaluation, field pilot, and safety sign-off | Complete | Uncommitted — awaiting explicit user approval | Evaluation protocol, anonymized manifest schema, scorecard runner, error taxonomy, red-team replay, safety checklist, known limitations, and remediation list are complete. External photographer/vet-rescue replay remains required before real-world claims. |
 | 17 | Accessibility, UX polish, and competition presentation | Complete | Uncommitted — awaiting explicit user approval | Four-step registry journey, keyboard skip navigation, accessible labels/live states, mobile-first capture polish, demo script, judge FAQ, safety one-pager, architecture diagram, synthetic demo profiles, accessibility checklist, and visual capture plan are complete. |
-| 18 | Final release and competition package | Not started | — | |
+| 18 | Final release and competition package | Implementation complete; verification pending | — | Added release checklist, final demo script, submission description, technical appendix, and refreshed README. Target-machine regression, clean-install rehearsal, accessibility/mobile pass, and reviewer sign-off remain open. |
 
 ## Durable decisions and constraints
 
@@ -195,6 +195,20 @@ part so the current position and completed work travel with the repository to ev
   target machine.
 - **Completion:** Part 17 implementation and presentation artifacts are complete in the
   working tree. No commit or push was made, consistent with the user's instruction.
+
+## Part 18 working record — 2026-10-31
+
+- **Release artifacts:** Added `docs/part18_release_checklist.md`,
+  `docs/part18_final_demo_script.md`, `docs/part18_submission_description.md`, and
+  `docs/part18_technical_appendix.md`.
+- **Documentation repair:** Updated `README.md` so the product description, status, and
+  plan references match the shared street-dog registry implemented in Parts 1–17.
+- **Verification boundary:** The checklist explicitly keeps target-machine regression,
+  clean-install rehearsal, accessibility/mobile review, license review, and external
+  photographer/vet-rescue review open until they are actually run. No unsupported release,
+  field-accuracy, or medical-performance claim was added.
+- **Completion:** Part 18 implementation artifacts are complete in the working tree; final
+  release verification and reviewer sign-off are pending. No commit was created.
 
 ## Cleanup audit — 2026-10-30
 

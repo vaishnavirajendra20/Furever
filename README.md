@@ -1,9 +1,8 @@
-# AI-Assisted Dog Identification & Veterinary Support
+# Furever — Shared Street-Dog Care Registry
 
-Upload a photo of a dog and get a breed identification from a computer-vision pipeline, an
-independent verification from a locally-run LLM, an adaptive conversation about the dog's
-condition, a risk assessment, and nearby veterinary clinics when professional care may be
-needed.
+Upload a street-dog photo, find or register a reviewable identity, preserve shared care
+history, record cautious visible observations, and escalate serious cases to professional
+support.
 
 **This is decision support, not a diagnosis, and not a substitute for a veterinarian.**
 
@@ -14,9 +13,9 @@ needed.
 
 ## Status
 
-**Track A (identification, Parts 1-7): Parts 1-3 complete, Part 4 deferred (code-complete,
-see `PROJECT_STATE.md` §3.2), Part 5's breed dataset and evaluation harness built. Part 6
-(train the breed classifier) is next - no breed identification yet.**
+**Release status:** Parts 1–17 are implemented and internally verified; Part 18 release
+artifacts are complete in the working tree. See `PROJECT_STATE.md` for the authoritative
+status and `docs/part18_release_checklist.md` before publishing.
 
 **Track B (understanding & vet help, Parts 8-10), built in parallel against mock Evidence
 Packets ahead of Track A finishing: Part 9 (conversational triage) and Part 10 (vet
@@ -34,8 +33,7 @@ choice of mock breed results until Track A's classifier is ready to plug in for 
 Measured on 45 labelled COCO photographs: dog/not-dog precision 1.000, recall 1.000, mean
 mask IoU 0.870, ~0.25 s per photo. See `docs/part3_measurements.md`.
 
-See `PROJECT_ROADMAP.md` for the full plan and `PROJECT_STATE.md` for current progress -
-it is updated far more often than this file and is the authoritative source of truth.
+See `PROJECT_PLAN.md` and `PROJECT_STATE.md` for the full plan and current progress.
 
 ---
 
