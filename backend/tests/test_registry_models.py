@@ -191,6 +191,39 @@ def test_conflicting_confirmation_is_held_without_reassignment() -> None:
         assert photo.dog_id == first.id
 
 
+def test_registry_decisions_cannot_bypass_reviewer_role() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        dog = create_registry_dog(session, public_code="FUR-ROLE-DOG")
+        photo = DogPhoto(
+            dog_id=dog.id,
+            storage_key="registry/role.png",
+            sha256="role-hash",
+            embedding_json="[1.0]",
+            created_at=datetime.now(UTC),
+        )
+        session.add(photo)
+        session.flush()
+        with pytest.raises(ValueError, match="not authorized"):
+            record_match_decision(
+                session,
+                photo_id=photo.id,
+                candidate_dog_id=dog.id,
+                decision="confirm",
+                reviewer_role="unknown",
+            )
+        with pytest.raises(ValueError, match="not authorized"):
+            merge_registry_dog(
+                session,
+                source_dog_id=dog.id,
+                target_dog_id=create_registry_dog(session, public_code="FUR-ROLE-TARGET").id,
+                reviewer_role="contributor",
+                reviewer_id=None,
+                reason="not authorized",
+            )
+
+
 def test_merge_and_split_are_reversible_and_audited() -> None:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)

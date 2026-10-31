@@ -21,7 +21,7 @@ Commit or push only when the user explicitly authorizes it.
 | 2 | Photo ingestion, permanent media, and privacy rules | **Complete** | — | Registry media now uses a separate durable root and atomic metadata-free PNG storage; legacy repair, orphan cleanup, safe serving, restart/sweeper, missing-file, path-traversal, backup/restore, and privacy tests are present. |
 | 3 | Dog detection and non-dog rejection | **Complete** | — | RT-DETR subject validation, explicit rejection codes, multi-dog subject selection, registry crop-quality gate, held-out fixture evaluation, and recovery guidance are verified. |
 | 4 | Re-identification, multiple references, and calibration | In progress | — | Baseline is present; added a reproducible manifest-based benchmark runner. Approved multi-photographer images and measured calibration are still pending. |
-| 5 | Human confirmation, conflicts, and identity confidence | Baseline complete | Historical old Part 5 | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer roles, and confidence language exist. |
+| 5 | Human confirmation, conflicts, and identity confidence | Complete | — | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer authorization, reviewer roles, and confidence language are implemented. |
 | 6 | Care passport, sightings, and shared history UI | Baseline complete; depends on Part 2 media fix | Historical old Part 6 | Registry search, public passport, gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke exist. |
 | 7 | Visible-health taxonomy and evidence schema | Baseline complete | Historical old Part 7 | Observation-only health contract, Evidence Packet extension, quality/confidence rules, and prohibited-output rules exist. |
 | 8 | Health dataset, annotation, and quality pipeline | Baseline complete; approved image set absent | Historical old Part 8 | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, and tooling exist; no fabricated model metric is allowed. |
@@ -326,6 +326,7 @@ Commit or push only when the user explicitly authorizes it.
 - **Audit trail:** Every decision, conflict, merge, and split creates an append-only event with a hash chained to the prior event, reviewer role, reason, source/target identity, and timestamp.
 - **Migration:** Added revision `e8f1b2c3d4a5` with SQLite-safe batch alteration for merge redirects, decision records, and audit records.
 - **Verification:** Registry/re-identification tests — **11 passed**; protected safety suite — **126 passed, 542 deselected**; targeted Ruff checks — **all passed**; `git diff --check` — passed; fresh migration `upgrade head` and `downgrade c7e4a1b2d3f0` — passed; temporary migration database removed.
+- **Hardening:** Repository-level reviewer-role checks now protect match decisions and merge/split actions even when called outside the HTTP API.
 - **Completion:** Part 5 acceptance criteria are met. Changes remain uncommitted because the user explicitly asked not to commit without approval.
 - **Last updated:** 2026-10-29
 

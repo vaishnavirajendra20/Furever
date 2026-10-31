@@ -31,6 +31,15 @@ from app.schemas.evidence import HealthObservation
 from app.veterinarians.models import Veterinarian
 
 
+_MATCH_REVIEWER_ROLES = {"contributor", "volunteer", "veterinarian", "administrator"}
+_MERGE_REVIEWER_ROLES = {"volunteer", "veterinarian", "administrator"}
+
+
+def _require_reviewer_role(role: str, allowed: set[str]) -> None:
+    if role not in allowed:
+        raise ValueError("reviewer role is not authorized for this registry action")
+
+
 def utc_now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
@@ -121,6 +130,7 @@ def record_match_decision(
     visible_marks: str | None = None,
     notes: str | None = None,
 ) -> tuple[MatchDecision, bool]:
+    _require_reviewer_role(reviewer_role, _MATCH_REVIEWER_ROLES)
     photo = db.get(DogPhoto, photo_id)
     if photo is None:
         raise ValueError("registry photo does not exist")
@@ -185,6 +195,7 @@ def merge_registry_dog(
     reviewer_id: uuid.UUID | None,
     reason: str,
 ) -> RegistryDog:
+    _require_reviewer_role(reviewer_role, _MERGE_REVIEWER_ROLES)
     source = canonical_registry_dog(db, source_dog_id)
     target = canonical_registry_dog(db, target_dog_id)
     if source.id == target.id:
@@ -212,6 +223,7 @@ def split_registry_dog(
     reviewer_id: uuid.UUID | None,
     reason: str,
 ) -> RegistryDog:
+    _require_reviewer_role(reviewer_role, _MERGE_REVIEWER_ROLES)
     dog = require_registry_dog(db, dog_id)
     if dog.merged_into_dog_id is None:
         raise ValueError("dog has no active merge to reverse")
