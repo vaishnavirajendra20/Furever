@@ -20,7 +20,7 @@ Commit or push only when the user explicitly authorizes it.
 | 1 | Product contract and street-dog data model | Baseline complete | Historical old Parts 1–2 | Product vocabulary, registry entities, provenance, privacy precision, legacy bridge, role boundaries, architecture contract, and integrity rules exist. |
 | 2 | Photo ingestion, permanent media, and privacy rules | **Complete** | — | Registry media now uses a separate durable root and atomic metadata-free PNG storage; legacy repair, orphan cleanup, safe serving, restart/sweeper, missing-file, path-traversal, backup/restore, and privacy tests are present. |
 | 3 | Dog detection and non-dog rejection | **Complete** | — | RT-DETR subject validation, explicit rejection codes, multi-dog subject selection, registry crop-quality gate, held-out fixture evaluation, and recovery guidance are verified. |
-| 4 | Re-identification, multiple references, and calibration | Baseline implemented; calibration pending | Historical old Parts 4/6 | ConvNeXt dog-crop descriptor, flip augmentation, per-dog best reference, thresholds, and abstention exist; add multi-photographer benchmark/calibration. |
+| 4 | Re-identification, multiple references, and calibration | In progress | — | Baseline is present; added a reproducible manifest-based benchmark runner. Approved multi-photographer images and measured calibration are still pending. |
 | 5 | Human confirmation, conflicts, and identity confidence | Baseline complete | Historical old Part 5 | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer roles, and confidence language exist. |
 | 6 | Care passport, sightings, and shared history UI | Baseline complete; depends on Part 2 media fix | Historical old Part 6 | Registry search, public passport, gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke exist. |
 | 7 | Visible-health taxonomy and evidence schema | Baseline complete | Historical old Part 7 | Observation-only health contract, Evidence Packet extension, quality/confidence rules, and prohibited-output rules exist. |
@@ -288,7 +288,7 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Deliverables:** Added a fixed, reproducible visual descriptor, persisted photo embeddings with an Alembic migration, per-dog best-reference ranking, `/registry/match`, top-k candidate output, and explicit `new_or_uncertain` abstention.
 - **Safety:** Matching is advisory only, never silently attaches a sighting, and breed metadata is not used as identity evidence. Multiple reference photos are reduced to the best score per registry dog.
-- **Verification:** Added deterministic descriptor/similarity tests and ran `git diff --check`. Full tests and benchmark remain pending because this host has no installed Python runtime.
+- **Verification:** Added deterministic descriptor/similarity tests and a manifest-based benchmark runner. Benchmark execution remains pending until an approved multi-photographer manifest is supplied; no fabricated metric is recorded.
 
 ## Part 1 historical working record
 
