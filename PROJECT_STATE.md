@@ -11,6 +11,9 @@ Commit or push only when the user explicitly authorizes it.
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
 - **Last completed part:** Part 8 — Health dataset, annotation, and quality pipeline
 - **Next action:** continue with the safe abstaining product path. A future approved dataset may reopen measurement, but it is not required for the current release. Do not commit unless explicitly requested by the user.
+- **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
+  another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
+  remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31

@@ -4,6 +4,9 @@ Large datasets, archives, and model weights are intentionally excluded from Git.
 file is the tracked handoff for another developer: pull the repository, then obtain only
 the sources needed for the part being worked on.
 
+AI agents should read the repository-root `AGENTS.md` before using any dataset. It contains
+the operational rules, preparation commands, and health-label safety boundary.
+
 ## Local data currently present on the original workstation
 
 - `data/external/mendeley-5dbht54kw7/`: 1.08 GB Mendeley canine skin archive plus
