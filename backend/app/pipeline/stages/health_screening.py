@@ -12,7 +12,7 @@ from typing import Any
 
 from app.pipeline.base import PipelineStage
 from app.pipeline.context import PipelineContext
-from app.schemas.evidence import HealthObservation
+from app.schemas.evidence import HealthObservation, HealthScreeningStatus
 
 Predictor = Callable[[Any], list[HealthObservation] | None]
 
@@ -37,12 +37,14 @@ class HealthScreeningStage(PipelineStage):
         quality = context.packet.image_quality
         if not quality.usable or quality.degraded:
             context.packet.health_observations = []
+            context.packet.health_screening_status = HealthScreeningStatus.INSUFFICIENT_EVIDENCE
             context.warn("Health screening abstained because image quality is insufficient.")
             return context
 
         observations = self.predictor(context.artifacts["dog_crop"])
         if observations is None:
             context.packet.health_observations = []
+            context.packet.health_screening_status = HealthScreeningStatus.UNCERTAIN
             context.warn("Health screening abstained because there is not enough evidence.")
             return context
         if not isinstance(observations, list):
@@ -55,7 +57,12 @@ class HealthScreeningStage(PipelineStage):
             for item in observations
         ]
         if not context.packet.health_observations:
+            context.packet.health_screening_status = HealthScreeningStatus.UNCERTAIN
             context.warn("No visible health sign was detected; this is not a diagnosis.")
+        elif any(item.present for item in context.packet.health_observations):
+            context.packet.health_screening_status = HealthScreeningStatus.VISIBLE_SIGN_DETECTED
+        else:
+            context.packet.health_screening_status = HealthScreeningStatus.UNCERTAIN
         return context
 
 

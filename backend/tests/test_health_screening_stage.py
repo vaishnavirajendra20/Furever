@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.pipeline.context import PipelineContext
 from app.pipeline.stages.health_screening import HealthScreeningStage
-from app.schemas.evidence import HealthObservation, HealthSign, ImageQuality
+from app.schemas.evidence import HealthObservation, HealthScreeningStatus, HealthSign, ImageQuality
 
 
 def _context(*, degraded: bool = False) -> PipelineContext:
@@ -19,6 +19,7 @@ def _context(*, degraded: bool = False) -> PipelineContext:
 def test_default_screening_abstains_without_claiming_a_sign() -> None:
     context = HealthScreeningStage()(_context())
     assert context.packet.health_observations == []
+    assert context.packet.health_screening_status is HealthScreeningStatus.UNCERTAIN
     assert any("not a diagnosis" in warning for warning in context.packet.warnings)
 
 
@@ -29,6 +30,7 @@ def test_predictor_observation_is_written_to_evidence_packet() -> None:
     context = stage(_context())
     assert context.packet.health_observations[0].sign is HealthSign.SWELLING
     assert context.packet.health_observations[0].confidence == 0.84
+    assert context.packet.health_screening_status is HealthScreeningStatus.VISIBLE_SIGN_DETECTED
 
 
 def test_degraded_quality_forces_abstention() -> None:
@@ -42,6 +44,7 @@ def test_degraded_quality_forces_abstention() -> None:
     context = HealthScreeningStage(predictor)(_context(degraded=True))
     assert called is False
     assert context.packet.health_observations == []
+    assert context.packet.health_screening_status is HealthScreeningStatus.INSUFFICIENT_EVIDENCE
 
 
 def test_invalid_predictor_output_is_rejected_at_boundary() -> None:

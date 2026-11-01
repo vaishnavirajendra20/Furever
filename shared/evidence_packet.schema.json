@@ -561,6 +561,15 @@
       "title": "HealthObservation",
       "type": "object"
     },
+    "HealthScreeningStatus": {
+      "enum": [
+        "insufficient_evidence",
+        "uncertain",
+        "visible_sign_detected"
+      ],
+      "title": "HealthScreeningStatus",
+      "type": "string"
+    },
     "HealthSign": {
       "enum": [
         "hair_loss",
@@ -1093,6 +1102,11 @@
       },
       "title": "Health Observations",
       "type": "array"
+    },
+    "health_screening_status": {
+      "$ref": "#/$defs/HealthScreeningStatus",
+      "default": "insufficient_evidence",
+      "description": "Conservative screening outcome; never a diagnosis."
     },
     "image_quality": {
       "$ref": "#/$defs/ImageQuality"

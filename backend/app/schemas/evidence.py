@@ -359,6 +359,12 @@ class HealthUrgency(StrEnum):
     URGENT = "urgent"
 
 
+class HealthScreeningStatus(StrEnum):
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+    UNCERTAIN = "uncertain"
+    VISIBLE_SIGN_DETECTED = "visible_sign_detected"
+
+
 class ObservationExtent(StrEnum):
     SMALL = "small"
     MODERATE = "moderate"
@@ -455,6 +461,10 @@ class EvidencePacket(StrictModel):
         default_factory=list,
         description="Visible signs only. Empty means no health sign was recorded.",
     )
+    health_screening_status: HealthScreeningStatus = Field(
+        default=HealthScreeningStatus.INSUFFICIENT_EVIDENCE,
+        description="Conservative screening outcome; never a diagnosis.",
+    )
 
     breed_reference: dict[str, object] = Field(
         default_factory=dict,
@@ -477,6 +487,7 @@ __all__ = [
     "BreedDecision",
     "BreedPrediction",
     "HealthObservation",
+    "HealthScreeningStatus",
     "HealthSign",
     "HealthUrgency",
     "CoatLength",
