@@ -80,6 +80,13 @@ def test_manifest_rejects_malformed_sign_annotation() -> None:
         validate_record(item, 1)
 
 
+def test_manifest_rejects_diagnostic_or_treatment_language_in_neutral_notes() -> None:
+    item = record("a")
+    item["signs"][0]["neutral_note"] = "confirmed infection; apply antibiotic cream"
+    with pytest.raises(ValueError, match="observation-only"):
+        validate_record(item, 1)
+
+
 def test_manifest_requires_present_and_rejects_privacy_fields() -> None:
     missing_present = record("a")
     del missing_present["signs"][0]["present"]

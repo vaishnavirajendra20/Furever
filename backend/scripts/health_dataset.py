@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,13 @@ FORBIDDEN_FIELDS = {
     "gps", "latitude", "longitude", "raw_gps", "face_metadata", "person_metadata",
     "image_path", "source_path", "local_path",
 }
+PROHIBITED_NOTE_LANGUAGE = re.compile(
+    r"\b(?:diagnos(?:e|ed|is)|prescrib(?:e|ed|ing)|dosage|dose|confirmed|definitely|certainly|"
+    r"treat(?:ment|ed|ing)?|medicat(?:e|ed|ion|ing)|antibiotic|administer|apply|give|"
+    r"infection|mange|scabies|dermatitis|fracture|cancer|allergy)\b"
+    r"|\b\d+(?:\.\d+)?\s*(?:mg|mcg|ml|milligrams?|micrograms?|millilit(?:er|re)s?)\b",
+    re.IGNORECASE,
+)
 
 
 def read_records(path: Path) -> list[dict[str, Any]]:
@@ -83,6 +91,8 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
             raise ValueError(f"line {line_number}: confidence must be between 0 and 1")
         if "neutral_note" in sign and not isinstance(sign["neutral_note"], str):
             raise ValueError(f"line {line_number}: neutral_note must be text")
+        if "neutral_note" in sign and PROHIBITED_NOTE_LANGUAGE.search(sign["neutral_note"]):
+            raise ValueError(f"line {line_number}: neutral_note must remain observation-only")
         if "region" in sign:
             region = sign["region"]
             if not isinstance(region, dict) or set(region) != {"x", "y", "width", "height"}:

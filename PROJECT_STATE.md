@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 8 — Health dataset, annotation, and quality pipeline
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–7 and Phase 1 are complete; Phase 2 is underway in Part 8, and final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 7 — Visible-health taxonomy and evidence schema
-- **Next action:** obtain or commission the approved, licensed health-image collection, then run the annotation, agreement, split, and baseline gates. Do not commit unless explicitly requested by the user.
+- **Current part:** Part 9 — Conservative visible-health screening model (safe abstention mode)
+- **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 8 — Health dataset, annotation, and quality pipeline
+- **Next action:** continue with the safe abstaining product path. A future approved dataset may reopen measurement, but it is not required for the current release. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31
@@ -51,7 +51,7 @@ Commit or push only when the user explicitly authorizes it.
 | 5 | Human confirmation, conflicts, and identity confidence | Complete | — | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer authorization, reviewer roles, and confidence language are implemented. |
 | 6 | Care passport, sightings, and shared history UI | Complete | — | Registry search, public passport, durable gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke are implemented. |
 | 7 | Visible-health taxonomy and evidence schema | **Complete** | — | Observation-only taxonomy, Evidence Packet schema, quality/confidence rules, treatment/diagnosis language rejection, exhaustive taxonomy test, and protected leakage checks are verified. |
-| 8 | Health dataset, annotation, and quality pipeline | Baseline complete; approved image set absent | Historical old Part 8 | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, and tooling exist; no fabricated model metric is allowed. |
+| 8 | Health dataset, annotation, and quality pipeline | **Complete — safe abstention; measurement deferred** | — | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, annotation CLI, external source review, and tooling are verified. The approved-dataset path is deferred; the Part 8 acceptance fallback is abstention with no fabricated metric. |
 | 9 | Conservative skin and visible-health screening model | Safety stage complete; metric deferred | Historical old Part 9 | Quality gate, abstention, observation boundary, safe default predictor, and language guard exist; trained checkpoint awaits approved dataset. |
 | 10 | Health observations and verification history | Baseline complete | Historical old Part 10 | Traceable observations, review history, confirmation/dispute/escalation, vet gating, batch handoff, profile API, and passport UI exist. |
 | 11 | Passport-aware safe AI care assistant | Baseline complete | Historical old Part 11 | Structured passport context, public chat route, no-image guard, deterministic fallback, prompt boundary, and non-prescriptive filter exist. |
@@ -324,6 +324,38 @@ Commit or push only when the user explicitly authorizes it.
   passed.
 - **Completion:** Part 7 acceptance criteria are met. No health model performance claim is
   made; dataset and measured model work begins in Part 8.
+
+## Part 8 implementation audit — 2026-11-01
+
+- **Completed locally:** Metadata-only manifest validation, source/license requirements,
+  privacy-field rejection, healthy-negative rules, twelve-sign annotation vocabulary,
+  quality coverage fields, duplicate detection, deterministic subject-group splits, split
+  leakage checks, annotation CLI, annotator-agreement helper, and evaluation tooling.
+- **Safety fix:** Annotation `neutral_note` values now reject diagnosis, treatment,
+  medication, dosage, and common disease language just like the Part 7 evidence boundary.
+- **External review:** Mendeley’s CC BY canine skin dataset, the Apache-2.0 VetDerm
+  derivative, and the veterinary-surgeon-labelled canine lesion study were reviewed and
+  documented in `docs/PART8_EXTERNAL_DATA_REVIEW.md`. None can be imported as an approved
+  observation-only manifest without re-annotation/provenance review.
+- **Verification:** Part 8/data and health-safety suite — **39 passed**; protected suite —
+  **126 passed**; Ruff, Python compilation, frontend lint/typecheck/build, and
+  `git diff --check` passed.
+- **Completion boundary:** All repository work is complete. The optional measured-data gate
+  remains deferred: approved images, visible-sign annotation, reviewer agreement, frozen
+  subject-group splits, and manifest sign-off can be added later. The current Part 8
+  acceptance fallback is that Part 9 abstains and no performance metric is claimed.
+- **External search update:** Broader online review found additional leads, including the
+  Roboflow pet-diseases segmentation set and Korea's AI-Hub companion-animal skin set.
+  They were not imported: the former mixes disease labels with visible findings and its
+  download was browser-challenge protected during review; the latter is an access-controlled
+  portal without the project's required approved archive, provenance, privacy, and reviewer
+  records. The decision remains to avoid relabeling disease data or claiming an unverified
+  metric.
+- **Mendeley acquisition update:** The 1.08 GB CC BY 4.0 archive was downloaded and
+  extracted under ignored `data/external/`. It contains 95 dog groups and 951 images, but
+  only 62 groups have source disease labels and none have the project's visible-sign
+  annotations. A private 951-image re-annotation queue was generated by
+  `backend/scripts/prepare_mendeley_queue.py`; source disease labels remain context only.
 
 ## Part 1 working record
 

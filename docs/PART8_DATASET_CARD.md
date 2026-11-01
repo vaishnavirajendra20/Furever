@@ -3,8 +3,9 @@
 ## Status
 
 The repository contains the validator, split checker, and local annotation CLI. It does
-not contain an approved health-image collection. Therefore no health model metric is
-reported and the Part 9 predictor must continue to abstain.
+not contain an approved health-image collection, so the measured-health path is deferred.
+The release-safe fallback is active: no health model metric is reported and the Part 9
+predictor abstains.
 
 ## Intended data
 
@@ -59,5 +60,7 @@ metric.
 ## Current limitation
 
 No approved labelled health-image set is present in this repository as of 2026-11-01.
-Collection/commissioning and reviewer sign-off remain the external data task required to
-close Part 8 fully.
+Online review found public candidates, but none currently provides an approved,
+observation-only manifest with verified provenance, privacy, subject grouping, and reviewer
+sign-off. That measured-data path is intentionally deferred. The current release remains
+safe because the predictor abstains and no health metric is claimed.
