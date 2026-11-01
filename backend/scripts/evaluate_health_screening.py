@@ -39,6 +39,16 @@ def evaluate(rows: list[dict[str, Any]], threshold: float = 0.8) -> dict[str, fl
     tn = sum(not p and not a for p, a in zip(predicted, actual))
     fp = sum(p and not a for p, a in zip(predicted, actual))
     fn = sum(not p and a for p, a in zip(predicted, actual))
+    bins = {index: [] for index in range(10)}
+    for row in rows:
+        bins[min(int(row["score"] * 10), 9)].append(row)
+    calibration_error = sum(
+        len(bucket) / len(rows) * abs(
+            sum(item["score"] for item in bucket) / len(bucket)
+            - sum(item["actual"] for item in bucket) / len(bucket)
+        )
+        for bucket in bins.values() if bucket
+    )
     return {
         "n": len(rows),
         "threshold": threshold,
@@ -46,6 +56,9 @@ def evaluate(rows: list[dict[str, Any]], threshold: float = 0.8) -> dict[str, fl
         "specificity": tn / (tn + fp) if tn + fp else 0.0,
         "precision": tp / (tp + fp) if tp + fp else 0.0,
         "brier_score": sum((row["score"] - row["actual"]) ** 2 for row in rows) / len(rows),
+        "expected_calibration_error": calibration_error,
+        "false_positives": fp,
+        "false_negatives": fn,
     }
 
 

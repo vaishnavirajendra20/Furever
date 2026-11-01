@@ -5,6 +5,7 @@ import hashlib
 import pytest
 
 from scripts.health_dataset import (
+    annotator_agreement,
     split_records,
     summarize,
     validate_manifest,
@@ -21,7 +22,8 @@ def record(group: str, *, private: bool = False, healthy: bool = False) -> dict:
         "license_reference": "consent://commission-1",
         "subject_group_id": group,
         "private": private,
-        "quality": {"lighting": "daylight", "blur": "acceptable"},
+        "quality": {"lighting": "daylight", "blur": "acceptable", "occlusion": "none",
+                    "coat_visibility": "clear", "view_quality": "profile", "street_condition": "outdoor"},
         "healthy_negative": healthy,
         "signs": [] if healthy else [{"sign": "redness", "present": True, "confidence": 0.8}],
     }
@@ -94,3 +96,14 @@ def test_non_negative_record_requires_a_sign() -> None:
     item["signs"] = []
     with pytest.raises(ValueError, match="at least one sign"):
         validate_record(item, 1)
+
+
+def test_quality_coverage_and_annotator_agreement() -> None:
+    summary = summarize([record("a")])
+    assert summary["quality"]["lighting"] == {"daylight": 1}
+    assert annotator_agreement([
+        {"annotator_a": ["redness"], "annotator_b": ["redness"]},
+        {"annotator_a": ["wound"], "annotator_b": ["redness"]},
+    ]) == 0.5
+    with pytest.raises(ValueError, match="empty"):
+        annotator_agreement([])

@@ -13,6 +13,9 @@ def test_evaluation_reports_basic_held_out_metrics() -> None:
     assert report["sensitivity"] == 1.0
     assert report["specificity"] == 1.0
     assert report["precision"] == 1.0
+    assert report["expected_calibration_error"] == pytest.approx(0.1)
+    assert report["false_positives"] == 0
+    assert report["false_negatives"] == 0
 
 
 def test_evaluation_rejects_empty_or_malformed_data(tmp_path) -> None:

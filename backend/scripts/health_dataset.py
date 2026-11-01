@@ -21,6 +21,7 @@ SIGNS = {
 }
 REQUIRED = {"image_id", "content_sha256", "source_id", "license", "license_reference",
             "subject_group_id", "private", "quality", "healthy_negative", "signs"}
+QUALITY_FIELDS = {"lighting", "blur", "occlusion", "coat_visibility", "view_quality", "street_condition"}
 FORBIDDEN_FIELDS = {
     "gps", "latitude", "longitude", "raw_gps", "face_metadata", "person_metadata",
     "image_path", "source_path", "local_path",
@@ -55,6 +56,9 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
             raise ValueError(f"line {line_number}: {field} must be a non-empty string")
     if not isinstance(record["quality"], dict):
         raise ValueError(f"line {line_number}: quality must be an object")
+    missing_quality = QUALITY_FIELDS - record["quality"].keys()
+    if missing_quality:
+        raise ValueError(f"line {line_number}: quality is missing {sorted(missing_quality)}")
     if record["license"] in {"", "unknown", "UNLICENSED"} or not record["license_reference"]:
         raise ValueError(f"line {line_number}: a usable license and proof reference are required")
     digest = record["content_sha256"]
@@ -111,8 +115,25 @@ def split_records(records: list[dict[str, Any]], seed: int = 7) -> dict[str, lis
 def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     counts = Counter("healthy_negative" if r["healthy_negative"] else s["sign"]
                      for r in records for s in (r["signs"] or [{"sign": "healthy_negative"}]))
+    quality = {
+        field: dict(sorted(Counter(r["quality"].get(field, "unknown") for r in records).items()))
+        for field in sorted(QUALITY_FIELDS)
+    }
     return {"records": len(records), "subject_groups": len({r["subject_group_id"] for r in records}),
-            "labels": dict(sorted(counts.items()))}
+            "labels": dict(sorted(counts.items())), "quality": quality,
+            "sources": dict(sorted(Counter(r["source_id"] for r in records).items()))}
+
+
+def annotator_agreement(overlap: list[dict[str, Any]]) -> float:
+    """Return exact agreement for reviewed pairs; refuse an empty overlap sample."""
+    if not overlap:
+        raise ValueError("annotator overlap sample is empty")
+    matches = 0
+    for row in overlap:
+        if row.get("annotator_a") is None or row.get("annotator_b") is None:
+            raise ValueError("annotator overlap rows need both annotations")
+        matches += row["annotator_a"] == row["annotator_b"]
+    return matches / len(overlap)
 
 
 def main() -> int:
