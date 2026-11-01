@@ -21,6 +21,10 @@ SIGNS = {
 }
 REQUIRED = {"image_id", "content_sha256", "source_id", "license", "license_reference",
             "subject_group_id", "private", "quality", "healthy_negative", "signs"}
+FORBIDDEN_FIELDS = {
+    "gps", "latitude", "longitude", "raw_gps", "face_metadata", "person_metadata",
+    "image_path", "source_path", "local_path",
+}
 
 
 def read_records(path: Path) -> list[dict[str, Any]]:
@@ -41,6 +45,9 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
     missing = REQUIRED - record.keys()
     if missing:
         raise ValueError(f"line {line_number}: missing fields {sorted(missing)}")
+    forbidden = FORBIDDEN_FIELDS.intersection(record)
+    if forbidden:
+        raise ValueError(f"line {line_number}: privacy-sensitive fields are not allowed: {sorted(forbidden)}")
     if not isinstance(record["private"], bool) or not isinstance(record["healthy_negative"], bool):
         raise ValueError(f"line {line_number}: private and healthy_negative must be booleans")
     for field in ("image_id", "source_id", "license_reference", "subject_group_id"):
@@ -55,12 +62,14 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
         raise ValueError(f"line {line_number}: content_sha256 must be a lowercase SHA-256")
     if not isinstance(record["signs"], list):
         raise ValueError(f"line {line_number}: signs must be a list")
+    if not record["healthy_negative"] and not record["signs"]:
+        raise ValueError(f"line {line_number}: non-negative records need at least one sign annotation")
     for sign in record["signs"]:
         if not isinstance(sign, dict):
             raise ValueError(f"line {line_number}: each sign annotation must be an object")
         if sign.get("sign") not in SIGNS:
             raise ValueError(f"line {line_number}: unknown visible sign")
-        if "present" in sign and not isinstance(sign["present"], bool):
+        if not isinstance(sign.get("present"), bool):
             raise ValueError(f"line {line_number}: sign present must be a boolean")
         confidence = sign.get("confidence")
         if confidence is not None and (

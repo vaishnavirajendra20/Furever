@@ -23,7 +23,7 @@ def record(group: str, *, private: bool = False, healthy: bool = False) -> dict:
         "private": private,
         "quality": {"lighting": "daylight", "blur": "acceptable"},
         "healthy_negative": healthy,
-        "signs": [] if healthy else [{"sign": "redness", "confidence": 0.8}],
+        "signs": [] if healthy else [{"sign": "redness", "present": True, "confidence": 0.8}],
     }
 
 
@@ -74,4 +74,23 @@ def test_manifest_rejects_malformed_sign_annotation() -> None:
     item = record("a")
     item["signs"] = ["redness"]
     with pytest.raises(ValueError, match="annotation"):
+        validate_record(item, 1)
+
+
+def test_manifest_requires_present_and_rejects_privacy_fields() -> None:
+    missing_present = record("a")
+    del missing_present["signs"][0]["present"]
+    with pytest.raises(ValueError, match="present"):
+        validate_record(missing_present, 1)
+
+    private_field = record("b")
+    private_field["latitude"] = 19.0
+    with pytest.raises(ValueError, match="privacy-sensitive"):
+        validate_record(private_field, 1)
+
+
+def test_non_negative_record_requires_a_sign() -> None:
+    item = record("a")
+    item["signs"] = []
+    with pytest.raises(ValueError, match="at least one sign"):
         validate_record(item, 1)
