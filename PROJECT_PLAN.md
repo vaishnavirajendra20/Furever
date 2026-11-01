@@ -16,10 +16,11 @@ has been merged into this structure. The old part history is retained in
 `PROJECT_STATE.md`; this 24-part numbering is the plan to follow from now on.
 
 **Current position:** The baseline implementation from the previous 18-part plan exists
-and its automated release gate passed. Parts 1–6 and Phase 1 are complete, including
-source-diverse matching evidence, conservative calibration, human confirmation, conflict
-handling, audited corrections, the care passport, sightings, and shared history UI. The
-next active implementation is Part 7: visible-health taxonomy and evidence schema.
+and its automated release gate passed. Parts 1–7 are complete, including source-diverse
+matching evidence, conservative calibration, human confirmation, conflict handling, audited
+corrections, the care passport, sightings, shared history UI, and the observation-only health
+contract. The next active implementation is Part 8: health dataset, annotation, and quality
+pipeline.
 
 ---
 

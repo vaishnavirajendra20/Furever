@@ -373,7 +373,9 @@ class ObservationExtent(StrEnum):
 
 
 _PROHIBITED_HEALTH_LANGUAGE = re.compile(
-    r"\b(?:diagnos(?:e|ed|is)|prescrib(?:e|ed|ing)|dosage|dose|confirmed|definitely|certainly)\b"
+    r"\b(?:diagnos(?:e|ed|is)|prescrib(?:e|ed|ing)|dosage|dose|confirmed|definitely|certainly|"
+    r"treat(?:ment|ed|ing)?|medicat(?:e|ed|ion|ing)|antibiotic|administer|apply|give|"
+    r"infection|mange|scabies|dermatitis|fracture|cancer|allergy)\b"
     r"|\b\d+(?:\.\d+)?\s*(?:mg|mcg|ml|milligrams?|micrograms?|millilit(?:er|re)s?)\b",
     re.IGNORECASE,
 )

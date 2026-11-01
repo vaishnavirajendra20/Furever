@@ -129,3 +129,36 @@ def test_health_observation_rejects_unbounded_confidence_and_unknown_fields() ->
         HealthObservation(sign=HealthSign.WOUND, present=True, confidence=1.1)
     with pytest.raises(ValidationError):
         HealthObservation(sign=HealthSign.WOUND, present=True, diagnosis="infection")
+
+
+def test_health_taxonomy_contains_the_documented_observable_signs() -> None:
+    assert {item.value for item in HealthSign} == {
+        "hair_loss",
+        "redness",
+        "crusting",
+        "scaling",
+        "wound",
+        "swelling",
+        "discharge",
+        "eye_change",
+        "ear_change",
+        "visible_parasite",
+        "body_condition_concern",
+        "mobility_posture",
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is an infection and should be treated with antibiotics.",
+        "Give 5 mg of medicine twice daily.",
+        "The image confirms mange; apply the prescribed cream.",
+        "This is definitely a fracture.",
+    ],
+)
+def test_health_observation_rejects_diagnosis_and_treatment_claims(text: str) -> None:
+    with pytest.raises(ValidationError):
+        HealthObservation(sign=HealthSign.WOUND, present=True, evidence_note=text)
+    with pytest.raises(ValidationError):
+        HealthObservation(sign=HealthSign.WOUND, present=True, possible_explanations=[text])

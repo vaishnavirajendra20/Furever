@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 7 — Visible-health taxonomy and evidence schema
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–6 and Phase 1 are complete; final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 6 — Care passport, sightings, and shared history UI
-- **Next action:** begin Part 7 — Visible-health taxonomy and evidence schema. Do not commit unless explicitly requested by the user.
+- **Current part:** Part 8 — Health dataset, annotation, and quality pipeline
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–7 and Phase 1 are complete; Phase 2 is underway with Part 8 next, and final human release verification remains deferred until after Part 24.
+- **Last completed part:** Part 7 — Visible-health taxonomy and evidence schema
+- **Next action:** begin Part 8 — Health dataset, annotation, and quality pipeline. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31
@@ -50,7 +50,7 @@ Commit or push only when the user explicitly authorizes it.
 | 4 | Re-identification, multiple references, and calibration | **Complete** | — | Descriptor/index, multiple references, migration, candidate ranking, abstention, source-provenance benchmark, threshold sweep, latency, and conservative calibration are verified. Photographer-specific field replay remains Part 22. |
 | 5 | Human confirmation, conflicts, and identity confidence | Complete | — | Candidate review, confirm/reject, conflict holding, audited merge/split, reviewer authorization, reviewer roles, and confidence language are implemented. |
 | 6 | Care passport, sightings, and shared history UI | Complete | — | Registry search, public passport, durable gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke are implemented. |
-| 7 | Visible-health taxonomy and evidence schema | Baseline complete | Historical old Part 7 | Observation-only health contract, Evidence Packet extension, quality/confidence rules, and prohibited-output rules exist. |
+| 7 | Visible-health taxonomy and evidence schema | **Complete** | — | Observation-only taxonomy, Evidence Packet schema, quality/confidence rules, treatment/diagnosis language rejection, exhaustive taxonomy test, and protected leakage checks are verified. |
 | 8 | Health dataset, annotation, and quality pipeline | Baseline complete; approved image set absent | Historical old Part 8 | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, and tooling exist; no fabricated model metric is allowed. |
 | 9 | Conservative skin and visible-health screening model | Safety stage complete; metric deferred | Historical old Part 9 | Quality gate, abstention, observation boundary, safe default predictor, and language guard exist; trained checkpoint awaits approved dataset. |
 | 10 | Health observations and verification history | Baseline complete | Historical old Part 10 | Traceable observations, review history, confirmation/dispute/escalation, vet gating, batch handoff, profile API, and passport UI exist. |
@@ -293,7 +293,22 @@ Commit or push only when the user explicitly authorizes it.
   Starlette/AnyIO Windows transport before the request reaches the app. This is recorded as a
   test-environment limitation, not treated as a passing result or an application bug.
 - No additional Phase 1 application defect was found during this audit. Phase 1 remains
-  complete based on the browser gate already recorded above; the next planned work is Part 7.
+  complete based on the browser gate already recorded above; Part 7 is now also complete and
+  the next planned work is Part 8.
+
+## Part 7 completion record — 2026-11-01
+
+- **Implementation:** Confirmed the visible-health taxonomy and Evidence Packet boundary for
+  twelve observable signs, bounded confidence, independent image quality, neutral evidence,
+  anatomical location, extent, possible explanations, and triage-only urgency.
+- **Safety fix:** Strengthened `HealthObservation` validation to reject diagnosis claims,
+  treatment instructions, medication/antibiotic language, dosage units, and common disease
+  claims in evidence notes and possible explanations.
+- **Verification:** Part 7 focused safety suite — **144 passed**; protected backend suite —
+  **126 passed**; frontend lint/typecheck/build, Python compilation, and `git diff --check`
+  passed.
+- **Completion:** Part 7 acceptance criteria are met. No health model performance claim is
+  made; dataset and measured model work begins in Part 8.
 
 ## Part 1 working record
 
