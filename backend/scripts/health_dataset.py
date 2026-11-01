@@ -22,6 +22,7 @@ SIGNS = {
 REQUIRED = {"image_id", "content_sha256", "source_id", "license", "license_reference",
             "subject_group_id", "private", "quality", "healthy_negative", "signs"}
 QUALITY_FIELDS = {"lighting", "blur", "occlusion", "coat_visibility", "view_quality", "street_condition"}
+SPLIT_NAMES = {"train", "val", "test"}
 FORBIDDEN_FIELDS = {
     "gps", "latitude", "longitude", "raw_gps", "face_metadata", "person_metadata",
     "image_path", "source_path", "local_path",
@@ -80,6 +81,20 @@ def validate_record(record: dict[str, Any], line_number: int = 0) -> None:
             not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1
         ):
             raise ValueError(f"line {line_number}: confidence must be between 0 and 1")
+        if "neutral_note" in sign and not isinstance(sign["neutral_note"], str):
+            raise ValueError(f"line {line_number}: neutral_note must be text")
+        if "region" in sign:
+            region = sign["region"]
+            if not isinstance(region, dict) or set(region) != {"x", "y", "width", "height"}:
+                raise ValueError(f"line {line_number}: region must contain x, y, width, height")
+            if any(not isinstance(region[field], (int, float)) for field in region):
+                raise ValueError(f"line {line_number}: region coordinates must be numeric")
+            if any(region[field] < 0 or region[field] > 1 for field in region):
+                raise ValueError(f"line {line_number}: region coordinates must be between 0 and 1")
+            if region["width"] == 0 or region["height"] == 0:
+                raise ValueError(f"line {line_number}: region must have non-zero size")
+            if region["x"] + region["width"] > 1 or region["y"] + region["height"] > 1:
+                raise ValueError(f"line {line_number}: region must fit within the image")
     if record["healthy_negative"] and record["signs"]:
         raise ValueError(f"line {line_number}: healthy negatives cannot have positive signs")
 
@@ -92,6 +107,29 @@ def validate_manifest(records: list[dict[str, Any]]) -> None:
         raise ValueError("manifest contains duplicate image_id values")
     if len(content_hashes) != len(set(content_hashes)):
         raise ValueError("manifest contains duplicate content_sha256 values")
+
+
+def validate_splits(splits: dict[str, list[dict[str, Any]]], records: list[dict[str, Any]]) -> None:
+    """Verify that frozen splits are complete and cannot leak a subject or image."""
+    if set(splits) != SPLIT_NAMES:
+        raise ValueError(f"splits must contain exactly {sorted(SPLIT_NAMES)}")
+    expected = {record["image_id"] for record in records}
+    seen: set[str] = set()
+    groups: dict[str, str] = {}
+    for split_name, rows in splits.items():
+        for row in rows:
+            image_id = row["image_id"]
+            if image_id in seen:
+                raise ValueError(f"image_id appears in more than one split: {image_id}")
+            seen.add(image_id)
+            group = row["subject_group_id"]
+            previous = groups.setdefault(group, split_name)
+            if previous != split_name:
+                raise ValueError(f"subject group leaks across splits: {group}")
+    if seen != expected:
+        missing = sorted(expected - seen)
+        extra = sorted(seen - expected)
+        raise ValueError(f"splits do not match manifest (missing={missing}, extra={extra})")
 
 
 def split_records(records: list[dict[str, Any]], seed: int = 7) -> dict[str, list[dict[str, Any]]]:
@@ -140,6 +178,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--split", type=Path)
+    parser.add_argument("--check-splits", type=Path,
+                        help="directory containing split_train.jsonl, split_val.jsonl, split_test.jsonl")
     args = parser.parse_args()
     records = read_records(args.manifest)
     print(json.dumps(summarize(records), indent=2, sort_keys=True))
@@ -149,6 +189,13 @@ def main() -> int:
             (args.split / f"split_{name}.jsonl").write_text(
                 "".join(json.dumps(entry, sort_keys=True) + "\n" for entry in entries), encoding="utf-8"
             )
+    if args.check_splits:
+        split_rows = {
+            name: read_records(args.check_splits / f"split_{name}.jsonl")
+            for name in sorted(SPLIT_NAMES)
+        }
+        validate_splits(split_rows, records)
+        print("split validation: passed")
     return 0
 
 

@@ -8,9 +8,9 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
 - **Current part:** Part 8 — Health dataset, annotation, and quality pipeline
-- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–7 and Phase 1 are complete; Phase 2 is underway with Part 8 next, and final human release verification remains deferred until after Part 24.
+- **Status:** The previous 18-part baseline implementation is present and its automated release gate passed. The new 24-part plan reorganizes that work and adds the required improvement cycle. Parts 1–7 and Phase 1 are complete; Phase 2 is underway in Part 8, and final human release verification remains deferred until after Part 24.
 - **Last completed part:** Part 7 — Visible-health taxonomy and evidence schema
-- **Next action:** begin Part 8 — Health dataset, annotation, and quality pipeline. Do not commit unless explicitly requested by the user.
+- **Next action:** obtain or commission the approved, licensed health-image collection, then run the annotation, agreement, split, and baseline gates. Do not commit unless explicitly requested by the user.
 - **Last updated:** 2026-11-01
 
 ### Part 4 progress note — 2026-10-31
@@ -87,6 +87,21 @@ Commit or push only when the user explicitly authorizes it.
   the Alembic schema remains at head `a6b7c8d9e0f1`, and no upload files were modified.
 
 ## Parts 7–9 completion record
+
+### Part 8 continuation — 2026-11-01
+
+- Added a local-only metadata annotation CLI at `backend/scripts/annotate_health_dataset.py`.
+  It hashes local images, prompts for quality/sign/region annotations, validates each row,
+  and omits local paths from the output manifest.
+- Added frozen-split validation to `backend/scripts/health_dataset.py`; it rejects missing or
+  extra rows, duplicate images, and subject groups crossing train/validation/test.
+- Extended sign validation for normalized regions and neutral notes, and documented the
+  complete Part 8 dataset, licensing, privacy, quality, annotation, and evaluation policy in
+  `docs/PART8_DATASET_CARD.md`.
+- Verification: focused Part 8 suite — **10 passed**; Python compilation and `git diff --check`
+  passed. Ruff could not run because Ruff is not installed in this environment.
+- Part 8 remains open: no approved health-image set or annotator agreement sample exists, so
+  no baseline metric is reported and Part 9 remains abstaining.
 
 - **Part 7:** Added the visible-health vocabulary and structured observation contract. Health
   output is limited to visible signs, confidence, image sufficiency, extent, neutral evidence,

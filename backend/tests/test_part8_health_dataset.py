@@ -10,6 +10,7 @@ from scripts.health_dataset import (
     summarize,
     validate_manifest,
     validate_record,
+    validate_splits,
 )
 
 
@@ -107,3 +108,17 @@ def test_quality_coverage_and_annotator_agreement() -> None:
     ]) == 0.5
     with pytest.raises(ValueError, match="empty"):
         annotator_agreement([])
+
+
+def test_split_validation_rejects_subject_leakage_and_incompleteness() -> None:
+    first = record("same-subject")
+    second = record("other-subject")
+    splits = {"train": [first], "val": [second], "test": []}
+    with pytest.raises(ValueError, match="leaks"):
+        leaked = record("same-subject")
+        leaked["image_id"] = "img-leaked"
+        splits["val"].append(leaked)
+        validate_splits(splits, [first, second, leaked])
+
+    with pytest.raises(ValueError, match="do not match"):
+        validate_splits({"train": [first], "val": [], "test": []}, [first, second])

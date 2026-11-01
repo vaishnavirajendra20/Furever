@@ -1,46 +1,63 @@
-# Part 8 — Skin and visible-sign dataset card
+# Part 8 — Visible-health dataset card and operating policy
 
-## Scope
+## Status
 
-This pipeline stores metadata and annotations, not photographs. It is designed for the
-Part 7 visible-sign taxonomy and supports healthy negatives and confusing lookalikes. A
-health label is a visible observation, never a disease label.
+The repository contains the validator, split checker, and local annotation CLI. It does
+not contain an approved health-image collection. Therefore no health model metric is
+reported and the Part 9 predictor must continue to abstain.
 
-## Data sources and licensing
+## Intended data
 
-Every image must have a `source_id`, source URL or collection record, license name, license
-proof/reference, and permitted use. Public images are accepted only when the license allows
-the intended academic use. Contributor or commissioned images require recorded consent and
-must be marked `private=true`; their local path or URL is never exported to the Evidence
-Packet or public manifests. Unknown licensing is rejected.
+The collection is for observation-only screening of visible signs in street dogs. It must
+include healthy negatives, confusing lookalikes, multiple coat colours, lighting and camera
+conditions, occlusion, street backgrounds, and more than one image per subject where
+consent permits. Subject groups—not filenames—are the unit of split isolation.
 
-## Annotation fields
+## Required manifest fields
 
-Annotations are JSON Lines. Each record contains an immutable `image_id`, a content hash,
-source/provenance, dog context, quality metadata, one or more Part 7 signs, and a stable
-`subject_group_id`. The group ID prevents images of the same dog or near-duplicate capture
-from crossing train/validation/test boundaries.
+`backend/scripts/health_dataset.py` validates metadata-only JSONL records containing a
+content SHA-256, source and license references, pseudonymous subject group, privacy flag,
+quality fields, healthy-negative status, and visible-sign annotations. GPS, image paths,
+person metadata, and other precise location or identity fields are rejected.
 
-Each sign includes `present`, confidence, and an optional normalized region. Healthy negatives
-use an empty sign list with `healthy_negative=true`. A confusing lookalike records the visible
-sign and a short neutral note; it does not receive a disease name.
+## Annotation policy
 
-## Quality and privacy policy
+Annotators record only what is visibly present: the Part 7 signs (`hair_loss`, `redness`,
+`crusting`, `scaling`, `wound`, `swelling`, `discharge`, `eye_change`, `ear_change`,
+`visible_parasite`, `body_condition_concern`, and `mobility_posture`). They do not record a
+diagnosis, treatment, medication, dosage, or certainty beyond bounded annotation confidence.
+Low-quality or ambiguous images remain eligible for an explicit abstention/insufficient-
+evidence label in the future annotation schema; they must not be forced into a positive
+class. Each sign may include a normalized `region` (`x`, `y`, `width`, `height`) and a
+short neutral `neutral_note`; regions must stay within 0–1 image coordinates. A confusing
+lookalike records the visible sign and neutral evidence, never a disease name.
 
-Reject records with missing provenance, unknown licensing, missing content hash, raw GPS,
-face/person metadata, or an unapproved public path. Record blur, lighting, occlusion, coat
-visibility, and view quality. Do not infer a negative label when the relevant body region is
-not visible. Remove EXIF and retain only the minimum context needed for subgroup analysis.
+The local workflow is:
 
-## Split policy
+1. Prepare a private queue containing local `image_path` values plus provenance.
+2. Run `python backend/scripts/annotate_health_dataset.py queue.jsonl manifest.jsonl`.
+3. Review the metadata-only manifest and run `python backend/scripts/health_dataset.py manifest.jsonl --split splits --check-splits splits`.
+4. Review a blinded overlap sample with `annotator_agreement` before freezing the manifest.
 
-Splits are deterministic, seeded, and grouped by `subject_group_id`. Exact content hashes and
-duplicate groups must remain in one split. The test manifest is frozen by version and is not
-regenerated in place; a changed test set receives a new version.
+The output manifest never contains the local image paths.
 
-## Evaluation record
+## Provenance, licensing, and privacy
 
-Before model selection, produce counts by sign, healthy-negative status, quality band, coat
-visibility, lighting, and source. Report missing/unknown values. Annotator agreement is
-reported on a reviewed overlap sample. A baseline measurement is required before Part 9;
-this pipeline does not claim model accuracy by itself.
+Every image needs a source identifier, a usable license or written consent reference, and
+a pseudonymous subject group. Private/consented images remain outside Git and outside any
+public demo package. Public releases contain only approved metadata and synthetic examples.
+No face, person, GPS, or exact capture location metadata is retained in the manifest.
+
+## Split and quality gates
+
+Exact content duplicates are rejected. Each subject group must occur in only one of train,
+validation, or test. Splits are deterministic (seed 7) and must be frozen before model
+selection. Class counts, quality coverage, provenance, licensing, and annotator agreement
+are reviewed before training. Missing data is a release blocker, not a reason to invent a
+metric.
+
+## Current limitation
+
+No approved labelled health-image set is present in this repository as of 2026-11-01.
+Collection/commissioning and reviewer sign-off remain the external data task required to
+close Part 8 fully.
