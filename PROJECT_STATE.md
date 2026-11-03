@@ -238,6 +238,18 @@ Commit or push only when the user explicitly authorizes it.
 - **Completion:** Part 12 remains complete. No repository implementation changes were
   needed in this continuation, and no commit was created.
 
+### Part 12 implementation completion — 2026-11-03
+
+- Added the missing rescue contact/report action beside serious-case vet escalation.
+- Added clipboard failure handling for shareable summaries and a visible offline fallback
+  when the live care-summary service is unavailable. The fallback keeps the non-diagnostic
+  boundary and preserves direct care-assistant and rescue-report actions.
+- Verification: deterministic escalation, location, integration, and safety checks — **13
+  passed**; `git diff --check` passed. Frontend production build was not run because
+  `frontend/node_modules` is absent; the implementation is limited to existing React
+  components and does not change the API contract.
+- **Completion:** Part 12 is complete. No commit was created.
+
 ## Parts 13–15 completion record — 2026-10-31
 
 - **Part 13:** Added durable `registry_abuse_reports` and `registry_audit_events` tables,

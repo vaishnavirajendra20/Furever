@@ -20,6 +20,7 @@ export function RegistryProfilePage() {
   const { token } = useAuth();
   const [profile, setProfile] = useState<RegistryProfile>();
   const [careSummary, setCareSummary] = useState<RegistryCareSummary>();
+  const [careSummaryUnavailable, setCareSummaryUnavailable] = useState(false);
   const [message, setMessage] = useState("");
   const [reviewing, setReviewing] = useState("");
 
@@ -29,7 +30,8 @@ export function RegistryProfilePage() {
       setMessage(error instanceof ApiError ? error.message : "This care passport could not be loaded.");
     });
     api.registryCareSummary(dogId).then(setCareSummary).catch(() => {
-      // The passport remains useful if the optional escalation summary is temporarily unavailable.
+      // Keep a safe, actionable fallback visible when the summary service is offline.
+      setCareSummaryUnavailable(true);
     });
   }, [dogId]);
 
@@ -78,6 +80,20 @@ export function RegistryProfilePage() {
         </div>
       </header>
       {careSummary && <CareEscalationPanel summary={careSummary} dogId={dog.id} />}
+      {careSummaryUnavailable && !careSummary && (
+        <section className="registry-escalation registry-escalation-low" aria-labelledby="offline-care-heading">
+          <p className="eyebrow">Care action</p>
+          <h2 id="offline-care-heading">Care contacts are temporarily unavailable</h2>
+          <p>
+            The live escalation summary could not be loaded. This does not change the observation or establish a diagnosis.
+            If the dog appears seriously unwell or unsafe to approach, contact a local veterinarian or animal-welfare team now.
+          </p>
+          <div className="registry-escalation-actions">
+            <Link className="registry-primary-link" to={`/registry/dogs/${dog.id}/chat`}>Open care assistant</Link>
+            <Link className="registry-secondary-link" to={`/report?workflow=existing&code=${encodeURIComponent(dog.public_code)}`}>Report to rescue team</Link>
+          </div>
+        </section>
+      )}
       <section className="registry-facts" aria-label="Dog facts">
         <div><span>Known as</span><strong>{profile.aliases.map((item) => item.alias).join(", ") || "Not recorded"}</strong></div>
         <div><span>Visible marks</span><strong>{dog.distinguishing_marks || "Not recorded"}</strong></div>

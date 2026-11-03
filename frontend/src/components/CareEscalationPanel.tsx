@@ -15,13 +15,22 @@ export function CareEscalationPanel({
   dogId: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const urgent = summary.escalation.priority === "high";
 
   const copySummary = async () => {
-    if (!navigator.clipboard) return;
-    await navigator.clipboard.writeText(summary.shareable_text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
+    if (!navigator.clipboard) {
+      setCopyError(true);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(summary.shareable_text);
+      setCopyError(false);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopyError(true);
+    }
   };
 
   return (
@@ -57,10 +66,19 @@ export function CareEscalationPanel({
             Get help finding a vet
           </Link>
         )}
+        {summary.escalation.show_rescue_guidance && (
+          <Link
+            className="registry-secondary-link"
+            to={`/report?workflow=existing&code=${encodeURIComponent(summary.dog.public_code)}`}
+          >
+            Contact a rescue team
+          </Link>
+        )}
         <button className="registry-secondary-link" type="button" onClick={() => void copySummary()}>
           {copied ? "Summary copied" : "Copy care summary"}
         </button>
       </div>
+      {copyError && <p className="registry-help" role="status">Copying is unavailable here. Select the summary text manually or use the report action above.</p>}
       <p className="registry-disclaimer">{summary.disclaimer}</p>
     </section>
   );
