@@ -34,6 +34,18 @@ Commit or push only when the user explicitly authorizes it.
 The old 24-part table and detailed records below are archival evidence only. New work must
 follow the eight parts in `PROJECT_PLAN.md`, not the archived numbering.
 
+### Original-scope re-audit — 2026-11-04
+
+- Compared the active eight-part plan with the original 24-part deliverables, acceptance
+  criteria, and verification requirements. No missing core feature or safety boundary was
+  found in the repository.
+- Re-ran the relevant deterministic checks: **25 focused tests**, **126 protected tests**,
+  Ruff, mypy on 141 files, schema freshness, quality calibration, clean migration/frontend
+  rehearsal, and frontend typecheck/lint/build all passed.
+- The only remaining checklist item is the local visual browser rehearsal. The managed
+  environment started the app processes but blocked loopback socket access, so no browser
+  pass was claimed. Part 8 remains active for the presenter/other PC to run locally.
+
 ### Hackathon scope decision — 2026-11-04
 
 - Added `docs/HACKATHON_RELEASE_SCOPE.md` to separate demo blockers from production-only

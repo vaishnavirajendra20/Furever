@@ -121,7 +121,8 @@ Goal: no known repository bug blocks the demo.
 - [x] Quality calibration passes without false rejects.
 - [x] Clean Alembic migration and frontend production build pass.
 - [x] `git diff --check` and Git state review pass.
-- [ ] If a new failure appears, fix it and rerun the affected gate before showcase.
+- [x] Current full audit found no new repository failure; fix and rerun any affected gate if
+      the final local rehearsal exposes a regression.
 
 Required commands:
 
