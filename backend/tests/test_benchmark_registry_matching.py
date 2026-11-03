@@ -8,6 +8,7 @@ import pytest
 from PIL import Image
 
 from scripts import benchmark_registry_matching as benchmark
+from scripts import calibrate_identification_thresholds as calibration
 
 
 def _write_image(path, colour: tuple[int, int, int]) -> None:
@@ -89,3 +90,34 @@ def test_capture_source_manifest_is_distinguished_from_photographer(tmp_path) ->
     )
     rows = benchmark.load_manifest(manifest)
     assert {row["provenance_key"] for row in rows} == {"capture_source"}
+
+
+def test_threshold_sweep_rejects_false_match_when_margin_is_tight() -> None:
+    results = [
+        {"dog_id": "dog-a", "top1": "dog-b", "top5": ["dog-b", "dog-a"], "top_score": 0.81, "margin": 0.02},
+        {"dog_id": None, "top1": "dog-a", "top5": ["dog-a"], "top_score": 0.80, "margin": 0.20},
+    ]
+    metrics = benchmark.sweep_metrics(results, threshold=0.72, margin=0.06)
+    assert metrics["false_matches"] == 1
+    assert metrics["new_dog_rejection_rate"] == 0.0
+    stricter = benchmark.sweep_metrics(results, threshold=0.82, margin=0.06)
+    assert stricter["false_matches"] == 0
+    assert stricter["new_dog_rejection_rate"] == 1.0
+
+
+def test_calibration_report_is_descriptive_and_does_not_promote_policy() -> None:
+    report = calibration.build_report(
+        {
+            "descriptor_version": "test",
+            "provenance_scope": "single_source_provisional",
+            "threshold": 0.72,
+            "margin": 0.06,
+            "results": [
+                {"dog_id": "dog-a", "top1": "dog-a", "top_score": 0.9, "accepted": True},
+                {"dog_id": None, "top1": "dog-a", "top_score": 0.8, "accepted": False},
+            ],
+        }
+    )
+    assert report["brier_score"] == 0.325
+    assert report["threshold"] == 0.72
+    assert any("does not" in item or "not" in item for item in report["limitations"])
