@@ -29,10 +29,15 @@ OSM, GPU/model, target-browser, and target-hardware checks remain environment-sp
 - Registry matching remains advisory; uncertain and conflicting identity results require review.
 - Synthetic demo data is the only data intended for public presentation.
 
-## Remaining external sign-off
+## Hackathon decision
 
-The repository is release-candidate complete, but these actions require a human, target
-environment, or external reviewer and must not be fabricated:
+For the hackathon, use the compact checklist in `docs/HACKATHON_RELEASE_SCOPE.md`. The
+repository is ready for a local synthetic-data demo once that checklist is rehearsed. Do not
+present field accuracy, diagnosis, production readiness, or professional endorsement.
+
+## Deferred post-hackathon work
+
+These actions are intentionally deferred for a hackathon and must not be fabricated:
 
 1. Run the documented demo on the target browser and complete keyboard, 200% zoom,
    screen-reader, and phone-viewport checks.
@@ -40,7 +45,7 @@ environment, or external reviewer and must not be fabricated:
    independently reviewed scorecard.
 3. Obtain veterinarian or qualified rescue review of visible-health and emergency wording.
 4. Export and review resolved dependency/model/data license notices for the exact release.
-5. Authorize the final release tag only after those dated checks pass.
+5. Authorize a production release tag only after those dated checks pass.
 
-Until then, the correct release statement is: “repository release candidate verified; field
-performance and professional review are unmeasured.”
+The correct hackathon statement is: “synthetic demo verified; health output is observation-only;
+field performance and professional review are unmeasured.”

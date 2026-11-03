@@ -8,15 +8,25 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
 - **Current part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
-- **Status:** Parts 1–24 are complete as repository release-candidate deliverables. Part 8's optional measured-health-data path remains safely abstaining; field-performance and professional-review claims remain unmeasured until the external gates in `docs/part24_final_release_report.md` are completed.
+- **Status:** Parts 1–24 are complete as repository hackathon-demo deliverables. Part 8's optional measured-health-data path remains safely abstaining; field-performance and professional-review claims are explicitly deferred after the hackathon.
 - **Last completed part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
-- **Next action:** complete the dated human/target-environment release gates in `docs/part24_final_release_report.md` before tagging or claiming field performance. Part 9
+- **Next action:** rehearse the compact `docs/HACKATHON_RELEASE_SCOPE.md` checklist before presenting. The post-hackathon production gates in `docs/part24_final_release_report.md` remain deferred. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-04
+
+### Hackathon scope decision — 2026-11-04
+
+- Added `docs/HACKATHON_RELEASE_SCOPE.md` to separate demo blockers from production-only
+  work. The required gate is automated verification plus a local synthetic-data demo of the
+  core identity, passport, timeline, health-language, escalation, follow-up, and abstention
+  paths.
+- Deferred real field replay, professional wording review, target-device accessibility lab
+  testing, formal legal approval, production deployment, and hardware/uptime claims until
+  after the hackathon. No safety or field-performance claim is weakened by this scope change.
 
 ### Parts 23–24 completion — 2026-11-04
 
