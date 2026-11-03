@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 15 — Performance, offline behavior, and deployment
+- **Current part:** Part 16 — Observability, backups, and recovery
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 14 — Full integration and migration
-- **Next action:** continue with Part 15's performance, offline behavior, and deployment work. Part 9
+- **Last completed part:** Part 15 — Performance, offline behavior, and deployment
+- **Next action:** continue with Part 16's observability, backups, and recovery work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -271,6 +271,17 @@ Commit or push only when the user explicitly authorizes it.
   targeted Ruff, frontend lint (pre-existing warnings only), and `git diff --check` passed.
 - **Completion:** Parts 13–15 are complete in the working tree. No commit or push was made,
   consistent with the user's instruction to require explicit approval before committing.
+
+### Part 15 continuation — 2026-11-03
+
+- Added the missing offline submission path: new sighting photos are stored in a
+  browser-local IndexedDB queue while offline and retried after reconnection. The UI shows
+  queued state and reports storage failure honestly; existing read-only GET retry behavior
+  remains unchanged.
+- Verification: Part 15 metrics and registry-media backup/restore tests — **7 passed**;
+  `git diff --check` passed. The full clean-install rehearsal cannot run here because
+  `frontend/node_modules` is absent; no hardware-dependent latency or VRAM claim is made.
+- **Completion:** Part 15 is complete. No commit was created.
 
 ### Parts 13–14 audit continuation — 2026-11-03
 

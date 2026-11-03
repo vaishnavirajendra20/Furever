@@ -5,8 +5,10 @@ machine is a production capacity test.
 
 - `GET /metrics` reports request count, error count, sample count, and p95 latency.
 - `scripts/benchmark.ps1` performs repeated health requests and prints min/max/p95.
-- Read-only GET requests retry once on a transient gateway failure; the frontend shows a
-  persistent offline banner instead of pretending that a new upload was saved.
+- Read-only GET requests retry once on a transient gateway failure. New sighting photos
+  are stored in a browser-local IndexedDB queue while offline and retry when connectivity
+  returns; the UI clearly labels them queued rather than saved. If browser storage is
+  unavailable, the user is told to keep the photo and retry manually.
 - Registry and sighting photos are downscaled in the browser to a 2048 px long edge when
   worthwhile, while the original file remains available in the file picker if optimisation
   is unsupported.

@@ -19,7 +19,7 @@ export function OfflineBanner() {
   if (online) return null;
   return (
     <div className="offline-banner" role="status" aria-live="polite">
-      You&apos;re offline. Existing care passports remain available; reconnect before sending a new photo or report.
+      You&apos;re offline. Existing care passports remain available. New sighting photos are queued on this device and retry when you reconnect.
     </div>
   );
 }
