@@ -53,9 +53,12 @@ export function SightingCapturePage() {
   };
 
   useEffect(() => {
-    void flushQueue();
+    const initialFlush = window.setTimeout(() => void flushQueue(), 0);
     window.addEventListener("online", flushQueue);
-    return () => window.removeEventListener("online", flushQueue);
+    return () => {
+      window.clearTimeout(initialFlush);
+      window.removeEventListener("online", flushQueue);
+    };
   }, []);
 
   const submit = async (event: FormEvent) => {
@@ -96,7 +99,7 @@ export function SightingCapturePage() {
       setSaving(false);
     }
   };
-  return <main className="capture-page">
+  return <div className="capture-page">
     <section className="capture-card">
       <RegistryJourney active="register" />
       <p className="eyebrow">Furever community registry</p><h1>Register a street dog</h1>
@@ -117,5 +120,5 @@ export function SightingCapturePage() {
       {suggestedDog && <div className="registry-code-panel"><span>Suggested existing passport</span><strong>{suggestedDog.public_code}</strong><Link className="registry-inline-link" to={`/report?workflow=existing&code=${suggestedDog.public_code}`}>Use this passport</Link></div>}
       {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small><Link className="registry-inline-link" to="/registry">Open the shared registry</Link></div>}
     </section>
-  </main>;
+  </div>;
 }

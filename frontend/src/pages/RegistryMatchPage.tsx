@@ -57,7 +57,7 @@ export function RegistryMatchPage() {
   };
 
   return (
-    <main className="registry-tool-page">
+    <div className="registry-tool-page">
       <RegistryJourney active="identify" />
       <section className="registry-tool-hero">
         <div>
@@ -122,6 +122,6 @@ export function RegistryMatchPage() {
         </section>
       )}
       <p className="registry-disclaimer">Automatic matching is a suggestion. Always compare visible marks before adding a sighting, and contact a rescue or vet when the dog appears seriously unwell.</p>
-    </main>
+    </div>
   );
 }

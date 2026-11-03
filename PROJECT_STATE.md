@@ -17,6 +17,19 @@ Commit or push only when the user explicitly authorizes it.
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-03
+
+### Part 17 implementation progress — 2026-11-03
+
+- Added a semantic route shell with a skip-to-main link and automatic focus movement after
+  navigation, and removed nested main landmarks from capture and identify screens.
+- Added narrow-screen stacking for profile and escalation actions so controls remain usable
+  without horizontal scrolling. The route map still redirects retired private-pet paths to
+  the registry root.
+- Verification: frontend typecheck, lint, and production build passed; `git diff --check`
+  passed. The manual browser/keyboard/mobile smoke could not run because the in-app browser
+  could not reach the local Vite server and the Windows Chrome controller could not safely
+  determine its current URL. Part 17 remains the current part until that manual gate is run.
 
 ### Part 4 progress note — 2026-10-31
 

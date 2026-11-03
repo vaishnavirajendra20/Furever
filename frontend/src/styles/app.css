@@ -1586,6 +1586,8 @@ button:disabled,
   .registry-upload-grid { grid-template-columns: 1fr; }
   .registry-preview { max-width: 16rem; }
   .registry-match-card { align-items: start; flex-direction: column; }
+  .registry-escalation-actions, .registry-profile-actions { align-items: stretch; flex-direction: column; }
+  .registry-escalation-actions > *, .registry-profile-actions > * { width: 100%; box-sizing: border-box; justify-content: center; }
   .registry-journey ol { gap: .25rem; font-size: .72rem; }
   .registry-journey li:not(:last-child)::after { margin-left: .25rem; }
 }
