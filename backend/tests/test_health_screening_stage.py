@@ -25,7 +25,8 @@ def test_default_screening_abstains_without_claiming_a_sign() -> None:
 
 def test_predictor_observation_is_written_to_evidence_packet() -> None:
     stage = HealthScreeningStage(
-        lambda _: [HealthObservation(sign=HealthSign.SWELLING, present=True, confidence=0.84)]
+        lambda _: [HealthObservation(sign=HealthSign.SWELLING, present=True, confidence=0.84)],
+        checkpoint_approved=True,
     )
     context = stage(_context())
     assert context.packet.health_observations[0].sign is HealthSign.SWELLING
@@ -41,14 +42,17 @@ def test_degraded_quality_forces_abstention() -> None:
         called = True
         return [HealthObservation(sign=HealthSign.WOUND, present=True)]
 
-    context = HealthScreeningStage(predictor)(_context(degraded=True))
+    context = HealthScreeningStage(predictor, checkpoint_approved=True)(_context(degraded=True))
     assert called is False
     assert context.packet.health_observations == []
     assert context.packet.health_screening_status is HealthScreeningStatus.INSUFFICIENT_EVIDENCE
 
 
 def test_invalid_predictor_output_is_rejected_at_boundary() -> None:
-    stage = HealthScreeningStage(lambda _: [{"sign": "wound", "present": True, "confidence": 2}])
+    stage = HealthScreeningStage(
+        lambda _: [{"sign": "wound", "present": True, "confidence": 2}],
+        checkpoint_approved=True,
+    )
     with pytest.raises(ValidationError):
         stage(_context())
 
@@ -61,13 +65,32 @@ def test_present_observation_with_bad_quality_is_rejected() -> None:
                 present=True,
                 quality_sufficient=False,
             )
-        ]
+        ],
+        checkpoint_approved=True,
     )
     with pytest.raises(ValidationError):
         stage(_context())
 
 
 def test_non_list_predictor_output_is_rejected() -> None:
-    stage = HealthScreeningStage(lambda _: {"sign": "wound"})  # type: ignore[arg-type]
+    stage = HealthScreeningStage(
+        lambda _: {"sign": "wound"},  # type: ignore[arg-type]
+        checkpoint_approved=True,
+    )
     with pytest.raises(ValueError, match="list or None"):
         stage(_context())
+
+
+def test_injected_predictor_stays_abstaining_without_release_gate() -> None:
+    called = False
+
+    def predictor(_: object) -> list[HealthObservation]:
+        nonlocal called
+        called = True
+        return [HealthObservation(sign=HealthSign.WOUND, present=True)]
+
+    context = HealthScreeningStage(predictor)(_context())
+    assert called is False
+    assert context.packet.health_observations == []
+    assert context.packet.health_screening_status is HealthScreeningStatus.UNCERTAIN
+    assert any("approved checkpoint" in warning for warning in context.packet.warnings)

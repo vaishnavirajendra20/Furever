@@ -30,8 +30,9 @@ class HealthScreeningStage(PipelineStage):
     provides = ("health_observations",)
     needs_gpu = False
 
-    def __init__(self, predictor: Predictor = abstain) -> None:
+    def __init__(self, predictor: Predictor = abstain, *, checkpoint_approved: bool = False) -> None:
         self.predictor = predictor
+        self.checkpoint_approved = checkpoint_approved
 
     def run(self, context: PipelineContext) -> PipelineContext:
         quality = context.packet.image_quality
@@ -39,6 +40,15 @@ class HealthScreeningStage(PipelineStage):
             context.packet.health_observations = []
             context.packet.health_screening_status = HealthScreeningStatus.INSUFFICIENT_EVIDENCE
             context.warn("Health screening abstained because image quality is insufficient.")
+            return context
+
+        # A predictor can be injected for tests or a future measured release, but it must
+        # never become active in production merely because a callable was configured.
+        # Part 8 has not approved a frozen observation-only manifest yet.
+        if not self.checkpoint_approved:
+            context.packet.health_observations = []
+            context.packet.health_screening_status = HealthScreeningStatus.UNCERTAIN
+            context.warn("Health screening abstained because no approved checkpoint is available.")
             return context
 
         observations = self.predictor(context.artifacts["dog_crop"])

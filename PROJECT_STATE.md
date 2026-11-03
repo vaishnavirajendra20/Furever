@@ -14,7 +14,7 @@ Commit or push only when the user explicitly authorizes it.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
-- **Last updated:** 2026-11-01
+- **Last updated:** 2026-11-03
 
 ### Part 4 progress note — 2026-10-31
 
@@ -90,6 +90,17 @@ Commit or push only when the user explicitly authorizes it.
   the Alembic schema remains at head `a6b7c8d9e0f1`, and no upload files were modified.
 
 ## Parts 7–9 completion record
+
+### Part 9 continuation — 2026-11-03
+
+- Added an explicit `checkpoint_approved` release gate to the health-screening stage.
+  Injected predictors remain inactive by default, so a configured but unmeasured health
+  predictor cannot produce a visible-sign claim in the production analysis path.
+- Added focused coverage proving the gate does not call an unapproved predictor while the
+  approved test seam still enforces schema, quality, and observation-only validation.
+- The approved Part 8 manifest is still absent; no trained checkpoint or performance
+  metric is claimed. The safe-abstention path remains the current release behavior.
+
 
 ### Part 8 continuation — 2026-11-01
 

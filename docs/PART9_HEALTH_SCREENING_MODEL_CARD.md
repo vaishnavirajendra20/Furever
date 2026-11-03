@@ -9,6 +9,11 @@ records an empty observation list, and adds a user-facing warning. It cannot emi
 diagnosis, medication, or prescription because its output is validated as the Part 7
 observation schema.
 
+An injected predictor is inactive unless the caller explicitly passes
+`checkpoint_approved=True`. This release gate prevents a configured but unmeasured
+predictor from becoming a production health claim; the shipped analysis service uses the
+default abstaining path.
+
 No sensitivity, specificity, calibration, subgroup, latency, or VRAM claim is made yet.
 Those measurements require the approved Part 8 image manifest, a frozen test split, and a
 trained baseline; they must be recorded before replacing the default abstaining predictor.
