@@ -121,6 +121,16 @@ export interface RegistryProfile {
     verification_status: string;
   }[];
   health_observations: RegistryHealthObservation[];
+  timeline: {
+    kind: "sighting" | "health_observation" | "care_event" | "veterinary_visit";
+    occurred_at: string;
+    title: string;
+    summary: string;
+    source: string;
+    verification_status: string;
+    issue_status?: string;
+    photo_url: string | null;
+  }[];
   medications: { id: string; name: string; status: string; source: string; verification_status: string }[];
 }
 
@@ -151,6 +161,7 @@ export interface RegistryHealthObservation {
     previous_present: boolean;
     confidence_delta: number | null;
     state: "unchanged" | "changed";
+    previous_evidence_photo_url: string;
   } | null;
 }
 

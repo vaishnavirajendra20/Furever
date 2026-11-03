@@ -7,16 +7,16 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 19 — Identification benchmark, thresholds, and calibration
+- **Current part:** Part 22 — Field pilot and real-world error review
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 18 — Reliability and quality gate
-- **Next action:** continue with Part 19's identification benchmark, thresholds, and calibration work. Part 9
+- **Last completed part:** Part 21 — Care timeline and follow-up care improvements
+- **Next action:** continue with Part 22's field pilot and real-world error review work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-04
 - **Last updated:** 2026-11-03
 
 ### Part 17 implementation progress — 2026-11-03
@@ -30,6 +30,21 @@ Commit or push only when the user explicitly authorizes it.
   passed. The manual browser/keyboard/mobile smoke could not run because the in-app browser
   could not reach the local Vite server and the Windows Chrome controller could not safely
   determine its current URL. Part 17 remains the current part until that manual gate is run.
+
+### Part 21 completion — 2026-11-04
+
+- Added a unified chronological care timeline to the registry profile API and passport UI,
+  combining sightings, visible-health observations, community care events, and veterinary
+  visits while preserving source and verification status on every entry.
+- Added provenance filters for all, community, AI observation, and veterinary records.
+  Health timeline entries retain concern status and evidence-photo links; repeated health
+  observations now show previous/current photos side by side with the existing status and
+  confidence comparison.
+- Verification: focused timeline/health/escalation backend tests — **8 passed**; Ruff and
+  mypy passed; frontend typecheck, lint, and production build passed; `git diff --check`
+  passed. No commit was created.
+- **Completion:** Part 21 is complete. The requested implementation was completed without
+  changing the observation-only or provenance boundaries.
 
 ### Part 18 completion — 2026-11-03
 

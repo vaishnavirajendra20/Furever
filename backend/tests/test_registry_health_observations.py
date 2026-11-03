@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.api.registry import _health_observation_comparisons
+from app.api.registry import _health_observation_comparisons, _registry_timeline
 from app.db.base import Base
 from app.registry.models import (
     DogPhoto,
@@ -164,12 +164,14 @@ def test_only_verified_veterinarian_can_verify(db_session: Session) -> None:
 
 def test_repeat_observation_comparison_reports_change_and_confidence_delta() -> None:
     latest = SimpleNamespace(
+        photo_id="latest-photo",
         sign="redness",
         present=True,
         confidence=0.9,
         observed_at=datetime(2026, 11, 2),
     )
     previous = SimpleNamespace(
+        photo_id="previous-photo",
         sign="redness",
         present=False,
         confidence=0.6,
@@ -184,6 +186,26 @@ def test_repeat_observation_comparison_reports_change_and_confidence_delta() -> 
         "previous_present": True,
         "confidence_delta": -0.3,
         "state": "changed",
+        "previous_evidence_photo_url": f"/api/registry/photos/{latest.photo_id}",
     }
+
+
+def test_registry_timeline_orders_records_and_preserves_provenance() -> None:
+    sighting = SimpleNamespace(
+        id="sighting-1", observed_at=datetime(2026, 10, 1), notes="North market",
+        location_label="North market", source="community_report", verification_status="unverified",
+    )
+    observation = SimpleNamespace(
+        photo_id="photo-1", observed_at=datetime(2026, 11, 1), sign="redness", present=True,
+        source="ai_health_screening", verification_status="user_confirmed", issue_status="monitoring",
+    )
+    timeline = _registry_timeline(
+        sightings=[sighting], health_observations=[observation], care_events=[], veterinary_visits=[],
+        photo_by_sighting={"sighting-1": SimpleNamespace(id="photo-2")},
+    )
+
+    assert [item["kind"] for item in timeline] == ["health_observation", "sighting"]
+    assert timeline[0]["verification_status"] == "user_confirmed"
+    assert timeline[1]["photo_url"] == "/api/registry/photos/photo-2"
 
 

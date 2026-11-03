@@ -23,6 +23,7 @@ export function RegistryProfilePage() {
   const [careSummaryUnavailable, setCareSummaryUnavailable] = useState(false);
   const [message, setMessage] = useState("");
   const [reviewing, setReviewing] = useState("");
+  const [timelineFilter, setTimelineFilter] = useState<"all" | "community" | "ai" | "veterinary">("all");
 
   useEffect(() => {
     if (!dogId) return;
@@ -39,6 +40,12 @@ export function RegistryProfilePage() {
   if (!profile) return <div className="registry-page"><p>Loading care passport…</p></div>;
 
   const { dog } = profile;
+  const filteredTimeline = profile.timeline.filter((item) => {
+    if (timelineFilter === "all") return true;
+    if (timelineFilter === "community") return item.kind === "sighting" || item.kind === "care_event";
+    if (timelineFilter === "ai") return item.kind === "health_observation";
+    return item.kind === "veterinary_visit";
+  });
   const reviewObservation = async (
     observation: RegistryHealthObservation,
     action: "confirm" | "dispute" | "resolve" | "escalate_vet" | "escalate_rescue",
@@ -100,6 +107,36 @@ export function RegistryProfilePage() {
         <div><span>Sterilisation</span><strong>{dog.sterilization_status}</strong></div>
         <div><span>Vaccination</span><strong>{dog.vaccination_status}</strong></div>
       </section>
+      <section className="registry-section" aria-labelledby="timeline-heading">
+        <div className="registry-section-heading">
+          <div>
+            <h2 id="timeline-heading">Care timeline</h2>
+            <p className="registry-help">Records are ordered by date. Labels show whether each item came from the community, AI observation, or veterinary history.</p>
+          </div>
+          <div className="registry-timeline-filters" role="group" aria-label="Filter care timeline">
+            {(["all", "community", "ai", "veterinary"] as const).map((filter) => (
+              <button key={filter} type="button" className={timelineFilter === filter ? "active" : undefined} aria-pressed={timelineFilter === filter} onClick={() => setTimelineFilter(filter)}>
+                {label(filter)}
+              </button>
+            ))}
+          </div>
+        </div>
+        {filteredTimeline.length === 0 ? <p className="registry-empty">No records match this provenance filter.</p> : (
+          <div className="registry-timeline-list">
+            {filteredTimeline.map((item, index) => (
+              <article className="registry-timeline-card" key={`${item.kind}-${item.occurred_at}-${index}`}>
+                <div className="registry-timeline-card-heading">
+                  <div><strong>{item.title}</strong><span>{new Date(item.occurred_at).toLocaleDateString()}</span></div>
+                  <Provenance source={item.source} verification={item.verification_status} />
+                </div>
+                <p>{item.summary}</p>
+                {item.issue_status && <span className="registry-health-meta">Concern status: {label(item.issue_status)}</span>}
+                {item.photo_url && <a className="registry-inline-link" href={item.photo_url}>View evidence photo</a>}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
       <section className="registry-section"><h2>Recent sightings</h2>
         {profile.sightings.length === 0 ? <p>No sightings recorded yet.</p> : profile.sightings.map((item) => <article className="registry-timeline-item" key={item.id}><strong>{item.location_label || "Location withheld"}</strong><span>{new Date(item.observed_at).toLocaleDateString()}</span><p>{item.notes || "Community sighting"}</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
       </section>
@@ -140,6 +177,10 @@ export function RegistryProfilePage() {
                     Compared with the previous observation of this sign: {observation.comparison.state}.
                     {observation.comparison.confidence_delta !== null && ` Confidence change ${observation.comparison.confidence_delta > 0 ? "+" : ""}${observation.comparison.confidence_delta}.`}
                   </p>}
+                  {observation.comparison && <div className="registry-before-after" aria-label="Before and after observation photos">
+                    <figure><img src={observation.comparison.previous_evidence_photo_url} alt="Previous observation photo" /><figcaption>Previous</figcaption></figure>
+                    <figure><img src={observation.evidence_photo_url} alt="Current observation photo" /><figcaption>Current</figcaption></figure>
+                  </div>}
                   <div className="registry-health-meta">
                     <span>{label(observation.verification_status)}</span>
                     <span>{label(observation.issue_status)}</span>

@@ -8,6 +8,7 @@ import json
 import secrets
 from collections.abc import Sequence
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
@@ -175,10 +176,78 @@ def _health_observation_comparisons(
                 "previous_present": previous.present,
                 "confidence_delta": confidence_delta,
                 "state": "unchanged" if item.present == previous.present else "changed",
+                "previous_evidence_photo_url": f"/api/registry/photos/{previous.photo_id}",
             }
         pairs.append((item, comparison))
         previous_by_sign[item.sign] = item
     return pairs
+
+
+def _registry_timeline(
+    *,
+    sightings: Sequence[Any],
+    health_observations: Sequence[Any],
+    care_events: Sequence[Any],
+    veterinary_visits: Sequence[Any],
+    photo_by_sighting: dict[Any, Any],
+) -> list[dict[str, Any]]:
+    """Combine dated registry records without flattening their provenance."""
+    entries: list[dict[str, Any]] = []
+
+    def add(kind: str, occurred_at: Any, **values: Any) -> None:
+        if occurred_at is None:
+            occurred_at = datetime.min
+        entries.append({
+            "kind": kind,
+            "occurred_at": occurred_at.isoformat(),
+            "_sort": occurred_at,
+            **values,
+        })
+
+    for sighting in sightings:
+        photo = photo_by_sighting.get(sighting.id)
+        add(
+            "sighting",
+            sighting.observed_at,
+            title="Community sighting",
+            summary=sighting.notes or sighting.location_label or "Sighting recorded",
+            source=sighting.source,
+            verification_status=sighting.verification_status,
+            photo_url=f"/api/registry/photos/{photo.id}" if photo else None,
+        )
+    for observation in health_observations:
+        add(
+            "health_observation",
+            observation.observed_at,
+            title="Visible health observation",
+            summary=(f"Visible {observation.sign}" if observation.present else f"No reliable {observation.sign} finding"),
+            source=observation.source,
+            verification_status=observation.verification_status,
+            issue_status=observation.issue_status,
+            photo_url=f"/api/registry/photos/{observation.photo_id}",
+        )
+    for event in care_events:
+        add(
+            "care_event",
+            event.event_at or event.created_at,
+            title=event.event_type,
+            summary=event.summary,
+            source=event.source,
+            verification_status=event.verification_status,
+            photo_url=None,
+        )
+    for visit in veterinary_visits:
+        add(
+            "veterinary_visit",
+            visit.visit_date or visit.created_at,
+            title="Veterinary visit",
+            summary=visit.diagnosis or "Veterinary visit recorded",
+            source=visit.source,
+            verification_status=visit.verification_status,
+            photo_url=None,
+        )
+    entries.sort(key=lambda item: item["_sort"], reverse=True)
+    return [{key: value for key, value in item.items() if key != "_sort"} for item in entries]
 
 
 async def _prepare_registry_image(cleaned) -> tuple[list[float], float]:
@@ -258,6 +327,16 @@ async def registry_profile(dog_id: UUID) -> dict:
         medications = db.scalars(
             select(Medication).where(Medication.dog_id == legacy_id).order_by(Medication.created_at.desc())
         ).all() if legacy_id else []
+        photo_by_sighting = {
+            item.sighting_id: item for item in photos if item.sighting_id is not None
+        }
+        timeline = _registry_timeline(
+            sightings=sightings,
+            health_observations=health_observations,
+            care_events=care_events,
+            veterinary_visits=visits,
+            photo_by_sighting=photo_by_sighting,
+        )
         return {
             "dog": {
                 "id": str(dog.id), "public_code": dog.public_code,
@@ -305,6 +384,7 @@ async def registry_profile(dog_id: UUID) -> dict:
                 _health_observation_dict(item, comparison=comparison)
                 for item, comparison in _health_observation_comparisons(health_observations)
             ],
+            "timeline": timeline,
             "medications": [
                 {"id": str(item.id), "name": item.name, "status": item.status,
                  "source": item.source, "verification_status": item.verification_status}

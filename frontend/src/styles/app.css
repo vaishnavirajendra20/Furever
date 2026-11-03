@@ -1503,6 +1503,19 @@ button:disabled,
 .registry-facts span { color: var(--text-muted); font-size: .8rem; }
 .registry-section { display: grid; gap: .8rem; }
 .registry-section h2 { margin-bottom: 0; }
+.registry-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.registry-timeline-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.registry-timeline-filters button { min-height: 2.3rem; padding: .35rem .65rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.registry-timeline-filters button.active { background: var(--primary); color: var(--primary-contrast); }
+.registry-timeline-list { display: grid; gap: .75rem; }
+.registry-timeline-card { display: grid; gap: .45rem; padding: .9rem 1rem; border-left: 3px solid var(--border-strong); background: var(--surface); }
+.registry-timeline-card-heading { display: flex; align-items: start; justify-content: space-between; gap: .75rem; }
+.registry-timeline-card-heading > div { display: grid; gap: .2rem; }
+.registry-timeline-card-heading span { color: var(--text-muted); font-size: .82rem; }
+.registry-before-after { display: grid; grid-template-columns: repeat(2, minmax(0, 10rem)); gap: .6rem; }
+.registry-before-after figure { margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface-raised); }
+.registry-before-after img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.registry-before-after figcaption { padding: .3rem .5rem; color: var(--text-muted); font-size: .78rem; }
 .registry-timeline-item { display: grid; gap: .3rem; padding: 1rem; border-left: 3px solid var(--accent, #a9832f); background: var(--surface); }
 .registry-timeline-item p, .registry-history-card p { margin: 0; }
 .registry-history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
@@ -1588,6 +1601,7 @@ button:disabled,
   .registry-match-card { align-items: start; flex-direction: column; }
   .registry-escalation-actions, .registry-profile-actions { align-items: stretch; flex-direction: column; }
   .registry-escalation-actions > *, .registry-profile-actions > * { width: 100%; box-sizing: border-box; justify-content: center; }
+  .registry-timeline-card-heading { align-items: start; flex-direction: column; }
   .registry-journey ol { gap: .25rem; font-size: .72rem; }
   .registry-journey li:not(:last-child)::after { margin-left: .25rem; }
 }
