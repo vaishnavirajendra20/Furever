@@ -43,7 +43,9 @@ class Segmenter:
             self._device = "cuda" if (settings.prefer_gpu and torch.cuda.is_available()) else "cpu"
 
         self._processor = Sam2Processor.from_pretrained(self.model_id, cache_dir=self._cache_dir)
-        model = Sam2Model.from_pretrained(self.model_id, cache_dir=self._cache_dir)
+        # Keep the runtime model flexible across the installed transformers/torch stub
+        # versions; inference is already guarded by the optional dependency boundary.
+        model: Any = Sam2Model.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
         model.to(self._device)
         self._model = model

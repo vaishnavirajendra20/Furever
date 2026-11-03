@@ -145,7 +145,9 @@ class PoseEstimator:
             self._device = "cuda" if (settings.prefer_gpu and torch.cuda.is_available()) else "cpu"
 
         self._processor = AutoProcessor.from_pretrained(self.model_id, cache_dir=self._cache_dir)
-        model = VitPoseForPoseEstimation.from_pretrained(self.model_id, cache_dir=self._cache_dir)
+        # The transformers torch wrapper has incompatible static overloads for ``to``;
+        # the runtime model remains safe behind the optional dependency boundary.
+        model: Any = VitPoseForPoseEstimation.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
         model.to(self._device)
         self._model = model

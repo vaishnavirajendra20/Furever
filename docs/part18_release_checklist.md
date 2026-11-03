@@ -1,9 +1,8 @@
-# Baseline release checklist — final validation deferred to Part 24
+# Baseline release checklist — superseded by the Part 24 final release report
 
-This checklist records the previous 18-part baseline gate. It is not the final release
-sign-off anymore: the merged roadmap in `PROJECT_PLAN.md` has 4 phases and 24 parts, and
-the complete human validation must run after Part 24. Keep these results as baseline
-evidence, then rerun or extend them against the improved implementation.
+This checklist records the previous 18-part baseline gate. The current repository-side
+results and remaining external gates are recorded in `docs/part24_final_release_report.md`.
+Keep this file as baseline evidence rather than treating it as the final sign-off.
 
 ## Release identity
 

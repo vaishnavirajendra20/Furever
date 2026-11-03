@@ -62,7 +62,9 @@ class Detector:
         self._processor = AutoImageProcessor.from_pretrained(
             self.model_id, cache_dir=self._cache_dir
         )
-        model = RTDetrForObjectDetection.from_pretrained(self.model_id, cache_dir=self._cache_dir)
+        # The installed transformers stubs expose ``to`` through a torch wrapper with
+        # an incompatible overload; the runtime object is still the concrete model.
+        model: Any = RTDetrForObjectDetection.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
         model.to(self._device)
         self._model = model

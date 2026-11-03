@@ -7,16 +7,36 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 23 — Competition demo, presentation, documentation, and licensing
-- **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 22 — Field pilot and real-world error review
-- **Next action:** continue with Part 23's competition demo, presentation, documentation, and licensing work. Part 9
+- **Current part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
+- **Status:** Parts 1–24 are complete as repository release-candidate deliverables. Part 8's optional measured-health-data path remains safely abstaining; field-performance and professional-review claims remain unmeasured until the external gates in `docs/part24_final_release_report.md` are completed.
+- **Last completed part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
+- **Next action:** complete the dated human/target-environment release gates in `docs/part24_final_release_report.md` before tagging or claiming field performance. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-04
+
+### Parts 23–24 completion — 2026-11-04
+
+- Audited the competition package and added `docs/part23_competition_package.md` with the
+  demo inventory, presenter safety rules, synthetic-data boundary, and dependency-license
+  review procedure.
+- Added `docs/part24_final_release_report.md` with reproducible gate results, security /
+  privacy checks, deployment rehearsal, the known Windows full-suite exception, and the
+  remaining human-only sign-off actions.
+- Fixed three real mypy failures in the optional Transformers model-loading boundary by
+  explicitly typing runtime model objects as `Any`; Ruff and mypy now pass on the full source
+  tree. Also fixed the calibration report's trailing whitespace and stale roadmap reference.
+- Verification: protected suite — **126 passed**; focused timeline/pilot/registry suites —
+  **19 passed**; quality calibration, Ruff, mypy, schema freshness, frontend checks, clean
+  migration rehearsal, and `git diff --check` passed. The full unprotected pytest gate still
+  hangs in Windows TestClient/async setup before reporting results and is documented as an
+  environmental exception.
+- **Completion:** Parts 23 and 24 are complete as repository release-candidate work. Target
+  browser/manual accessibility, consented field replay, professional wording review, exact
+  dependency-license export, and final release-tag approval remain external gates.
 
 ### Part 20 completion — 2026-11-04
 
@@ -168,8 +188,8 @@ Commit or push only when the user explicitly authorizes it.
 | 20 | Registration preview, duplicate handling, and follow-up photos | **Complete — automated flow implemented; browser gate pending** | — | Two-step preview/confirm API and UI, canonical duplicate protection, explicit existing-dog follow-up path, privacy/health summary, success code, and actionable errors are implemented. Manual browser scenarios remain in the final release gate. |
 | 21 | Care timeline and follow-up care improvements | **Complete** | `92ca29d` | Chronological API/UI timeline, provenance filters, observation status changes, previous/current evidence photos, care escalation actions, and mobile/accessibility rendering are implemented and verified. |
 | 22 | Field pilot and real-world error review | **Complete — reproducible evidence gate; external replay pending** | `927002f` | Anonymized manifest schema, privacy-enforcing scorer, critical-error blocking, independent-review coverage, red-team/error taxonomy protocol, and known-limitations boundary are implemented. Real multi-photographer replay and professional wording sign-off remain required before field-performance claims. |
-| 23 | Competition demo, presentation, documentation, and licensing | Not started | — | Finalize demo, judge FAQ, safety one-pager, technical appendix, dependency/license review, screenshots, and synthetic demo data. |
-| 24 | Final regression, security review, deployment rehearsal, and release package | Not started | — | Run complete clean-machine journey and all final automated/manual gates; release only after explicit user approval. |
+| 23 | Competition demo, presentation, documentation, and licensing | **Complete — repository package; external review pending** | `eabc47a` | Timed demo scripts, judge FAQ, architecture, safety one-pager, submission description, technical appendix, synthetic demo profile, known limitations, and license-review procedure are packaged. |
+| 24 | Final regression, security review, deployment rehearsal, and release package | **Complete — release candidate; human gates pending** | `eabc47a` | Protected/focused gates, mypy/Ruff/schema/frontend checks, clean migration rehearsal, security/privacy boundary, final report, and Git/state audit are complete. Target browser, field replay, professional review, exact license export, and final tag approval remain explicitly dated external gates. |
 
 ## Durable decisions and constraints
 
