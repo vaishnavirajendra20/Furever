@@ -1473,6 +1473,9 @@ button:disabled,
 .capture-card small, .capture-card .optional { color: var(--text-muted); font-size: .78rem; font-weight: 400; }
 .capture-card button { cursor: pointer; background: var(--primary); color: var(--primary-contrast); border: 0; font-weight: 750; }
 .capture-card button:disabled { opacity: .65; cursor: wait; }
+.capture-preview-summary { display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--accent); border-radius: .7rem; background: var(--accent-soft); }
+.capture-preview-summary h2 { margin: 0 0 .15rem; font-size: 1.05rem; }
+.capture-preview-summary p { margin: 0; }
 .file-picker { display: flex; align-items: center; gap: .7rem; min-height: 3.2rem; padding: .35rem .55rem; border: 1px dashed var(--border-strong); border-radius: .6rem; background: var(--surface); color: var(--text-muted); }
 .file-picker input[type="file"] { min-height: auto; padding: 0; border: 0; background: transparent; color: var(--text); }
 .capture-message { margin: 1rem 0 0; padding: .8rem; border-radius: .6rem; background: var(--accent-soft); color: var(--text); }

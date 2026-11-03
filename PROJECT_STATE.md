@@ -7,16 +7,31 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 20 — Registration preview, duplicate handling, and follow-up photos
+- **Current part:** Part 21 — Care timeline and follow-up care improvements
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 19 — Identification benchmark, thresholds, and calibration
-- **Next action:** continue with Part 20's registration preview, duplicate handling, and follow-up photos. Part 9
+- **Last completed part:** Part 20 — Registration preview, duplicate handling, and follow-up photos
+- **Next action:** continue with Part 21's care timeline and follow-up care improvements. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-04
+
+### Part 20 completion — 2026-11-04
+
+- Added a two-step registry sighting flow: the first request performs validation and
+  identification and returns a review preview; persistence requires an explicit confirmation
+  flag and a second confirmation consent in the UI.
+- Added exact canonical-image duplicate detection before similarity matching, so a repeat
+  image—including one whose EXIF differs—cannot create a second new passport. Explicitly
+  selecting an existing dog still permits the same image as a follow-up sighting.
+- Added preview details for the uploaded photo, dog-detection confidence, location/privacy
+  choice, and the safe health-observation boundary; the success state retains the public
+  passport code. Preview edits invalidate stale confirmation state.
+- Verification: registry/matching/media tests — **22 passed**; protected suite — **126
+  passed**; frontend typecheck, lint, and production build passed; `git diff --check`
+  passed. The existing browser/manual end-to-end gate remains part of final release checks.
 
 ### Part 19 completion — 2026-11-04
 
@@ -112,7 +127,7 @@ Commit or push only when the user explicitly authorizes it.
 | 17 | UI cleanup, responsive design, and accessibility | Baseline implemented; final target pass pending | Historical old Part 17 + current cleanup | Registry root, legacy redirects, retired page removal, journey UI, accessibility states, mobile polish, and care-assistant layout exist. |
 | 18 | Reliability and quality gate | Automated gate passed; human gate deferred | Historical old Part 18 | Deterministic checks, migration rehearsal, contract smoke, browser AX smoke, and release artifacts exist; final target-machine checks wait until Part 24. |
 | 19 | Identification benchmark, thresholds, and calibration | **Complete — calibrated repository machinery; field evidence deferred** | — | Manifest schema, benchmark runner, scorecard metrics, calibration report generator, error taxonomy reference, conservative threshold policy, and regression tests are present. Approved multi-photographer replay remains Part 22. |
-| 20 | Registration preview, duplicate handling, and follow-up photos | Not started | — | Add preview/consent, duplicate/re-upload flow, new/existing decision, success passport link, and browser scenarios. |
+| 20 | Registration preview, duplicate handling, and follow-up photos | **Complete — automated flow implemented; browser gate pending** | — | Two-step preview/confirm API and UI, canonical duplicate protection, explicit existing-dog follow-up path, privacy/health summary, success code, and actionable errors are implemented. Manual browser scenarios remain in the final release gate. |
 | 21 | Care timeline and follow-up care improvements | Not started | — | Add chronological timeline, before/after comparisons, health status transitions, vet/rescue follow-up, and provenance filters. |
 | 22 | Field pilot and real-world error review | Not started | — | Run multi-photographer replay, measure identity/health/usability behavior, and obtain vet/rescue wording review. |
 | 23 | Competition demo, presentation, documentation, and licensing | Not started | — | Finalize demo, judge FAQ, safety one-pager, technical appendix, dependency/license review, screenshots, and synthetic demo data. |
