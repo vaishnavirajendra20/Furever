@@ -45,7 +45,7 @@ class Segmenter:
         self._processor = Sam2Processor.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model = Sam2Model.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
-        model.to(self._device)  # type: ignore[arg-type]
+        model.to(self._device)
         self._model = model
         logger.info("segmenter.loaded", model=self.model_id, device=self._device)
         return self

@@ -64,7 +64,7 @@ class Detector:
         )
         model = RTDetrForObjectDetection.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
-        model.to(self._device)  # type: ignore[arg-type]
+        model.to(self._device)
         self._model = model
         logger.info("detector.loaded", model=self.model_id, device=self._device)
         return self

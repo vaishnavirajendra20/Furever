@@ -41,7 +41,7 @@ def _annotate(item: dict[str, Any]) -> dict[str, Any]:
                     values = [float(value.strip()) for value in region.split(",")]
                     if len(values) != 4:
                         raise ValueError("region must contain four comma-separated values")
-                    annotation["region"] = dict(zip(("x", "y", "width", "height"), values))
+                    annotation["region"] = dict(zip(("x", "y", "width", "height"), values, strict=True))
                 note = _ask("neutral note (optional)")
                 if note:
                     annotation["neutral_note"] = note

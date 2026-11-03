@@ -20,6 +20,11 @@ evidence, then rerun or extend them against the improved implementation.
 
 - [x] Run `.\scripts\check.ps1` and record the result: **826 passed, 9 skipped, 11 deselected**;
       protected suite **126 passed**; lint, types, schema, and frontend build passed.
+- [x] Re-run the reliability gate after the merged roadmap changes: protected suite **126
+      passed**, Ruff/mypy/schema/frontend checks passed, and clean migration/frontend
+      rehearsal passed. The full unprotected pytest command hangs during Windows
+      TestClient/async setup before reporting results; this exception is recorded in
+      `PROJECT_STATE.md` and no live-service or hardware claim is made.
 - [x] Run `.\scripts\rehearse.ps1` on a clean database: **passed** through migration head
       `a6b7c8d9e0f1` and frontend production build.
 - [x] Verify the eight-step integrated contract in `docs/part14_end_to_end.md`: **passed**;

@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.api.registry import _health_observation_comparisons
 from app.db.base import Base
 from app.registry.models import (
     DogPhoto,
@@ -20,7 +21,6 @@ from app.registry.repository import (
     review_health_observation,
     utc_now,
 )
-from app.api.registry import _health_observation_comparisons
 from app.schemas.evidence import HealthObservation, HealthSign, HealthUrgency
 from app.veterinarians.models import Veterinarian
 

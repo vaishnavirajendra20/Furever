@@ -35,10 +35,10 @@ def evaluate(rows: list[dict[str, Any]], threshold: float = 0.8) -> dict[str, fl
         raise ValueError("threshold must be between 0 and 1")
     predicted = [row["score"] >= threshold for row in rows]
     actual = [row["actual"] for row in rows]
-    tp = sum(p and a for p, a in zip(predicted, actual))
-    tn = sum(not p and not a for p, a in zip(predicted, actual))
-    fp = sum(p and not a for p, a in zip(predicted, actual))
-    fn = sum(not p and a for p, a in zip(predicted, actual))
+    tp = sum(p and a for p, a in zip(predicted, actual, strict=True))
+    tn = sum(not p and not a for p, a in zip(predicted, actual, strict=True))
+    fp = sum(p and not a for p, a in zip(predicted, actual, strict=True))
+    fn = sum(not p and a for p, a in zip(predicted, actual, strict=True))
     bins = {index: [] for index in range(10)}
     for row in rows:
         bins[min(int(row["score"] * 10), 9)].append(row)

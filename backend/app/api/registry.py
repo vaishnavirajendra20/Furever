@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import secrets
+from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID
 
@@ -157,7 +158,7 @@ def _health_observation_dict(
 
 
 def _health_observation_comparisons(
-    observations: list[RegistryHealthObservation],
+    observations: Sequence[RegistryHealthObservation],
 ) -> list[tuple[RegistryHealthObservation, dict | None]]:
     """Pair each finding with the previous observation of the same visible sign."""
     previous_by_sign: dict[str, RegistryHealthObservation] = {}

@@ -147,7 +147,7 @@ class PoseEstimator:
         self._processor = AutoProcessor.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model = VitPoseForPoseEstimation.from_pretrained(self.model_id, cache_dir=self._cache_dir)
         model.eval()
-        model.to(self._device)  # type: ignore[arg-type]
+        model.to(self._device)
         self._model = model
         logger.info("pose.loaded", model=self.model_id, device=self._device)
         return self

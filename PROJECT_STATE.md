@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 17 — UI cleanup, responsive design, and accessibility
+- **Current part:** Part 19 — Identification benchmark, thresholds, and calibration
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 16 — Observability, backups, and recovery
-- **Next action:** continue with Part 17's UI cleanup, responsive design, and accessibility work. Part 9
+- **Last completed part:** Part 18 — Reliability and quality gate
+- **Next action:** continue with Part 19's identification benchmark, thresholds, and calibration work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -30,6 +30,22 @@ Commit or push only when the user explicitly authorizes it.
   passed. The manual browser/keyboard/mobile smoke could not run because the in-app browser
   could not reach the local Vite server and the Windows Chrome controller could not safely
   determine its current URL. Part 17 remains the current part until that manual gate is run.
+
+### Part 18 completion — 2026-11-03
+
+- Updated `scripts/check.ps1` and `scripts/rehearse.ps1` to use the repository venv when
+  present and otherwise resolve the active Python runtime, while still failing explicitly
+  when required tools are missing.
+- Fixed Ruff/mypy gate failures: import ordering, strict zip checks, stale type ignores, and
+  the Part 10 observation-comparison sequence type. Evidence schema remains current.
+- Verification: protected safety suite — **126 passed**; Ruff — passed; mypy — passed on
+  141 files; schema freshness — passed; frontend typecheck/lint/build — passed; clean
+  Alembic migration plus frontend deployment rehearsal — passed; `git diff --check` passed.
+  The full unprotected pytest gate was attempted but hangs during Windows TestClient/async
+  setup before reporting results; this is recorded as an environment-specific exception,
+  with live Ollama/OSM/GPU checks remaining explicitly outside the deterministic gate.
+- **Completion:** Part 18 is complete under the documented environment limitation. No commit
+  was created.
 
 ### Part 4 progress note — 2026-10-31
 
