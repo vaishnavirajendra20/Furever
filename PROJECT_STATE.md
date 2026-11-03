@@ -282,6 +282,19 @@ Commit or push only when the user explicitly authorizes it.
   compilation and `git diff --check` passed.
 - **Completion:** Parts 13 and 14 are complete, including the fresh-install migration fix.
 
+### Parts 13–14 schema consistency audit — 2026-11-03
+
+- Audited the actual model metadata against a fresh database at Alembic head and found
+  drift that the earlier rehearsal did not expose: unique constraints were represented as
+  unique indexes in models, governance subject indexes were missing from models, and vet
+  cache floating-point columns were implicit rather than explicit.
+- Aligned `backend/app/registry/models.py` and `backend/app/vet/models.py` with the
+  migration schema. A fresh `alembic upgrade head` followed by `alembic check` now reports
+  no new upgrade operations.
+- Verification after the fix: governance/registry tests — **15 passed**; protected suite —
+  **126 passed, 742 deselected**; frontend lint/typecheck/build, compilation, and
+  `git diff --check` passed.
+
 ## Part 16 completion record — 2026-10-31
 
 - **Evaluation kit:** Added the anonymized JSONL pilot schema and scoring tool for same-dog

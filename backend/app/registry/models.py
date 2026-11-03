@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -25,7 +25,7 @@ class RegistryDog(Base):
     __tablename__ = "registry_dogs"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    public_code: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
+    public_code: Mapped[str] = mapped_column(String, nullable=False, index=True)
     display_name: Mapped[str | None] = mapped_column(String, nullable=True)
     breed_guess: Mapped[str | None] = mapped_column(String, nullable=True)
     sex: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -39,6 +39,7 @@ class RegistryDog(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    __table_args__ = (UniqueConstraint("public_code"),)
 
 
 class RegistryDogLegacyLink(Base):
@@ -48,14 +49,18 @@ class RegistryDogLegacyLink(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     registry_dog_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("registry_dogs.id"), nullable=False, unique=True, index=True
+        ForeignKey("registry_dogs.id"), nullable=False, index=True
     )
     legacy_dog_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("dogs.id"), nullable=False, unique=True, index=True
+        ForeignKey("dogs.id"), nullable=False, index=True
     )
     source: Mapped[str] = mapped_column(String, nullable=False)
     verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    __table_args__ = (
+        UniqueConstraint("registry_dog_id"),
+        UniqueConstraint("legacy_dog_id"),
+    )
 
 
 class DogAlias(Base):
@@ -67,7 +72,9 @@ class DogAlias(Base):
     neighborhood: Mapped[str | None] = mapped_column(String, nullable=True)
     source_contributor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    __table_args__ = (Index("uq_dog_alias_neighborhood", "dog_id", "alias", "neighborhood", unique=True),)
+    __table_args__ = (
+        UniqueConstraint("dog_id", "alias", "neighborhood", name="uq_dog_alias_neighborhood"),
+    )
 
 
 class Sighting(Base):
@@ -190,6 +197,7 @@ class RegistryAbuseReport(Base):
     reviewed_by: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    __table_args__ = (Index("ix_registry_abuse_reports_subject", "subject_type", "subject_id"),)
 
 
 class RegistryAuditEvent(Base):
@@ -207,6 +215,7 @@ class RegistryAuditEvent(Base):
     previous_digest: Mapped[str | None] = mapped_column(String, nullable=True)
     digest: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    __table_args__ = (Index("ix_registry_audit_events_subject", "subject_type", "subject_id"),)
 
 
 class MatchDecision(Base):
