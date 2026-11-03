@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 11 — Passport-aware safe AI care assistant
+- **Current part:** Part 12 — Vet, rescue, and emergency escalation
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 10 — Health observations and verification history
-- **Next action:** continue with Part 11's passport-aware safe AI care assistant work. Part 9
+- **Last completed part:** Part 11 — Passport-aware safe AI care assistant
+- **Next action:** continue with Part 12's vet, rescue, and emergency escalation work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
