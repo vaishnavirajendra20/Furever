@@ -146,6 +146,12 @@ export interface RegistryHealthObservation {
   observed_at: string;
   created_at: string;
   evidence_photo_url: string;
+  comparison?: {
+    previous_observed_at: string;
+    previous_present: boolean;
+    confidence_delta: number | null;
+    state: "unchanged" | "changed";
+  } | null;
 }
 
 export interface RegistryCareSummary {

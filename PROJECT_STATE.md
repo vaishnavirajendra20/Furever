@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 10 — Health observations and verification history
+- **Current part:** Part 11 — Passport-aware safe AI care assistant
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 9 — Conservative visible-health screening model
-- **Next action:** continue with Part 10's observation and verification-history work. Part 9
+- **Last completed part:** Part 10 — Health observations and verification history
+- **Next action:** continue with Part 11's passport-aware safe AI care assistant work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -102,6 +102,9 @@ Commit or push only when the user explicitly authorizes it.
   approved test seam still enforces schema, quality, and observation-only validation.
 - The approved Part 8 manifest is still absent; no trained checkpoint or performance
   metric is claimed. The safe-abstention path remains the current release behavior.
+- Added repeat-observation comparison to the Part 10 passport response and UI. Repeated
+  visible signs now show whether presence changed and the confidence delta when both
+  observations include confidence values.
 - Fixed the release-gate warning so it preserves the explicit "this is not a diagnosis"
   safety language.
 - Verification: focused Part 9 screening/rules/evaluation suite — **11 passed**; frontend
@@ -165,6 +168,18 @@ Commit or push only when the user explicitly authorizes it.
   return an empty batch until an approved health checkpoint exists; the Part 10 persistence and
   review boundary safely handles that abstention without creating a false record.
 - **Commit state:** No commit was created in this turn, as requested by the user.
+
+### Part 10 continuation — 2026-11-03
+
+- Added repeat-observation comparison to the passport response and UI. Repeated visible
+  signs show whether presence changed and the confidence delta when both observations have
+  confidence values; the source photo and original provenance remain attached.
+- Verification: focused Part 9/10 health and registry suite — **15 passed**; `git diff --check`
+  passed. Frontend production build was not rerun because `frontend/node_modules` is absent;
+  the TypeScript change is limited to the response type and passport rendering.
+- **Completion:** Part 10 acceptance criteria are complete, including persistence,
+  traceability, correction/dispute, authorized veterinarian verification, cross-dog
+  isolation, and repeat-observation comparison. No commit was created.
 
 ## Part 11 completion record
 

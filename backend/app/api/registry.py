@@ -123,8 +123,12 @@ def _match_state(candidates: list[dict]) -> str:
     return "candidates"
 
 
-def _health_observation_dict(item: RegistryHealthObservation) -> dict:
-    return {
+def _health_observation_dict(
+    item: RegistryHealthObservation,
+    *,
+    comparison: dict | None = None,
+) -> dict:
+    result = {
         "id": str(item.id),
         "dog_id": str(item.dog_id),
         "photo_id": str(item.photo_id),
@@ -147,6 +151,33 @@ def _health_observation_dict(item: RegistryHealthObservation) -> dict:
         "created_at": item.created_at.isoformat(),
         "evidence_photo_url": f"/api/registry/photos/{item.photo_id}",
     }
+    if comparison is not None:
+        result["comparison"] = comparison
+    return result
+
+
+def _health_observation_comparisons(
+    observations: list[RegistryHealthObservation],
+) -> list[tuple[RegistryHealthObservation, dict | None]]:
+    """Pair each finding with the previous observation of the same visible sign."""
+    previous_by_sign: dict[str, RegistryHealthObservation] = {}
+    pairs: list[tuple[RegistryHealthObservation, dict | None]] = []
+    for item in observations:
+        previous = previous_by_sign.get(item.sign)
+        comparison = None
+        if previous is not None:
+            confidence_delta = None
+            if item.confidence is not None and previous.confidence is not None:
+                confidence_delta = round(item.confidence - previous.confidence, 3)
+            comparison = {
+                "previous_observed_at": previous.observed_at.isoformat(),
+                "previous_present": previous.present,
+                "confidence_delta": confidence_delta,
+                "state": "unchanged" if item.present == previous.present else "changed",
+            }
+        pairs.append((item, comparison))
+        previous_by_sign[item.sign] = item
+    return pairs
 
 
 async def _prepare_registry_image(cleaned) -> tuple[list[float], float]:
@@ -269,7 +300,10 @@ async def registry_profile(dog_id: UUID) -> dict:
                  "source": item.source, "verification_status": item.verification_status}
                 for item in assessments
             ],
-            "health_observations": [_health_observation_dict(item) for item in health_observations],
+            "health_observations": [
+                _health_observation_dict(item, comparison=comparison)
+                for item, comparison in _health_observation_comparisons(health_observations)
+            ],
             "medications": [
                 {"id": str(item.id), "name": item.name, "status": item.status,
                  "source": item.source, "verification_status": item.verification_status}

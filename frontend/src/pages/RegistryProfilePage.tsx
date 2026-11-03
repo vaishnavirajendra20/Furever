@@ -120,6 +120,10 @@ export function RegistryProfilePage() {
                   </div>
                   {observation.evidence_note && <p>{observation.evidence_note}</p>}
                   {observation.location && <span className="registry-health-meta">Location: {observation.location}</span>}
+                  {observation.comparison && <p className="registry-health-meta">
+                    Compared with the previous observation of this sign: {observation.comparison.state}.
+                    {observation.comparison.confidence_delta !== null && ` Confidence change ${observation.comparison.confidence_delta > 0 ? "+" : ""}${observation.comparison.confidence_delta}.`}
+                  </p>}
                   <div className="registry-health-meta">
                     <span>{label(observation.verification_status)}</span>
                     <span>{label(observation.issue_status)}</span>

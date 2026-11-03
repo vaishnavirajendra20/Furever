@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import create_engine
@@ -19,6 +20,7 @@ from app.registry.repository import (
     review_health_observation,
     utc_now,
 )
+from app.api.registry import _health_observation_comparisons
 from app.schemas.evidence import HealthObservation, HealthSign, HealthUrgency
 from app.veterinarians.models import Veterinarian
 
@@ -158,5 +160,30 @@ def test_only_verified_veterinarian_can_verify(db_session: Session) -> None:
     )
     assert updated.verification_status == "vet_verified"
     assert updated.verified_by_veterinarian_id == verified.id
+
+
+def test_repeat_observation_comparison_reports_change_and_confidence_delta() -> None:
+    latest = SimpleNamespace(
+        sign="redness",
+        present=True,
+        confidence=0.9,
+        observed_at=datetime(2026, 11, 2),
+    )
+    previous = SimpleNamespace(
+        sign="redness",
+        present=False,
+        confidence=0.6,
+        observed_at=datetime(2026, 11, 1),
+    )
+
+    pairs = _health_observation_comparisons([latest, previous])
+
+    assert pairs[0][1] is None
+    assert pairs[1][1] == {
+        "previous_observed_at": "2026-11-02T00:00:00",
+        "previous_present": True,
+        "confidence_delta": -0.3,
+        "state": "changed",
+    }
 
 
