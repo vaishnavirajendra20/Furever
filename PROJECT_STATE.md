@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 21 — Care timeline and follow-up care improvements
+- **Current part:** Part 23 — Competition demo, presentation, documentation, and licensing
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 20 — Registration preview, duplicate handling, and follow-up photos
-- **Next action:** continue with Part 21's care timeline and follow-up care improvements. Part 9
+- **Last completed part:** Part 22 — Field pilot and real-world error review
+- **Next action:** continue with Part 23's competition demo, presentation, documentation, and licensing work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -75,6 +75,20 @@ Commit or push only when the user explicitly authorizes it.
   passed. No commit was created.
 - **Completion:** Part 21 is complete. The requested implementation was completed without
   changing the observation-only or provenance boundaries.
+
+### Part 22 completion — 2026-11-04
+
+- Added the anonymized Part 22 pilot manifest schema, scorer, field-pilot protocol, and
+  focused tests. The scorer requires at least two pseudonymous photographers, rejects
+  private fields, blocks unresolved critical safety errors, tracks independent-review
+  coverage, and labels absent or pending field evidence as unmeasured.
+- Preserved the existing error taxonomy and observation-only health boundary; no real pilot
+  metrics or competition claims were fabricated.
+- Verification: Part 22 pilot/evaluation tests — **10 passed**; Ruff, mypy, JSON schema
+  parsing, and `git diff --check` passed. No commit was created.
+- **Completion:** Part 22 is complete as a reproducible pilot/evidence gate. External
+  multi-photographer replay and veterinarian/rescue sign-off remain explicitly required
+  before any field-performance claim.
 
 ### Part 21 re-audit — 2026-11-04
 
