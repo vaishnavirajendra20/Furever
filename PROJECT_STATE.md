@@ -7,10 +7,12 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 9 — Conservative visible-health screening model (safe abstention mode)
+- **Current part:** Part 10 — Health observations and verification history
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 8 — Health dataset, annotation, and quality pipeline
-- **Next action:** continue with the safe abstaining product path. A future approved dataset may reopen measurement, but it is not required for the current release. Do not commit unless explicitly requested by the user.
+- **Last completed part:** Part 9 — Conservative visible-health screening model
+- **Next action:** continue with Part 10's observation and verification-history work. Part 9
+  remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
+  Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
@@ -55,7 +57,7 @@ Commit or push only when the user explicitly authorizes it.
 | 6 | Care passport, sightings, and shared history UI | Complete | — | Registry search, public passport, durable gallery, sightings, provenance, repeat-photo path, responsive UI, and browser smoke are implemented. |
 | 7 | Visible-health taxonomy and evidence schema | **Complete** | — | Observation-only taxonomy, Evidence Packet schema, quality/confidence rules, treatment/diagnosis language rejection, exhaustive taxonomy test, and protected leakage checks are verified. |
 | 8 | Health dataset, annotation, and quality pipeline | **Complete — safe abstention; measurement deferred** | — | Manifest validation, provenance/licensing checks, healthy negatives, grouped splits, annotation CLI, external source review, and tooling are verified. The approved-dataset path is deferred; the Part 8 acceptance fallback is abstention with no fabricated metric. |
-| 9 | Conservative skin and visible-health screening model | Safety stage complete; metric deferred | Historical old Part 9 | Quality gate, abstention, observation boundary, safe default predictor, and language guard exist; trained checkpoint awaits approved dataset. |
+| 9 | Conservative skin and visible-health screening model | **Complete — safe abstention; metric deferred** | Historical old Part 9 | Quality gate, explicit checkpoint approval gate, abstention, observation boundary, safe default predictor, degraded-image protection, and language guard are verified. A trained checkpoint and performance metric remain deferred until an approved dataset exists. |
 | 10 | Health observations and verification history | Baseline complete | Historical old Part 10 | Traceable observations, review history, confirmation/dispute/escalation, vet gating, batch handoff, profile API, and passport UI exist. |
 | 11 | Passport-aware safe AI care assistant | Baseline complete | Historical old Part 11 | Structured passport context, public chat route, no-image guard, deterministic fallback, prompt boundary, and non-prescriptive filter exist. |
 | 12 | Vet, rescue, and emergency escalation | Baseline complete | Historical old Part 12 | Deterministic escalation, privacy-safe summary, vet/rescue actions, and human-review safety boundary exist. |
@@ -100,6 +102,12 @@ Commit or push only when the user explicitly authorizes it.
   approved test seam still enforces schema, quality, and observation-only validation.
 - The approved Part 8 manifest is still absent; no trained checkpoint or performance
   metric is claimed. The safe-abstention path remains the current release behavior.
+- Fixed the release-gate warning so it preserves the explicit "this is not a diagnosis"
+  safety language.
+- Verification: focused Part 9 screening/rules/evaluation suite — **11 passed**; frontend
+  lint, typecheck, build, Python compilation, and `git diff --check` passed. The broader
+  standalone `analysis_api`/pipeline test command remains subject to the known local
+  TestClient hang; no application failure was inferred from that environment issue.
 
 
 ### Part 8 continuation — 2026-11-01

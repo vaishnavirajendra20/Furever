@@ -9,7 +9,7 @@ ignored. Pulling the repository does not download them.
 - Read `PROJECT_STATE.md` for the authoritative current part and completion ledger.
 - Read `PROJECT_PLAN.md` for acceptance criteria.
 - Parts 1–8 and Phase 1 are complete as repository deliverables.
-- The current position is Part 9 in safe-abstention mode.
+- Part 9 is complete in safe-abstention mode; the current position is Part 10.
 - The health predictor must abstain until an approved observation-only health manifest exists.
 - Never invent health metrics or convert disease labels into visible-sign labels.
 

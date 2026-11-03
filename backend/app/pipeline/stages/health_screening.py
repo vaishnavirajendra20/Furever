@@ -48,7 +48,10 @@ class HealthScreeningStage(PipelineStage):
         if not self.checkpoint_approved:
             context.packet.health_observations = []
             context.packet.health_screening_status = HealthScreeningStatus.UNCERTAIN
-            context.warn("Health screening abstained because no approved checkpoint is available.")
+            context.warn(
+                "Health screening abstained because no approved checkpoint is available; "
+                "this is not a diagnosis."
+            )
             return context
 
         observations = self.predictor(context.artifacts["dog_crop"])
