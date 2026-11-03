@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 13 — Roles, permissions, privacy, and moderation
+- **Current part:** Part 15 — Performance, offline behavior, and deployment
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
-- **Next action:** continue with Part 13's roles, permissions, privacy, and moderation work. Part 9
+- **Last completed part:** Part 14 — Full integration and migration
+- **Next action:** continue with Part 15's performance, offline behavior, and deployment work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -271,6 +271,16 @@ Commit or push only when the user explicitly authorizes it.
   targeted Ruff, frontend lint (pre-existing warnings only), and `git diff --check` passed.
 - **Completion:** Parts 13–15 are complete in the working tree. No commit or push was made,
   consistent with the user's instruction to require explicit approval before committing.
+
+### Parts 13–14 audit continuation — 2026-11-03
+
+- Found and fixed a fresh-install migration defect: governance revision `a6b7c8d9e0f1`
+  and descriptor revision `b8c9d0e1f2a3` were separate Alembic heads. Added merge revision
+  `c9d0e1f2a3b4`, restoring one unambiguous `head` for clean installs.
+- Verification: focused governance/integration/model suite — **16 passed**; clean Alembic
+  rehearsal through the new merge head passed; frontend production build passed; Python
+  compilation and `git diff --check` passed.
+- **Completion:** Parts 13 and 14 are complete, including the fresh-install migration fix.
 
 ## Part 16 completion record — 2026-10-31
 
