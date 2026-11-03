@@ -9,9 +9,10 @@ ignored. Pulling the repository does not download them.
 - Read `PROJECT_STATE.md` for the authoritative current part and completion ledger.
 - Read `PROJECT_PLAN.md` for acceptance criteria.
 - Parts 1–8 and Phase 1 are complete as repository deliverables.
-- The active hackathon plan has 8 parts; Parts 1–7 are complete and the current position is
-  Part 8, the final showcase rehearsal. Use `docs/HACKATHON_RELEASE_SCOPE.md` for the compact
-  demo gate; production external gates remain deferred.
+- The active hackathon plan has 8 sequential parts; the new plan starts at Part 1 and the
+  current position is Part 1. Existing code is baseline material to audit, not automatic
+  completion of the new plan. Use `docs/HACKATHON_RELEASE_SCOPE.md` for the compact demo
+  boundary; production external gates remain deferred.
 - The health predictor must abstain until an approved observation-only health manifest exists.
 - Never invent health metrics or convert disease labels into visible-sign labels.
 

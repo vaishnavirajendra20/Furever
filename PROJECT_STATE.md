@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
-- **Current part:** Part 8 — Final showcase rehearsal and handoff
-- **Status:** Parts 1–7 are complete and Part 8 is the only remaining showcase gate. The health predictor remains safely abstaining; field-performance and professional-review claims are explicitly out of hackathon scope.
-- **Last completed part:** Part 7 — Automated verification and bug gate
-- **Next action:** run and record the Part 8 local synthetic-data showcase rehearsal. Part 9
+- **Current part:** Part 1 — Environment and synthetic demo foundation
+- **Status:** The new 8-part sequential showcase plan has started. Existing implementation from the archived roadmap is baseline material to audit; no new-plan part is complete yet. The health predictor remains safely abstaining; field-performance and professional-review claims are explicitly out of hackathon scope.
+- **Last completed part:** None in the new 8-part plan
+- **Next action:** complete Part 1's setup, synthetic-data, handoff, and acceptance checks before starting Part 2. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -18,21 +18,27 @@ Commit or push only when the user explicitly authorizes it.
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-04
 
-### Active 8-part checklist status
+### Active 8-part checklist status — new plan
 
 | Part | Focus | Status | Remaining action |
 |---:|---|---|---|
-| 1 | Environment and synthetic demo foundation | Complete | None |
-| 2 | Capture, preview, privacy, duplicate-safe registration | Complete | None |
-| 3 | Identity matching and safe decisions | Complete | None |
-| 4 | Passport, timeline, provenance, follow-up history | Complete | None |
-| 5 | Observation-only health language and escalation | Complete | None |
-| 6 | Showcase UX and accessibility basics | Complete in source | Run local browser smoke |
-| 7 | Automated verification and bug gate | Complete | Rerun if Part 8 exposes a regression |
-| 8 | Final showcase rehearsal and handoff | **Active** | Run demo, check limitations, record result, push final state |
+| 1 | Environment and synthetic demo foundation | **Active** | Build/audit setup and demo foundation |
+| 2 | Capture, preview, privacy, duplicate-safe registration | Not started | Complete Part 2 after Part 1 |
+| 3 | Identity matching and safe decisions | Not started | Complete Part 3 after Part 2 |
+| 4 | Passport, timeline, provenance, follow-up history | Not started | Complete Part 4 after Part 3 |
+| 5 | Observation-only health language and escalation | Not started | Complete Part 5 after Part 4 |
+| 6 | Showcase UX and accessibility basics | Not started | Complete Part 6 after Part 5 |
+| 7 | Automated verification and bug gate | Not started | Complete Part 7 after Part 6 |
+| 8 | Final showcase rehearsal and handoff | Not started | Complete final demo and handoff after Part 7 |
 
 The old 24-part table and detailed records below are archival evidence only. New work must
-follow the eight parts in `PROJECT_PLAN.md`, not the archived numbering.
+start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
+
+### New-plan reset — 2026-11-04
+
+- The prior implementation remains available as a baseline and is not being discarded.
+- Completion status has been reset for the new sequential eight-part plan so each part is
+  explicitly audited, verified, and recorded before the showcase claim.
 
 ### Original-scope re-audit — 2026-11-04
 
