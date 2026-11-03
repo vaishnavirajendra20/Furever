@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -207,5 +207,14 @@ def test_registry_timeline_orders_records_and_preserves_provenance() -> None:
     assert [item["kind"] for item in timeline] == ["health_observation", "sighting"]
     assert timeline[0]["verification_status"] == "user_confirmed"
     assert timeline[1]["photo_url"] == "/api/registry/photos/photo-2"
+
+    timeline = _registry_timeline(
+        sightings=[sighting], health_observations=[], care_events=[],
+        veterinary_visits=[SimpleNamespace(
+            visit_date=date(2026, 10, 15), created_at=datetime(2026, 10, 15),
+            diagnosis="Follow-up recorded", source="veterinary_visit", verification_status="verified",
+        )], photo_by_sighting={},
+    )
+    assert [item["kind"] for item in timeline] == ["veterinary_visit", "sighting"]
 
 

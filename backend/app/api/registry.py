@@ -7,7 +7,7 @@ import io
 import json
 import secrets
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import Any
 from uuid import UUID
 
@@ -197,10 +197,11 @@ def _registry_timeline(
     def add(kind: str, occurred_at: Any, **values: Any) -> None:
         if occurred_at is None:
             occurred_at = datetime.min
+        sort_value = datetime.combine(occurred_at, time.min) if isinstance(occurred_at, date) and not isinstance(occurred_at, datetime) else occurred_at
         entries.append({
             "kind": kind,
             "occurred_at": occurred_at.isoformat(),
-            "_sort": occurred_at,
+            "_sort": sort_value,
             **values,
         })
 
