@@ -6,17 +6,33 @@ Commit or push only when the user explicitly authorizes it.
 
 ## Current position
 
-- **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
-- **Status:** Parts 1–24 are complete as repository hackathon-demo deliverables. Part 8's optional measured-health-data path remains safely abstaining; field-performance and professional-review claims are explicitly deferred after the hackathon.
-- **Last completed part:** Part 24 — Final regression, security review, deployment rehearsal, and release package
-- **Next action:** rehearse the compact `docs/HACKATHON_RELEASE_SCOPE.md` checklist before presenting. The post-hackathon production gates in `docs/part24_final_release_report.md` remain deferred. Part 9
+- **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
+- **Current part:** Part 8 — Final showcase rehearsal and handoff
+- **Status:** Parts 1–7 are complete and Part 8 is the only remaining showcase gate. The health predictor remains safely abstaining; field-performance and professional-review claims are explicitly out of hackathon scope.
+- **Last completed part:** Part 7 — Automated verification and bug gate
+- **Next action:** run and record the Part 8 local synthetic-data showcase rehearsal. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-04
+
+### Active 8-part checklist status
+
+| Part | Focus | Status | Remaining action |
+|---:|---|---|---|
+| 1 | Environment and synthetic demo foundation | Complete | None |
+| 2 | Capture, preview, privacy, duplicate-safe registration | Complete | None |
+| 3 | Identity matching and safe decisions | Complete | None |
+| 4 | Passport, timeline, provenance, follow-up history | Complete | None |
+| 5 | Observation-only health language and escalation | Complete | None |
+| 6 | Showcase UX and accessibility basics | Complete in source | Run local browser smoke |
+| 7 | Automated verification and bug gate | Complete | Rerun if Part 8 exposes a regression |
+| 8 | Final showcase rehearsal and handoff | **Active** | Run demo, check limitations, record result, push final state |
+
+The old 24-part table and detailed records below are archival evidence only. New work must
+follow the eight parts in `PROJECT_PLAN.md`, not the archived numbering.
 
 ### Hackathon scope decision — 2026-11-04
 
@@ -172,7 +188,7 @@ Commit or push only when the user explicitly authorizes it.
   provenance plus explicit conservative abstention; photographer-specific field replay is
   retained for Part 22 rather than claimed as a completed field metric.
 
-## Part completion ledger
+## Archived 24-part completion ledger (reference only)
 
 | Part | Name | Status | Commit | Notes |
 |---:|---|---|---|---|

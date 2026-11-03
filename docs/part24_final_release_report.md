@@ -1,4 +1,7 @@
-# Part 24 — final release report
+# Part 24 — final release report (post-hackathon reference)
+
+The active hackathon checklist is now `PROJECT_PLAN.md` Parts 1–8. This report preserves the
+broader production-release audit and its deferred gates; it is not the demo work queue.
 
 ## Repository verification
 
