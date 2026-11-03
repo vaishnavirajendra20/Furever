@@ -27,6 +27,19 @@ The restore command requires an explicit confirmation switch. The deployment reh
 also runs a clean Alembic upgrade, the integration-contract smoke check, and a health
 probe before the frontend build is considered ready.
 
+For a consistent registry recovery snapshot containing both database records and durable
+reference media, use `backend/scripts/registry_snapshot.py`:
+
+```powershell
+python backend/scripts/registry_snapshot.py inspect --database backend/ivp.db --media-root data/registry-media
+python backend/scripts/registry_snapshot.py backup --database backend/ivp.db --media-root data/registry-media --output backups/registry-snapshot
+python backend/scripts/registry_snapshot.py restore --snapshot backups/registry-snapshot --database backend/ivp.db --media-root data/registry-media --confirm-restore
+```
+
+The inspect command reports missing media, unreferenced orphan files, and checksum
+mismatches. Backup refuses to produce a snapshot with missing or corrupted referenced
+media. Restore validates the manifest before replacing either target.
+
 ## Performance budget
 
 These are demo acceptance budgets, not fabricated production capacity claims:

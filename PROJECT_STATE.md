@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 16 — Observability, backups, and recovery
+- **Current part:** Part 17 — UI cleanup, responsive design, and accessibility
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 15 — Performance, offline behavior, and deployment
-- **Next action:** continue with Part 16's observability, backups, and recovery work. Part 9
+- **Last completed part:** Part 16 — Observability, backups, and recovery
+- **Next action:** continue with Part 17's UI cleanup, responsive design, and accessibility work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -325,6 +325,18 @@ Commit or push only when the user explicitly authorizes it.
   medical performance; no such results were fabricated.
 - **Completion:** Part 16 implementation and internal sign-off artifacts are complete in the
   working tree. No commit or push was made, consistent with the user's instruction.
+
+### Part 16 recovery audit continuation — 2026-11-03
+
+- Added `backend/scripts/registry_snapshot.py` for checksum-verified, paired database and
+  durable-reference-media backup/restore. Restore requires explicit confirmation; inspect
+  reports missing references, orphan files, and checksum mismatches.
+- Added failure/recovery tests for missing media, orphan detection, checksum-backed backup,
+  restore round trips, and confirmation gating. Updated the operator runbook with commands.
+- Verification: recovery/backup/media suite — **10 passed**; protected suite — **126 passed,
+  745 deselected**; Python compilation and `git diff --check` passed.
+- **Completion:** Part 16 is complete, with the remaining field-pilot and external wording
+  review items explicitly retained as external sign-off gates.
 
 ## Part 17 completion record — 2026-10-31
 
