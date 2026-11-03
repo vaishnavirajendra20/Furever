@@ -7,10 +7,10 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (4 phases, 24 parts)
-- **Current part:** Part 12 — Vet, rescue, and emergency escalation
+- **Current part:** Part 13 — Roles, permissions, privacy, and moderation
 - **Status:** Parts 1–8 and Phase 1 are complete as repository deliverables. Part 8's optional measured-health-data path is explicitly deferred; the approved fallback is abstention with no invented metric. Final human release verification remains deferred until after Part 24.
-- **Last completed part:** Part 11 — Passport-aware safe AI care assistant
-- **Next action:** continue with Part 12's vet, rescue, and emergency escalation work. Part 9
+- **Last completed part:** Part 12 — Vet, rescue, and emergency escalation
+- **Next action:** continue with Part 13's roles, permissions, privacy, and moderation work. Part 9
   remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
   Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
@@ -225,6 +225,18 @@ Commit or push only when the user explicitly authorizes it.
   tests and the protected suite completed successfully without that live-client hang.
 - **Completion:** Part 12 acceptance criteria are met. The implementation commit and this
   ledger update are being committed and pushed at the user's explicit request.
+
+### Part 12 verification continuation — 2026-11-03
+
+- Rechecked the complete Part 12 vertical slice: deterministic urgency policy, serious-case
+  vet/rescue actions, routine non-alarmist copy, approximate-location-only summaries,
+  consented/manual vet lookup, and service-failure fallback.
+- Verification: deterministic escalation, location, integration, and safety checks — **13
+  passed**; `git diff --check` passed. The HTTP-level `test_vet_api.py` group still hangs on
+  this Windows host during TestClient/lifespan setup, matching the documented limitation;
+  no live map service was used.
+- **Completion:** Part 12 remains complete. No repository implementation changes were
+  needed in this continuation, and no commit was created.
 
 ## Parts 13–15 completion record — 2026-10-31
 
