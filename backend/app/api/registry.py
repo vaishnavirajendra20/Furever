@@ -532,6 +532,7 @@ async def create_sighting(
     location_consent: bool = Form(False),
     observed_at: datetime | None = Form(None),
     notes: str | None = Form(None),
+    confirm: bool = Form(False),
 ) -> dict:
     """Create a pending community sighting without requiring an account.
 
@@ -570,6 +571,27 @@ async def create_sighting(
     digest = hashlib.sha256(canonical.getvalue()).hexdigest()
     db = SessionLocal()
     try:
+        # Exact canonical duplicates are blocked before any similarity policy is applied.
+        # This catches the same photo with altered EXIF and remains safe if the encoder or
+        # production threshold changes later.
+        exact_photo = db.scalar(select(DogPhoto).where(DogPhoto.sha256 == digest))
+        if workflow == "new" and exact_photo is not None:
+            exact_dog = db.get(RegistryDog, exact_photo.dog_id)
+            if exact_dog is not None and exact_dog.status != "merged":
+                return {
+                    "state": "existing_match",
+                    "match_state": "exact_duplicate",
+                    "exact_duplicate": True,
+                    "candidates": [{
+                        "dog_id": str(exact_dog.id),
+                        "public_code": exact_dog.public_code,
+                        "display_name": exact_dog.display_name,
+                        "score": 1.0,
+                        "reference_photo_id": str(exact_photo.id),
+                    }],
+                    "dog_confidence": dog_confidence,
+                    "message": "This exact photo is already attached to a passport. Choose Existing dog to add a follow-up sighting.",
+                }
         if workflow == "existing":
             if not public_code:
                 raise _problem("dog_required", "Enter the registry code for the existing dog.")
@@ -590,7 +612,31 @@ async def create_sighting(
                     "dog_confidence": dog_confidence,
                     "message": "This photo may already belong to a registry dog. Review the suggested passport before creating a new one.",
                 }
+            if not confirm:
+                return {
+                    "state": "preview",
+                    "workflow": "new",
+                    "dog_confidence": dog_confidence,
+                    "candidates": [],
+                    "location_label": location_label,
+                    "location_precision": "neighborhood",
+                    "health_observation_summary": "No health observation will be saved until a separate observation review is completed.",
+                    "message": "Review this photo and privacy choice, then confirm to create the passport.",
+                }
             dog = create_registry_dog(db, public_code=_public_code(db))
+        if not confirm:
+            return {
+                "state": "preview",
+                "workflow": "existing",
+                "dog_id": str(dog.id),
+                "public_code": dog.public_code,
+                "dog_confidence": dog_confidence,
+                "candidates": [],
+                "location_label": location_label,
+                "location_precision": "neighborhood",
+                "health_observation_summary": "No health observation will be saved until a separate observation review is completed.",
+                "message": "Review this follow-up photo and privacy choice, then confirm to save it.",
+            }
         sighting = add_sighting(
             db, dog_id=dog.id, observed_at=observed_at or utc_now(), location_label=location_label,
             latitude_approx=round(latitude, 2) if latitude is not None else None,
