@@ -13,11 +13,12 @@ support.
 
 ## Status
 
-**Release status:** The previous 18-part baseline implementation and automated release gate
-are complete. The merged roadmap is now **4 phases × 6 parts = 24 parts**. The next active
-work is Part 2: separating durable registry reference photos from temporary analysis
-uploads. Final human release verification is intentionally deferred until Part 24. See
-`PROJECT_PLAN.md` and `PROJECT_STATE.md` for the authoritative roadmap and status.
+**Hackathon status:** The repository is being audited through a new sequential 8-part
+showcase plan. Parts 1–4 are the foundation gate: setup and synthetic demo handoff,
+capture/preview/privacy, advisory identity matching, and the provenance-aware passport
+timeline. Parts 5–8 cover health safety, showcase UX, verification, and final rehearsal.
+`PROJECT_PLAN.md` and `PROJECT_STATE.md` are authoritative; older roadmap records are
+archival evidence only.
 
 You can already use the shared registry flow: open the Community Registry, identify a
 street dog, register a sighting, open a care passport, view provenance-labelled history,
@@ -29,6 +30,22 @@ Measured on 45 labelled COCO photographs: dog/not-dog precision 1.000, recall 1.
 mask IoU 0.870, ~0.25 s per photo. See `docs/part3_measurements.md`.
 
 See `PROJECT_PLAN.md` and `PROJECT_STATE.md` for the full plan and current progress.
+
+### Hackathon cold start
+
+The committed demo input is metadata-only: `evaluation/part17_demo_profiles.json`. It does
+not contain private photos, model weights, or downloaded datasets. On a fresh Windows
+checkout:
+
+```powershell
+.\scripts\setup.ps1       # one-time environment, dependencies, and migrations
+.\scripts\dev.ps1         # start the local backend and frontend
+.\scripts\check.ps1       # run the repository verification gate
+```
+
+Open `http://localhost:5173` and use only approved synthetic/local fixtures during a
+presentation. Never commit `data/`, `models/`, `uploads/`, `documents/`, or model/cache
+artifacts; these paths are intentionally ignored and must be regenerated locally.
 
 ---
 
@@ -105,7 +122,7 @@ above together are under 2.5 GB and comfortable. See `HARDWARE_BASELINE.md`.
 | File | Purpose |
 |---|---|
 | `PROJECT_STATE.md` | **Start here.** Status, decisions, next step |
-| `PROJECT_PLAN.md` | The authoritative 4-phase, 24-part cold-start plan |
+| `PROJECT_PLAN.md` | The authoritative 8-part hackathon showcase plan |
 | `UI_SPEC.md` | Interface design and binding copy rules |
 | `docs/ARCHITECTURE.md` | How the code is organised and why |
 | `HARDWARE_BASELINE.md` | Measured GPU limits |

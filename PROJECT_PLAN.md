@@ -36,11 +36,11 @@ handoff after Parts 1–7 are complete.
 Goal: another AI or teammate can pull the repository and understand exactly how to run the
 demo without private data or ignored model/data binaries.
 
-- [ ] Read `AGENTS.md`, `PROJECT_PLAN.md`, and `PROJECT_STATE.md`.
-- [ ] Confirm the repository, backend virtual environment, frontend dependencies, and
+- [x] Read `AGENTS.md`, `PROJECT_PLAN.md`, and `PROJECT_STATE.md`.
+- [x] Confirm the repository, backend virtual environment, frontend dependencies, and
       synthetic profile file are present.
-- [ ] Keep large archives, photos, queues, and model weights out of Git.
-- [ ] Keep `evaluation/part17_demo_profiles.json` as the demo data source.
+- [x] Keep large archives, photos, queues, and model weights out of Git.
+- [x] Keep `evaluation/part17_demo_profiles.json` as the demo data source.
 
 Acceptance: a fresh teammate knows what is safe to show and which commands verify the repo.
 
@@ -48,13 +48,13 @@ Acceptance: a fresh teammate knows what is safe to show and which commands verif
 
 Goal: a presenter can upload one dog photo and show exactly what will be saved before saving.
 
-- [ ] Photo validation, normalization, downscaling, and metadata-free storage work.
-- [ ] Preview shows the selected photo, dog-detection confidence, location choice, and the
+- [x] Photo validation, normalization, downscaling, and metadata-free storage work.
+- [x] Preview shows the selected photo, dog-detection confidence, location choice, and the
       observation-only health boundary.
-- [ ] Final save requires explicit confirmation.
-- [ ] Exact canonical duplicates, including altered-EXIF repeats, cannot create a new passport.
-- [ ] An explicitly selected existing dog can receive the same photo as a follow-up sighting.
-- [ ] Errors are actionable: retry, choose another photo, or use an existing passport.
+- [x] Final save requires explicit confirmation.
+- [x] Exact canonical duplicates, including altered-EXIF repeats, cannot create a new passport.
+- [x] An explicitly selected existing dog can receive the same photo as a follow-up sighting.
+- [x] Errors are actionable: retry, choose another photo, or use an existing passport.
 
 Acceptance: the demo can show preview → confirm → passport, and repeat-photo safety.
 
@@ -62,13 +62,13 @@ Acceptance: the demo can show preview → confirm → passport, and repeat-photo
 
 Goal: the presenter can show same-dog continuity without pretending automatic identity is fact.
 
-- [ ] Candidate ranking, descriptor-version checks, threshold, and margin are enforced.
-- [ ] New/existing dog decisions are visible.
-- [ ] Human confirmation, rejection, conflict holding, merge/split audit, and correction paths
+- [x] Candidate ranking, descriptor-version checks, threshold, and margin are enforced.
+- [x] New/existing dog decisions are visible.
+- [x] Human confirmation, rejection, conflict holding, merge/split audit, and correction paths
       remain available.
-- [ ] Same-dog follow-up resolves to the existing passport; different dog and non-dog cases
+- [x] Same-dog follow-up resolves to the existing passport; different dog and non-dog cases
       abstain or reject instead of silently merging.
-- [ ] Identity benchmark/calibration reports remain conservative and clearly provisional.
+- [x] Identity benchmark/calibration reports remain conservative and clearly provisional.
 
 Acceptance: the presenter can show match, uncertain/new dog, and non-dog outcomes.
 
@@ -76,13 +76,13 @@ Acceptance: the presenter can show match, uncertain/new dog, and non-dog outcome
 
 Goal: the passport makes “what changed?” understandable.
 
-- [ ] Durable reference photos and sightings survive restart.
-- [ ] Timeline combines sightings, visible observations, care events, and veterinary history
+- [x] Durable reference photos and sightings survive restart.
+- [x] Timeline combines sightings, visible observations, care events, and veterinary history
       in chronological order.
-- [ ] Provenance filters distinguish community, AI observation, and veterinary records.
-- [ ] Observation status shows confirmed, disputed, resolved, monitoring, and escalation state.
-- [ ] Repeated observations compare previous/current evidence photos and confidence changes.
-- [ ] Approximate location and verification status remain visible without exposing precise GPS.
+- [x] Provenance filters distinguish community, AI observation, and veterinary records.
+- [x] Observation status shows confirmed, disputed, resolved, monitoring, and escalation state.
+- [x] Repeated observations compare previous/current evidence photos and confidence changes.
+- [x] Approximate location and verification status remain visible without exposing precise GPS.
 
 Acceptance: an unfamiliar presenter can open a passport and explain history, source, status,
 and next action without presenting an unverified report as fact.

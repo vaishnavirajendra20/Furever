@@ -7,12 +7,14 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
-- **Current part:** Part 1 — Environment and synthetic demo foundation
-- **Status:** The new 8-part sequential showcase plan has started. Existing implementation from the archived roadmap is baseline material to audit; no new-plan part is complete yet. The health predictor remains safely abstaining; field-performance and professional-review claims are explicitly out of hackathon scope.
-- **Last completed part:** None in the new 8-part plan
-- **Next action:** complete Part 1's setup, synthetic-data, handoff, and acceptance checks before starting Part 2. Part 9
-  remains safe-abstaining until an approved dataset/checkpoint exists; no metric is claimed.
-  Do not commit unless explicitly requested by the user.
+- **Current part:** Part 5 — Observation-only health language and escalation
+- **Status:** Parts 1–4 of the new 8-part showcase plan are complete after repository audit,
+  focused verification, and handoff-document cleanup. The health predictor remains safely
+  abstaining; field-performance and professional-review claims are explicitly out of
+  hackathon scope.
+- **Last completed part:** Part 4 — Passport, timeline, provenance, and follow-up history
+- **Next action:** complete Part 5's health-language and escalation gate before starting
+  Part 6. Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
@@ -22,11 +24,11 @@ Commit or push only when the user explicitly authorizes it.
 
 | Part | Focus | Status | Remaining action |
 |---:|---|---|---|
-| 1 | Environment and synthetic demo foundation | **Active** | Build/audit setup and demo foundation |
-| 2 | Capture, preview, privacy, duplicate-safe registration | Not started | Complete Part 2 after Part 1 |
-| 3 | Identity matching and safe decisions | Not started | Complete Part 3 after Part 2 |
-| 4 | Passport, timeline, provenance, follow-up history | Not started | Complete Part 4 after Part 3 |
-| 5 | Observation-only health language and escalation | Not started | Complete Part 5 after Part 4 |
+| 1 | Environment and synthetic demo foundation | **Complete** | Verified setup, synthetic source, and Git data boundary |
+| 2 | Capture, preview, privacy, duplicate-safe registration | **Complete** | Verified preview/confirm, privacy cleaning, duplicates, and follow-up path |
+| 3 | Identity matching and safe decisions | **Complete** | Verified advisory thresholds, abstention, human decision, and audit paths |
+| 4 | Passport, timeline, provenance, follow-up history | **Complete** | Verified durable media, timeline, provenance, comparison, and location privacy |
+| 5 | Observation-only health language and escalation | **Active** | Complete Part 5 after Part 4 |
 | 6 | Showcase UX and accessibility basics | Not started | Complete Part 6 after Part 5 |
 | 7 | Automated verification and bug gate | Not started | Complete Part 7 after Part 6 |
 | 8 | Final showcase rehearsal and handoff | Not started | Complete final demo and handoff after Part 7 |
@@ -39,6 +41,40 @@ start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
 - The prior implementation remains available as a baseline and is not being discarded.
 - Completion status has been reset for the new sequential eight-part plan so each part is
   explicitly audited, verified, and recorded before the showcase claim.
+
+### New-plan Parts 1–4 completion — 2026-11-04
+
+- Part 1: verified the repository handoff, Python virtual environment, frontend dependencies,
+  synthetic profile source, setup/dev/check commands, and ignored data/model boundary. Updated
+  the README, setup guide, and agent handoff so a fresh teammate sees the new eight-part plan
+  instead of the archived roadmap.
+- Part 2: audited the capture flow and backend registration endpoint. Validation, normalized
+  metadata-free canonical storage, preview-before-save, explicit confirmation, actionable
+  rejection states, exact canonical duplicate detection (including altered EXIF), and the
+  explicit existing-dog follow-up path are implemented.
+- Part 3: audited advisory descriptor-version filtering, threshold/margin abstention, visible
+  new/existing decisions, human confirm/reject/conflict handling, reversible merge/split audit,
+  non-dog rejection, and conservative benchmark/calibration reports.
+- Part 4: audited durable restart-safe media, chronological mixed-source timeline, provenance
+  filters, observation review states, previous/current evidence-photo comparison with confidence
+  change, approximate location, and verification status.
+- Verification: focused Parts 1–4 registry/media/matching/timeline/benchmark suites — **70
+  passed**; frontend typecheck, lint, and production build — **passed**; `git diff --check` —
+  **passed**. No commit or push was made. Warnings were limited to expected sklearn synthetic
+  clustering convergence warnings; no test failed.
+
+### New-plan Parts 1–4 recheck — 2026-11-04
+
+- Rechecked the acceptance surface rather than relying on the checkbox: normalization,
+  validation, registry matching/media/models/snapshots/health timeline, benchmark calibration,
+  and Part 4 feature/invariant suites — **119 passed**; detection safety suite — **19 passed**.
+- Rebuilt the frontend: typecheck, lint, and production build — **passed**. Rechecked all
+  handoff files and confirmed `data/`, `models/`, `uploads/`, `documents/`, `backend/.cache/`,
+  `frontend/node_modules/`, and `backend/.venv/` are ignored and none are tracked.
+- Application Ruff and mypy — **passed**; `git diff --check` — **passed**. The inherited
+  non-async pipeline tests pass (**12 passed**), while its async GPU-lease test hangs in this
+  managed Windows environment; that is outside the Parts 1–4 acceptance surface and is not
+  claimed as passed. No commit or push was made.
 
 ### Original-scope re-audit — 2026-11-04
 

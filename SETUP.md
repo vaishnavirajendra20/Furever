@@ -1,11 +1,12 @@
-# SETUP — Dog Health AI Application (N085/N091)
+# SETUP — Furever hackathon showcase
 
-**Task 3.6 deliverable** (`PROJECT_STRUCTURES.txt` section F.5): installation, configuration,
-model setup, and instructions for running the project.
+This file documents installation, configuration, model setup, and instructions for running
+the project.
 
 The inherited computer-vision application already has a full setup guide in `README.md`
-(requirements, Ollama models, GPU baseline, troubleshooting). This file **extends** it with
-the Parts 2 and 3 additions and does not duplicate it. Read both.
+(requirements, local services, GPU baseline, and troubleshooting). This file extends it
+with configuration details and does not replace the active eight-part showcase plan. Read
+`PROJECT_PLAN.md` and `PROJECT_STATE.md` before making changes.
 
 ## 1. Prerequisites
 
@@ -43,15 +44,15 @@ Parts 2 and 3 add these settings — set them in `.env` for any non-development 
 | `documents_dir` | durable storage for preserved veterinary visit documents (Task 2.3) — never swept, unlike `uploads/`. |
 | `IVP_REGISTRY_MEDIA_DIR` | durable registry reference/evidence photos — keep this on persistent storage and separate from `IVP_DATA_DIR`. |
 | `IVP_REGISTRY_MEDIA_ORPHAN_TTL_SECONDS` | age before an unreferenced durable registry photo may be removed by the repair/cleanup command (default: 86400). |
-| `IVP_TRIAGE_LLM_MODEL` | `qwen2.5:3b-instruct-q4_K_M` — the model Part 9's symptom conversation actually uses. |
+| `IVP_TRIAGE_LLM_MODEL` | `qwen2.5:3b-instruct-q4_K_M` — the optional local model used by the symptom conversation. |
 | `IVP_EMBEDDING_MODEL` | `nomic-embed-text` — semantic retrieval over the condition knowledge base. |
 | `breed_checkpoint_path` | `models/breed_classifier/convnext_tiny_finetuned.pt` — the trained classifier checkpoint. |
 
 ## 4. Database migrations
 
-Migrations run through Alembic (never `create_all()`). The Part 2/3 tables — dogs, visits,
-visit documents, medications, assessments, extractions, scans, and the Task 3.5
-veterinarians/reviews/outcomes — are all applied by:
+Migrations run through Alembic (never `create_all()`). The inherited care tables — dogs,
+visits, visit documents, medications, assessments, extractions, scans, and veterinarian
+reviews/outcomes — are all applied by:
 
 ```powershell
 cd backend
@@ -69,7 +70,7 @@ ollama pull qwen2.5:3b-instruct-q4_K_M   # question selection, explanations, ext
 ollama pull nomic-embed-text             # semantic search over the knowledge base
 ```
 
-Part 3's OCR uses RapidOCR (PaddleOCR PP-OCR on ONNX Runtime) — installed as a Python
+The OCR component uses RapidOCR (PaddleOCR PP-OCR on ONNX Runtime) — installed as a Python
 dependency by `setup.ps1`; its models are bundled/auto-fetched by the library.
 
 ## 6. Running
