@@ -7,14 +7,17 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
-- **Current part:** Part 5 — Observation-only health language and escalation
-- **Status:** Parts 1–4 of the new 8-part showcase plan are complete after repository audit,
-  focused verification, and handoff-document cleanup. The health predictor remains safely
+- **Current part:** Part 8 — Final showcase rehearsal and handoff
+- **Status:** Parts 1–7 are complete for the new 8-part showcase plan. Part 8's local
+  frontend/backend route smoke and handoff review are complete; the final photo-upload
+  walkthrough remains fixture-dependent because this checkout contains metadata-only demo
+  profiles and no approved local dog-photo fixture. The health predictor remains safely
   abstaining; field-performance and professional-review claims are explicitly out of
   hackathon scope.
-- **Last completed part:** Part 4 — Passport, timeline, provenance, and follow-up history
-- **Next action:** complete Part 5's health-language and escalation gate before starting
-  Part 6. Do not commit unless explicitly requested by the user.
+- **Last completed part:** Part 7 — Automated verification and bug gate
+- **Next action:** before presenting, run the timed photo flow on the other PC with approved
+  local synthetic fixtures, then keep the working tree review/commit decision explicit. Do
+  not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
@@ -28,10 +31,10 @@ Commit or push only when the user explicitly authorizes it.
 | 2 | Capture, preview, privacy, duplicate-safe registration | **Complete** | Verified preview/confirm, privacy cleaning, duplicates, and follow-up path |
 | 3 | Identity matching and safe decisions | **Complete** | Verified advisory thresholds, abstention, human decision, and audit paths |
 | 4 | Passport, timeline, provenance, follow-up history | **Complete** | Verified durable media, timeline, provenance, comparison, and location privacy |
-| 5 | Observation-only health language and escalation | **Active** | Complete Part 5 after Part 4 |
-| 6 | Showcase UX and accessibility basics | Not started | Complete Part 6 after Part 5 |
-| 7 | Automated verification and bug gate | Not started | Complete Part 7 after Part 6 |
-| 8 | Final showcase rehearsal and handoff | Not started | Complete final demo and handoff after Part 7 |
+| 5 | Observation-only health language and escalation | **Complete** | Verified observation-only wording and deterministic escalation |
+| 6 | Showcase UX and accessibility basics | **Complete** | Verified routes, states, focus/labels, redirects, and responsive CSS |
+| 7 | Automated verification and bug gate | **Complete** | Protected/focused tests, quality, schema, lint, types, build, and rehearsal passed |
+| 8 | Final showcase rehearsal and handoff | **Complete with presenter gate** | Local route smoke passed; approved photo fixtures still required for the timed upload flow |
 
 The old 24-part table and detailed records below are archival evidence only. New work must
 start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
@@ -75,6 +78,28 @@ start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
   non-async pipeline tests pass (**12 passed**), while its async GPU-lease test hangs in this
   managed Windows environment; that is outside the Parts 1–4 acceptance surface and is not
   claimed as passed. No commit or push was made.
+
+### New-plan Parts 5–8 completion pass — 2026-11-05
+
+- Part 5: verified the observation-only health boundary, structured visible-sign records,
+  provenance/review state, assistant context without raw images, blocked diagnosis/prescription
+  language, and deterministic escalation wording. The predictor still abstains without an
+  approved observation-only checkpoint.
+- Part 6: verified registry, identify, register, passport, timeline, and care-assistant routes;
+  retired private-pet redirects; skip link, labels, live/error regions, visible focus styles,
+  narrow-layout stacking rules, and actionable loading/error/empty/success states.
+- Part 7: protected tests **126 passed**; focused registry/pilot/benchmark tests **32 passed**;
+  health/escalation safety tests **62 passed**; quality calibration passed with zero false
+  rejects; schema freshness, Ruff, mypy, frontend typecheck/lint/build, clean migration
+  rehearsal, and `git diff --check` passed. Fixed matcher fallback handling so a missing Torch
+  runtime safely uses the existing deterministic test fallback while production embedding still
+  reports model unavailability.
+- Part 8: backend `/health` returned 200; browser smoke visibly rendered registry, identify,
+  register, care assistant, and retired-route redirect states, and recovered from a missing
+  registry search with an actionable empty/error message. No upload success is claimed because
+  the repository intentionally contains metadata-only demo profiles and no approved local dog
+  photo fixture. This is the remaining presenter-only step on the other PC.
+- No commit or push was made.
 
 ### Original-scope re-audit — 2026-11-04
 

@@ -151,9 +151,14 @@ def _load_encoder() -> tuple[_EmbeddingEncoder, str]:
 
 
 def _deep_embedding(image: Image.Image) -> list[float]:
-    import torch
-    import torch.nn.functional as functional
-    from torchvision import transforms
+    try:
+        import torch
+        import torch.nn.functional as functional
+        from torchvision import transforms
+    except Exception as exc:  # pragma: no cover - dependency dependent
+        raise IdentificationModelUnavailable(
+            "The dog identification runtime is not installed. Re-run project setup."
+        ) from exc
 
     model, device = _load_encoder()
     transform = transforms.Compose(
