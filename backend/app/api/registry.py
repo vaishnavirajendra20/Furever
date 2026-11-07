@@ -40,6 +40,7 @@ from app.registry.models import (
     DogAlias,
     DogPhoto,
     MatchDecision,
+    RegistryAssistantCheck,
     RegistryDog,
     RegistryDogLegacyLink,
     RegistryHealthObservation,
@@ -190,6 +191,7 @@ def _registry_timeline(
     care_events: Sequence[Any],
     veterinary_visits: Sequence[Any],
     photo_by_sighting: dict[Any, Any],
+    assistant_checks: Sequence[Any] = (),
 ) -> list[dict[str, Any]]:
     """Combine dated registry records without flattening their provenance."""
     entries: list[dict[str, Any]] = []
@@ -245,6 +247,16 @@ def _registry_timeline(
             summary=visit.diagnosis or "Veterinary visit recorded",
             source=visit.source,
             verification_status=visit.verification_status,
+            photo_url=None,
+        )
+    for check in assistant_checks:
+        add(
+            "assistant_check",
+            check.created_at,
+            title="Care assistant check",
+            summary=f"Questions answered · {check.urgency.replace('_', ' ')} urgency",
+            source=check.source,
+            verification_status=check.verification_status,
             photo_url=None,
         )
     entries.sort(key=lambda item: item["_sort"], reverse=True)
@@ -325,6 +337,11 @@ async def registry_profile(dog_id: UUID) -> dict:
         assessments = db.scalars(
             select(Assessment).where(Assessment.dog_id == legacy_id).order_by(Assessment.created_at.desc())
         ).all() if legacy_id else []
+        assistant_checks = db.scalars(
+            select(RegistryAssistantCheck)
+            .where(RegistryAssistantCheck.registry_dog_id == dog_id)
+            .order_by(RegistryAssistantCheck.created_at.desc())
+        ).all()
         medications = db.scalars(
             select(Medication).where(Medication.dog_id == legacy_id).order_by(Medication.created_at.desc())
         ).all() if legacy_id else []
@@ -336,6 +353,7 @@ async def registry_profile(dog_id: UUID) -> dict:
             health_observations=health_observations,
             care_events=care_events,
             veterinary_visits=visits,
+            assistant_checks=assistant_checks,
             photo_by_sighting=photo_by_sighting,
         )
         return {
@@ -377,6 +395,10 @@ async def registry_profile(dog_id: UUID) -> dict:
                 for item in visits
             ],
             "ai_observations": [
+                {"id": str(item.id), "urgency": item.urgency, "created_at": item.created_at.isoformat(),
+                 "source": item.source, "verification_status": item.verification_status}
+                for item in assistant_checks
+            ] or [
                 {"id": str(item.id), "urgency": item.urgency, "created_at": item.created_at.isoformat(),
                  "source": item.source, "verification_status": item.verification_status}
                 for item in assessments

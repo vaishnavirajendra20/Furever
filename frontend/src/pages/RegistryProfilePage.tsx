@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { CareEscalationPanel } from "../components/CareEscalationPanel";
-import { RegistryJourney } from "../components/RegistryJourney";
 import { api, ApiError } from "../lib/api";
 import type { RegistryCareSummary, RegistryHealthObservation, RegistryProfile } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
@@ -43,7 +42,7 @@ export function RegistryProfilePage() {
   const filteredTimeline = profile.timeline.filter((item) => {
     if (timelineFilter === "all") return true;
     if (timelineFilter === "community") return item.kind === "sighting" || item.kind === "care_event";
-    if (timelineFilter === "ai") return item.kind === "health_observation";
+    if (timelineFilter === "ai") return item.kind === "health_observation" || item.kind === "assistant_check";
     return item.kind === "veterinary_visit";
   });
   const reviewObservation = async (
@@ -73,7 +72,6 @@ export function RegistryProfilePage() {
 
   return (
     <div className="registry-page">
-      <RegistryJourney active="passport" passportPath={`/registry/dogs/${dog.id}`} />
       <Link className="registry-back" to="/registry">← Back to registry</Link>
       <header className="registry-profile-hero">
         <div>
@@ -83,7 +81,7 @@ export function RegistryProfilePage() {
         </div>
         <div className="registry-profile-actions">
           <Link className="registry-primary-link" to={`/registry/dogs/${dog.id}/chat`}>Ask the care assistant</Link>
-          <Link className="registry-primary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
+          <Link className="registry-secondary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
         </div>
       </header>
       {careSummary && <CareEscalationPanel summary={careSummary} dogId={dog.id} />}
@@ -150,7 +148,7 @@ export function RegistryProfilePage() {
         {profile.veterinary_history.length === 0 && profile.care_events.length === 0 && profile.ai_observations.length === 0 ? <p>No care records recorded yet.</p> : <div className="registry-history-grid">
           {profile.veterinary_history.map((item) => <article className="registry-history-card" key={item.id}><strong>Veterinary visit</strong><p>{item.diagnosis || "Visit recorded"}</p><span>{item.clinic_name || "Clinic not recorded"}</span><Provenance source={item.source} verification={item.verification_status} /></article>)}
           {profile.care_events.map((item) => <article className="registry-history-card" key={item.id}><strong>{item.event_type}</strong><p>{item.summary}</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
-          {profile.ai_observations.map((item) => <article className="registry-history-card registry-history-ai" key={item.id}><strong>AI observation</strong><p>Possible concern: {item.urgency} urgency</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
+          {profile.ai_observations.map((item) => <article className="registry-history-card registry-history-ai" key={item.id}><strong>Care assistant check</strong><p>Questions answered · {label(item.urgency)} urgency</p><Provenance source={item.source} verification={item.verification_status} /></article>)}
         </div>}
       </section>
       <section className="registry-section" aria-labelledby="visible-health-heading">

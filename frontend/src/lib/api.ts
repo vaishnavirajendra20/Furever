@@ -122,7 +122,7 @@ export interface RegistryProfile {
   }[];
   health_observations: RegistryHealthObservation[];
   timeline: {
-    kind: "sighting" | "health_observation" | "care_event" | "veterinary_visit";
+    kind: "sighting" | "health_observation" | "care_event" | "veterinary_visit" | "assistant_check";
     occurred_at: string;
     title: string;
     summary: string;

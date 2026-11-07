@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { RegistryJourney } from "../components/RegistryJourney";
 import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 
@@ -58,7 +57,6 @@ export function RegistryMatchPage() {
 
   return (
     <div className="registry-tool-page">
-      <RegistryJourney active="identify" />
       <section className="registry-tool-hero">
         <div>
           <p className="eyebrow">Furever identification</p>
@@ -114,7 +112,10 @@ export function RegistryMatchPage() {
                   <h3>{candidate.display_name || "Unnamed street dog"}</h3>
                   <p>Visual similarity: <strong>{Math.round(candidate.score * 100)}%</strong></p>
                 </div>
-                <Link className="registry-primary-link" to={`/registry/dogs/${candidate.dog_id}`}>Open passport</Link>
+                <div className="registry-match-actions">
+                  <Link className="registry-primary-link" to={`/registry/dogs/${candidate.dog_id}`}>Open passport</Link>
+                  <Link className="registry-secondary-link" to={`/registry/dogs/${candidate.dog_id}/chat`}>Ask the care assistant about this dog</Link>
+                </div>
               </article>
             ))}
           </div>}

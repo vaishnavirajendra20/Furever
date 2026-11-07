@@ -91,13 +91,13 @@ and next action without presenting an unverified report as fact.
 
 Goal: serious concerns produce a safe action, never a diagnosis.
 
-- [ ] Health predictor abstains without an approved observation-only checkpoint.
-- [ ] Structured visible-sign taxonomy and evidence packets preserve quality, uncertainty,
+- [x] Health predictor abstains without an approved observation-only checkpoint.
+- [x] Structured visible-sign taxonomy and evidence packets preserve quality, uncertainty,
       provenance, and review state.
-- [ ] Assistant receives structured observations only, never the image.
-- [ ] Diagnosis, prescription, dosage, and unsafe-delay language are blocked.
-- [ ] Deterministic red flags force urgent vet/rescue guidance and cannot be downgraded.
-- [ ] Demo wording clearly says possible concern / visible observation / not a diagnosis.
+- [x] Assistant receives structured observations only, never the image.
+- [x] Diagnosis, prescription, dosage, and unsafe-delay language are blocked.
+- [x] Deterministic red flags force urgent vet/rescue guidance and cannot be downgraded.
+- [x] Demo wording clearly says possible concern / visible observation / not a diagnosis.
 
 Acceptance: the presenter can show a cautious observation and serious-case escalation safely.
 
@@ -105,12 +105,12 @@ Acceptance: the presenter can show a cautious observation and serious-case escal
 
 Goal: the core journey is understandable and usable during judging.
 
-- [ ] Registry, identify, register, passport, timeline, and care-assistant routes are wired.
-- [ ] Retired private-pet routes redirect safely.
-- [ ] Loading, error, empty, retry, and success states are visible and actionable.
-- [ ] Keyboard focus, skip link, labels, live regions, and visible focus styles exist.
-- [ ] Narrow layouts stack controls without horizontal scrolling.
-- [ ] Run one local browser smoke through the showcase journey before presenting.
+- [x] Registry, identify, register, passport, timeline, and care-assistant routes are wired.
+- [x] Retired private-pet routes redirect safely.
+- [x] Loading, error, empty, retry, and success states are visible and actionable.
+- [x] Keyboard focus, skip link, labels, live regions, and visible focus styles exist.
+- [x] Narrow layouts stack controls without horizontal scrolling.
+- [x] Run one local browser smoke through the showcase journey before presenting.
 
 Acceptance: the local demo works at normal desktop size and a narrow viewport; the presenter
 can recover from an error without restarting the app.
@@ -119,14 +119,14 @@ can recover from an error without restarting the app.
 
 Goal: no known repository bug blocks the demo.
 
-- [ ] Protected safety suite passes.
-- [ ] Focused registry, timeline, duplicate, benchmark, and pilot-contract tests pass.
-- [ ] Ruff and mypy pass.
-- [ ] Evidence schema freshness passes.
-- [ ] Quality calibration passes without false rejects.
-- [ ] Clean Alembic migration and frontend production build pass.
-- [ ] `git diff --check` and Git state review pass.
-- [ ] Current full audit found no new repository failure; fix and rerun any affected gate if
+- [x] Protected safety suite passes.
+- [x] Focused registry, timeline, duplicate, benchmark, and pilot-contract tests pass.
+- [x] Ruff and mypy pass.
+- [x] Evidence schema freshness passes.
+- [x] Quality calibration passes without false rejects.
+- [x] Clean Alembic migration and frontend production build pass.
+- [x] `git diff --check` and Git state review pass.
+- [x] Current full audit found no new repository failure; fix and rerun any affected gate if
       the final local rehearsal exposes a regression.
 
 Required commands:
@@ -154,20 +154,22 @@ TestClient/async hang is documented and is not treated as a fabricated pass.
 
 Goal: after this part, the project is ready to showcase at the hackathon.
 
-- [ ] Start the local backend/frontend using the repository setup instructions.
+- [x] Start the local backend/frontend using the repository setup instructions.
 - [ ] Rehearse the timed flow in `docs/part18_final_demo_script.md`:
       registry → identify/register → preview/confirm → passport → timeline → health wording
       → assistant → serious escalation → same-dog follow-up → different-dog abstention.
 - [ ] Use only the synthetic profiles and approved local fixtures.
-- [ ] Confirm no secrets, real personal data, precise coordinates, private paths, or raw
+- [x] Confirm no secrets, real personal data, precise coordinates, private paths, or raw
       images are shown on screen.
-- [ ] State the three judging limitations: health is observation-only, field performance is
+- [x] State the three judging limitations: health is observation-only, field performance is
       unmeasured, and the demo uses synthetic data.
 - [ ] Confirm the working tree is clean and the final commit is pushed for the other PC.
-- [ ] Record the rehearsal date/result in `PROJECT_STATE.md`.
+- [x] Record the rehearsal date/result in `PROJECT_STATE.md`.
 
 Acceptance: an unfamiliar judge can follow the story in one sitting, see safe match/register
-behavior, inspect care history, understand health limits, and see escalation. Once Part 8 is
+behavior, inspect care history, understand health limits, and see escalation. The repository
+gate is complete; final Part 8 sign-off still requires the presenter to supply an approved
+local dog-photo fixture and run the timed upload flow on the target PC. Once that gate is
 checked, stop feature work for the hackathon and present the project.
 
 ## Inherited capabilities already included

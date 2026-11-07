@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { ClinicList } from "../components/ClinicList";
-import { RegistryJourney } from "../components/RegistryJourney";
 import { Strands } from "../components/Strands";
 import { UrgencyBadge } from "../components/UrgencyBadge";
 import { useAuth } from "../hooks/useAuth";
@@ -117,9 +116,6 @@ export function TriagePage() {
 function TriageFrame({ registryDogId, children }: { registryDogId?: string; children: ReactNode }) {
   return (
     <div className={registryDogId ? "registry-page" : "page"}>
-      {registryDogId && (
-        <RegistryJourney active="passport" passportPath={`/registry/dogs/${registryDogId}`} />
-      )}
       {children}
     </div>
   );

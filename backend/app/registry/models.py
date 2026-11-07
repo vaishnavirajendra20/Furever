@@ -137,6 +137,38 @@ class CareEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
+class RegistryAssistantCheck(Base):
+    """A completed care-assistant conversation attached to a shared dog passport.
+
+    This is deliberately separate from ``assessments``: that table belongs to the
+    authenticated private-dog flow and requires a legacy ``dogs`` row. A shared
+    registry passport can be used anonymously, so its check needs its own registry
+    foreign key. The result remains an AI-generated, unconfirmed support record - it
+    is never a veterinary diagnosis.
+    """
+
+    __tablename__ = "registry_assistant_checks"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    registry_dog_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("registry_dogs.id"), nullable=False, index=True
+    )
+    session_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, unique=True)
+    urgency: Mapped[str] = mapped_column(String, nullable=False)
+    triggered_red_flags: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    present_symptoms: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    possible_explanations: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
+    recommended_next_steps: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    what_to_monitor: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    onset: Mapped[str | None] = mapped_column(Text, nullable=True)
+    duration: Mapped[str | None] = mapped_column(Text, nullable=True)
+    severity_trend: Mapped[str | None] = mapped_column(String, nullable=True)
+    free_text_notes: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    source: Mapped[str] = mapped_column(String, nullable=False, default="ai_assessment")
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="unconfirmed")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
 class RegistryHealthObservation(Base):
     """A visual health observation linked to the exact registry evidence used.
 

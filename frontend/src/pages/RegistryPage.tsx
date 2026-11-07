@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
-import { RegistryJourney } from "../components/RegistryJourney";
 import { api, ApiError } from "../lib/api";
 import type { RegistrySearchResult } from "../lib/api";
 
@@ -29,14 +28,18 @@ export function RegistryPage() {
 
   return (
     <div className="registry-page">
-      <RegistryJourney active="find" />
       <header className="registry-heading">
-        <div>
+        <div className="registry-heading-copy">
           <p className="eyebrow">Furever community registry</p>
           <h1>Find a street dog</h1>
           <p>Search by registry code, name, or a neighbourhood alias to open a shared care passport.</p>
         </div>
         <Link className="registry-primary-link" to="/report">Add a sighting</Link>
+        <div className="clay-sculpture" aria-hidden="true">
+          <span className="clay-sculpture-orb" />
+          <span className="clay-sculpture-paw"><i /><i /><i /><i /><b /></span>
+          <span className="clay-sculpture-small" />
+        </div>
       </header>
       <form className="registry-search" onSubmit={search} aria-label="Search the community registry">
         <label htmlFor="registry-query">Search the registry</label>

@@ -2,26 +2,30 @@ import { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { AuthProvider } from "./components/AuthProvider";
-import { ClickPaw } from "./components/ClickPaw";
 import { OfflineBanner } from "./components/OfflineBanner";
+import { MainNav } from "./components/MainNav";
 import { LoginPage } from "./pages/LoginPage";
 import { TriagePage } from "./pages/TriagePage";
 import { SightingCapturePage } from "./pages/SightingCapturePage";
 import { RegistryMatchPage } from "./pages/RegistryMatchPage";
 import { RegistryPage } from "./pages/RegistryPage";
 import { RegistryProfilePage } from "./pages/RegistryProfilePage";
+import { useSectionReveals } from "./hooks/useSectionReveals";
 
 function RouteFocusShell() {
   const location = useLocation();
   const mainRef = useRef<HTMLDivElement>(null);
+  useSectionReveals(mainRef, location.pathname);
 
   useEffect(() => {
-    mainRef.current?.focus();
+    window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
+      <MainNav />
       <main id="main-content" ref={mainRef} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Navigate to="/registry" replace />} />
@@ -50,10 +54,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ClickPaw size={26} duration={500}>
-          <OfflineBanner />
-          <RouteFocusShell />
-        </ClickPaw>
+        <OfflineBanner />
+        <RouteFocusShell />
       </AuthProvider>
     </BrowserRouter>
   );

@@ -218,3 +218,26 @@ def test_registry_timeline_orders_records_and_preserves_provenance() -> None:
     assert [item["kind"] for item in timeline] == ["veterinary_visit", "sighting"]
 
 
+def test_registry_timeline_includes_care_assistant_checks() -> None:
+    check = SimpleNamespace(
+        created_at=datetime(2026, 11, 3),
+        urgency="urgent_24h",
+        source="ai_assessment",
+        verification_status="unconfirmed",
+    )
+    timeline = _registry_timeline(
+        sightings=[], health_observations=[], care_events=[], veterinary_visits=[],
+        assistant_checks=[check], photo_by_sighting={},
+    )
+
+    assert timeline == [{
+        "kind": "assistant_check",
+        "occurred_at": "2026-11-03T00:00:00",
+        "title": "Care assistant check",
+        "summary": "Questions answered · urgent 24h urgency",
+        "source": "ai_assessment",
+        "verification_status": "unconfirmed",
+        "photo_url": None,
+    }]
+
+

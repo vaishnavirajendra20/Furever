@@ -31,7 +31,7 @@ from app.assessments.models import (
 )
 from app.db.session import get_db
 from app.dogs.models import Dog
-from app.registry.models import RegistryDog, RegistryHealthObservation
+from app.registry.models import RegistryAssistantCheck, RegistryDog, RegistryHealthObservation
 from app.schemas.triage import AgeGroup, AnimalContext, SeverityTrend
 from app.services.triage_service import TriageConversation, TriageService, get_triage_service
 from app.triage.breed_context import select_breed_context
@@ -121,41 +121,67 @@ def _require(service: TriageService, session_id: UUID) -> TriageConversation:
 
 
 def _persist_assessment(db: Session, conversation: TriageConversation) -> None:
-    """Save a completed, authenticated assessment to the dog's history (Task 2.5 req 12).
+    """Save a completed check to the correct private or shared-dog history.
 
-    Runs after each answer/screen/describe turn once the conversation has finished. No-op
-    when the conversation isn't complete, has no authenticated dog, or was already saved.
-    The saved row is explicitly AI-generated and unconfirmed, never a veterinarian diagnosis.
+    Runs after each answer/screen/describe turn once the conversation has finished. A
+    shared-registry chat takes precedence over the legacy private-dog path because it can
+    be anonymous. The saved row is explicitly AI-generated and unconfirmed, never a
+    veterinarian diagnosis.
     """
-    if conversation.result is None or conversation.dog_id is None or conversation.assessment_saved:
+    if conversation.result is None or conversation.assessment_saved:
+        return
+    if conversation.registry_dog_id is None and conversation.dog_id is None:
         return
 
     dumped = conversation.result.model_dump(mode="json")
     breed_context = select_breed_context(conversation.verification, conversation.predispositions)
-    assessment = Assessment(
-        dog_id=conversation.dog_id,
-        urgency=dumped["urgency"],
-        triggered_red_flags=dumped["triggered_red_flags"],
-        present_symptoms=conversation.session.present_symptoms(),
-        possible_explanations=dumped["possible_explanations"],
-        recommended_next_steps=dumped["recommended_next_steps"],
-        what_to_monitor=dumped["what_to_monitor"],
-        breed_context=breed_context,
-        onset=conversation.session.onset,
-        duration=conversation.session.duration,
-        severity_trend=conversation.session.severity_trend,
-        free_text_notes=conversation.session.free_text_notes(),
-        source=SOURCE_AI_ASSESSMENT,
-        verification_status=VERIFICATION_UNCONFIRMED,
-        created_at=datetime.now(UTC),
-    )
-    db.add(assessment)
+    created_at = datetime.now(UTC)
+    if conversation.registry_dog_id is not None:
+        check = RegistryAssistantCheck(
+            registry_dog_id=conversation.registry_dog_id,
+            session_id=conversation.session_id,
+            urgency=dumped["urgency"],
+            triggered_red_flags=dumped["triggered_red_flags"],
+            present_symptoms=conversation.session.present_symptoms(),
+            possible_explanations=dumped["possible_explanations"],
+            recommended_next_steps=dumped["recommended_next_steps"],
+            what_to_monitor=dumped["what_to_monitor"],
+            onset=conversation.session.onset,
+            duration=conversation.session.duration,
+            severity_trend=conversation.session.severity_trend,
+            free_text_notes=conversation.session.free_text_notes(),
+            source=SOURCE_AI_ASSESSMENT,
+            verification_status=VERIFICATION_UNCONFIRMED,
+            created_at=created_at,
+        )
+        db.add(check)
+        log_context = {"registry_dog_id": str(conversation.registry_dog_id)}
+    else:
+        assessment = Assessment(
+            dog_id=conversation.dog_id,
+            urgency=dumped["urgency"],
+            triggered_red_flags=dumped["triggered_red_flags"],
+            present_symptoms=conversation.session.present_symptoms(),
+            possible_explanations=dumped["possible_explanations"],
+            recommended_next_steps=dumped["recommended_next_steps"],
+            what_to_monitor=dumped["what_to_monitor"],
+            breed_context=breed_context,
+            onset=conversation.session.onset,
+            duration=conversation.session.duration,
+            severity_trend=conversation.session.severity_trend,
+            free_text_notes=conversation.session.free_text_notes(),
+            source=SOURCE_AI_ASSESSMENT,
+            verification_status=VERIFICATION_UNCONFIRMED,
+            created_at=created_at,
+        )
+        db.add(assessment)
+        log_context = {"dog_id": str(conversation.dog_id)}
     db.commit()
     conversation.assessment_saved = True
     logger.info(
         "assessment.saved",
-        assessment_id=str(assessment.id),
-        dog_id=str(conversation.dog_id),
+        session_id=str(conversation.session_id),
+        **log_context,
     )
 
 
@@ -262,12 +288,14 @@ async def create_session(
         predispositions=MOCK_PREDISPOSITIONS,
         dog_id=dog_id,
         dog_context=dog_context,
+        registry_dog_id=body.registry_dog_id,
         registry_context=registry_context,
     )
     logger.info(
         "triage.session.created",
         session_id=str(conversation.session_id),
         dog_id=str(dog_id) if dog_id else None,
+        registry_dog_id=str(body.registry_dog_id) if body.registry_dog_id else None,
     )
     return await _state(conversation, service)
 

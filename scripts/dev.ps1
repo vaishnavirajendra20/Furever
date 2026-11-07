@@ -30,6 +30,21 @@ if (Test-Path $caBundle) {
 
 Write-Host "Starting the stack..." -ForegroundColor Cyan
 
+# A pull can add a migration after the local checkout's database was created. Apply the
+# tracked schema before starting the API so the first photo upload does not fail with an
+# opaque 500 because the local registry tables are stale.
+Write-Host "  Database    applying migrations" -ForegroundColor Cyan
+Push-Location (Join-Path $repo "backend")
+try {
+    & $venvPython -m alembic upgrade head
+    if ($LASTEXITCODE -ne 0) {
+        throw "Database migration failed. The backend was not started."
+    }
+} finally {
+    Pop-Location
+}
+Write-Host "  Database    schema is current" -ForegroundColor Green
+
 # --- Ollama --------------------------------------------------------------------------
 if (Get-Command ollama -ErrorAction SilentlyContinue) {
     $running = $null

@@ -8,20 +8,21 @@ Commit or push only when the user explicitly authorizes it.
 
 - **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
 - **Current part:** Part 8 — Final showcase rehearsal and handoff
-- **Status:** Parts 1–7 are complete for the new 8-part showcase plan. Part 8's local
-  frontend/backend route smoke and handoff review are complete; the final photo-upload
-  walkthrough remains fixture-dependent because this checkout contains metadata-only demo
-  profiles and no approved local dog-photo fixture. The health predictor remains safely
-  abstaining; field-performance and professional-review claims are explicitly out of
-  hackathon scope.
+- **Status:** Parts 1–7 are complete for the new 8-part showcase plan. All repository-side
+  Part 8 work that can be completed here is complete: route smoke evidence, handoff review,
+  deterministic verification, secret/artifact scan, and checklist synchronization. The final
+  photo-upload walkthrough remains fixture-dependent because this checkout contains
+  metadata-only demo profiles and no approved local dog-photo fixture. The health predictor
+  remains safely abstaining; field-performance and professional-review claims are explicitly
+  out of hackathon scope.
 - **Last completed part:** Part 7 — Automated verification and bug gate
-- **Next action:** before presenting, run the timed photo flow on the other PC with approved
-  local synthetic fixtures, then keep the working tree review/commit decision explicit. Do
-  not commit unless explicitly requested by the user.
+- **Next action:** on the target PC, supply an approved synthetic dog-photo fixture and run
+  the timed photo flow; then make the working-tree review and commit/push decision explicit.
+  Do not commit unless explicitly requested by the user.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
-- **Last updated:** 2026-11-04
+- **Last updated:** 2026-11-07
 
 ### Active 8-part checklist status — new plan
 
@@ -100,6 +101,97 @@ start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
   the repository intentionally contains metadata-only demo profiles and no approved local dog
   photo fixture. This is the remaining presenter-only step on the other PC.
 - No commit or push was made.
+
+### Full showcase audit — 2026-11-05
+
+- Re-ran the current repository gates: protected safety suite — **126 passed**; registry,
+  timeline, pilot, and benchmark focus — **32 passed**; health, evidence, LLM-guard, and
+  escalation focus — **162 passed**; quality calibration — **97.7% with zero false rejects**;
+  schema freshness, Ruff, mypy on 141 files, clean Alembic migration, and frontend
+  typecheck/lint/build — **passed**.
+- Confirmed the implementation and documentation agree: Parts 1–7 are complete, while Part 8
+  has only the presenter photo-flow gate remaining. The repository contains metadata-only demo
+  profiles and no approved local dog-photo fixture, so no upload-success claim was invented.
+- A fresh local backend/frontend start was attempted, but the managed environment denied
+  loopback socket access to both the shell and in-app browser. The previously recorded route
+  smoke remains the available evidence; the timed upload flow must be run on the target PC.
+- Re-synchronized the Part 5–8 checkboxes in `PROJECT_PLAN.md`. No code regression was found,
+  and no commit or push was made.
+
+### Part 8 self-contained work closure — 2026-11-07
+
+- Rechecked the remaining repository-side actions. No approved dog-photo fixture exists in
+  `fixtures/`, `data/`, or the tracked tree; `evaluation/part17_demo_profiles.json` remains
+  intentionally metadata-only.
+- Confirmed no tracked photos, archives, model binaries, runtime databases, private runtime
+  directories, or obvious credential material are present. The managed environment still
+  blocks local loopback browser access, so the target-PC timed upload rehearsal remains the
+  only unresolved action.
+- No further implementation is justified without inventing demo evidence or adding an
+  unapproved image source. No commit or push was made.
+
+### Registry care-assistant history fix — 2026-11-07
+
+- Fixed the shared-passport care-assistant gap: completed anonymous or registry-scoped
+  conversations now persist a `registry_assistant_checks` row keyed to the exact
+  `registry_dog_id`, with `ai_assessment` / `unconfirmed` provenance and no raw image data.
+- The passport API and timeline now expose those checks as care-assistant records, and the
+  passport history card shows that questions were answered plus the resulting urgency.
+- Added direct “Ask the care assistant about this dog” actions after identification results,
+  suggested existing-dog matches, and saved sighting results. The chat continues to receive
+  structured registry observations only and keeps the observation-only safety boundary.
+- Added migration `d2e3f4a5b6c7` and focused regression coverage. Verification: focused
+  registry assistant/timeline tests — **7 passed**; Ruff, frontend typecheck/lint/build, clean
+  migration rehearsal, and `git diff --check` — **passed**. No commit or push was made.
+- Hardened `scripts/dev.ps1` so a pulled checkout applies `alembic upgrade head` before
+  launching the API; this prevents stale local registry schemas from surfacing as an opaque
+  photo-upload 500 after a pull.
+
+### Responsive navigation and layout pass — 2026-11-07
+
+- Added shared, in-flow navigation for the existing registry, identification, sighting, and
+  sign-in routes. On narrow screens it becomes a keyboard-operable menu that closes on
+  navigation or Escape. Journey breadcrumbs and dog-specific passport links remain intact.
+- Fixed small-screen sighting form overflow, a rotating sign-in decoration crossing form
+  fields, login contrast, and route focus scrolling the navigation out of view.
+- Browser-measured widths: 320, 375, 430, 600, 768, 900, 1024, 1280, 1440, and 1920 px
+  across registry, identify, register, login, passport, and assistant setup; populated
+  passport and assistant emergency-screen states were also measured. No horizontal
+  document overflow remained in those measured states. Visually inspected selected desktop
+  and mobile views; tested mobile menu, keyboard Escape, registry search, passport filter,
+  assistant start, and the existing-dog registration option.
+- Photo upload/identification success, completed assistant answers, and authenticated sign-in
+  were not retested in this layout pass; they require appropriate fixtures or credentials.
+  No commit or push was made.
+- Follow-up: removed the numbered journey strip from all pages at the user's request and
+  widened the sighting form into a two-column desktop layout that stacks on mobile. Checked
+  the rendered form at 1440 px and 375 px without horizontal overflow.
+
+### Claymorphism UI refinement — 2026-11-07
+
+- Replaced the exposed native registration file control with an accessible styled photo
+  selection well; clarified the optional location label, form grouping, and action hierarchy.
+- Softened shadows, unified the action and card treatments, retained distinct care warnings,
+  and reduced the number of competing pastel colors across registry and passport views.
+- Browser checked the registry, identification, registration, login, populated passport,
+  and assistant routes at 320, 375, 768, 1280, and 1920 px for document overflow; visually
+  reviewed selected desktop and mobile screens and exercised the existing-dog form option.
+  Image upload and authenticated sign-in were not submitted during this visual pass.
+
+### Claymorphism motion pass — 2026-11-07
+
+- Researched and documented the motion principles and component-level plan in
+  `docs/ANIMATION_DESIGN.md`. Added short tactile control feedback, an animated mobile
+  menu, selective one-time section reveals, and feedback-state entrances; routes remain
+  immediate and all content remains visible without animation.
+- Added reduced-motion CSS and observer cleanup; removed the decorative paw emitted on
+  every click. No animation library was added and the sculpture remains static.
+- Browser checked navigation, menu opening/closing, a passport scroll reveal, console errors,
+  and document width across the main routes at 375, 768, and 1280 px. The browser tool did
+  not provide a reduced-motion emulation switch, so the reduced-motion rules were reviewed
+  in code but not verified with an emulated OS setting. No commit or push was made.
+- Follow-up: added slow, small independent floating movements to the three decorative hero
+  shapes at the user's request; `prefers-reduced-motion` keeps the shapes static.
 
 ### Original-scope re-audit — 2026-11-04
 
