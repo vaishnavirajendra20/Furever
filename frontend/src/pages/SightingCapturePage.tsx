@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { LoadingStatus } from "../components/LoadingStatus";
 import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 import { enqueueSighting, listQueuedSightings, removeQueuedSighting } from "../lib/offlineQueue";
@@ -18,6 +19,7 @@ export function SightingCapturePage() {
   const [savedCode, setSavedCode] = useState("");
   const [savedDogId, setSavedDogId] = useState("");
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   const [queuedCount, setQueuedCount] = useState(0);
   const [previewReady, setPreviewReady] = useState(false);
   const [saveConsent, setSaveConsent] = useState(false);
@@ -88,20 +90,26 @@ export function SightingCapturePage() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting.current) return;
     if (!file) {
       setSavedCode("");
       return setMessage("Choose a photo first.");
     }
-    const prepared = await prepareForUpload(file);
     if (!navigator.onLine && !previewReady) {
       setMessage("A connected review is required before saving this sighting. Reconnect and try again.");
       return;
     }
-    if (!previewReady) {
-      setSaving(true);
-      setMessage("");
-      setSuggestedDog(null);
-      try {
+    if (previewReady && !saveConsent) {
+      setMessage("Review the preview and confirm that you want to save this sighting.");
+      return;
+    }
+    submitting.current = true;
+    setSaving(true);
+    setMessage("");
+    setSuggestedDog(null);
+    try {
+      const prepared = await prepareForUpload(file);
+      if (!previewReady) {
         const data = await sendSighting({ file: prepared.blob, filename: prepared.filename, workflow: workflow as "new" | "existing", code, neighbourhood, consent, confirm: false });
         if (data.state === "existing_match") {
           setSuggestedDog(data.candidates?.[0] ?? null);
@@ -112,34 +120,17 @@ export function SightingCapturePage() {
         setPreviewReady(data.state === "preview");
         setSaveConsent(false);
         setMessage(data.message ?? "Review the details below before saving.");
-      } catch (error: unknown) {
-        setMessage(error instanceof ApiError ? error.message : "Could not prepare the preview. Please try again.");
-      } finally {
-        setSaving(false);
+        return;
       }
-      return;
-    }
-    if (!saveConsent) {
-      setMessage("Review the preview and confirm that you want to save this sighting.");
-      return;
-    }
-    const item = { file: prepared.blob, filename: prepared.filename, workflow: workflow as "new" | "existing", code, neighbourhood, consent, confirm: true };
-    if (!navigator.onLine) {
-      try {
+      const item = { file: prepared.blob, filename: prepared.filename, workflow: workflow as "new" | "existing", code, neighbourhood, consent, confirm: true };
+      if (!navigator.onLine) {
         await enqueueSighting(item);
         setQueuedCount((count) => count + 1);
         setMessage("You are offline. The photo is safely queued on this device and will retry when you reconnect.");
-      } catch {
-        setMessage("You are offline and this browser could not save the photo queue. Keep the photo and try again when connected.");
+        return;
       }
-      return;
-    }
-    setSaving(true);
-    setMessage("");
-    setSavedCode("");
-    setSavedDogId("");
-    setSuggestedDog(null);
-    try {
+      setSavedCode("");
+      setSavedDogId("");
       const data = await sendSighting(item);
       if (data.state === "existing_match") {
         setSavedCode("");
@@ -154,8 +145,9 @@ export function SightingCapturePage() {
       setPreviewData(null);
       setSaveConsent(false);
     } catch (error: unknown) {
-      setMessage(error instanceof ApiError ? error.message : "Could not save the sighting. Please try again.");
+      setMessage(error instanceof ApiError ? error.message : !navigator.onLine && previewReady ? "You are offline and this browser could not save the photo queue. Keep the photo and try again when connected." : previewReady ? "Could not save the sighting. Please try again." : "Could not prepare the preview. Please try again.");
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
   };
@@ -166,25 +158,26 @@ export function SightingCapturePage() {
       <form onSubmit={submit} aria-label="Register a street-dog sighting">
         <div className="capture-photo-column">
         <label className="capture-field" htmlFor="capture-photo"><span className="capture-field-title">Dog photo</span>
-          <span className="file-picker"><input id="capture-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="capture-photo-help" onChange={e => { const next = e.target.files?.[0] ?? null; if (photoPreview) URL.revokeObjectURL(photoPreview); setPhotoPreview(next ? URL.createObjectURL(next) : ""); setFile(next); invalidatePreview(); setMessage(""); setSavedCode(""); setSavedDogId(""); setSuggestedDog(null); }} /><span className="file-picker-icon" aria-hidden="true">＋</span><strong>{file ? file.name : "Choose a clear dog photo"}</strong><span className="file-picker-action">{file ? "Choose another photo" : "Choose a photo"}</span></span>
+          <span className="file-picker"><input id="capture-photo" type="file" disabled={saving} accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="capture-photo-help" onChange={e => { const next = e.target.files?.[0] ?? null; if (photoPreview) URL.revokeObjectURL(photoPreview); setPhotoPreview(next ? URL.createObjectURL(next) : ""); setFile(next); invalidatePreview(); setMessage(""); setSavedCode(""); setSavedDogId(""); setSuggestedDog(null); }} /><span className="file-picker-icon" aria-hidden="true">＋</span><strong>{file ? file.name : "Choose a clear dog photo"}</strong><span className="file-picker-action">{file ? "Choose another photo" : "Choose a photo"}</span></span>
           <small id="capture-photo-help">Use a well-lit photo where the dog is visible. Original metadata is not retained.</small>
         </label>
         {photoPreview && <div className="registry-preview capture-photo-preview"><img src={photoPreview} alt="Photo to review before saving" /></div>}
         </div>
         <div className="capture-details-column">
-        <fieldset><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => { setWorkflow("new"); invalidatePreview(); }} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => { setWorkflow("existing"); invalidatePreview(); }} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>
-        {workflow === "existing" && <label className="capture-field">Registry code<input value={code} onChange={e => { setCode(e.target.value); invalidatePreview(); }} placeholder="FD-AB12CD34" /></label>}
-        <label className="capture-field"><span className="capture-field-title">Neighbourhood <span className="optional">optional</span></span><input value={neighbourhood} onChange={e => { setNeighbourhood(e.target.value); invalidatePreview(); }} placeholder="Area or landmark" /><small>Only an approximate label is stored.</small></label>
-        <label className="consent"><input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); invalidatePreview(); }} /> <span>I consent to storing an approximate location, not my precise GPS.<small>Leave this off if you do not want to share a neighbourhood.</small></span></label>
+        <fieldset disabled={saving}><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => { setWorkflow("new"); invalidatePreview(); }} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => { setWorkflow("existing"); invalidatePreview(); }} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>
+        {workflow === "existing" && <label className="capture-field">Registry code<input disabled={saving} value={code} onChange={e => { setCode(e.target.value); invalidatePreview(); }} placeholder="FD-AB12CD34" /></label>}
+        <label className="capture-field"><span className="capture-field-title">Neighbourhood <span className="optional">optional</span></span><input disabled={saving} value={neighbourhood} onChange={e => { setNeighbourhood(e.target.value); invalidatePreview(); }} placeholder="Area or landmark" /><small>Only an approximate label is stored.</small></label>
+        <label className="consent"><input type="checkbox" disabled={saving} checked={consent} onChange={e => { setConsent(e.target.checked); invalidatePreview(); }} /> <span>I consent to storing an approximate location, not my precise GPS.<small>Leave this off if you do not want to share a neighbourhood.</small></span></label>
         {previewReady && <section className="capture-preview-summary" aria-labelledby="capture-preview-heading">
           <h2 id="capture-preview-heading">Review before saving</h2>
           <p><strong>Photo:</strong> {file?.name}</p>
           <p><strong>Dog detection:</strong> {previewData?.dog_confidence ? `${Math.round(previewData.dog_confidence * 100)}% confidence` : "passed"}</p>
           <p><strong>Location:</strong> {neighbourhood || "No neighbourhood will be stored"}</p>
           <p><strong>Health:</strong> {previewData?.health_observation_summary}</p>
-          <label className="consent"><input type="checkbox" checked={saveConsent} onChange={e => setSaveConsent(e.target.checked)} /> <span>I reviewed this preview and consent to saving this photo and the choices above.</span></label>
+          <label className="consent"><input type="checkbox" disabled={saving} checked={saveConsent} onChange={e => setSaveConsent(e.target.checked)} /> <span>I reviewed this preview and consent to saving this photo and the choices above.</span></label>
         </section>}
-        <button type="submit" disabled={saving || (workflow === "existing" && !code.trim()) || (previewReady && !saveConsent)} aria-busy={saving}>{saving ? "Saving sighting…" : previewReady ? "Confirm and save" : workflow === "new" ? "Review before saving" : "Review follow-up"}</button>
+        <LoadingStatus active={saving} title={previewReady ? "Saving your sighting" : "Checking your photo"} detail={previewReady ? "Adding this sighting to the care passport." : "Looking for a dog and preparing your review. Your photo has not been saved yet."} />
+        <button type="submit" disabled={saving || (workflow === "existing" && !code.trim()) || (previewReady && !saveConsent)} aria-busy={saving}>{saving ? previewReady ? "Saving sighting…" : "Checking photo…" : previewReady ? "Confirm and save" : workflow === "new" ? "Review before saving" : "Review follow-up"}</button>
         </div>
       </form>
       {message && <p className={`capture-message ${savedCode ? "capture-success" : ""}`} role={savedCode ? "status" : "alert"}>{message}</p>}

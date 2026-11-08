@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
+import { LoadingStatus } from "../components/LoadingStatus";
 import { api, ApiError } from "../lib/api";
 import type { RegistrySearchResult } from "../lib/api";
 
@@ -11,9 +12,12 @@ export function RegistryPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const inFlight = useRef(false);
 
   async function search(event: FormEvent) {
     event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     setLoading(true);
     setHasSearched(true);
     setMessage("");
@@ -22,6 +26,7 @@ export function RegistryPage() {
     } catch (error) {
       setMessage(error instanceof ApiError ? error.message : "The registry could not be searched.");
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }
@@ -44,10 +49,11 @@ export function RegistryPage() {
       <form className="registry-search" onSubmit={search} aria-label="Search the community registry">
         <label htmlFor="registry-query">Search the registry</label>
         <div className="registry-search-row">
-          <input id="registry-query" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="FD-AB12CD34 or street name" />
+          <input id="registry-query" disabled={loading} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="FD-AB12CD34 or street name" />
           <button type="submit" disabled={loading} aria-busy={loading}>{loading ? "Searching…" : "Search"}</button>
         </div>
       </form>
+      <LoadingStatus active={loading} title="Searching the registry" variant="inline" />
       {message && <p className="registry-message" role="alert">{message}</p>}
       <section aria-live="polite" aria-busy={loading} className="registry-results">
         {results.length === 0 && !loading && <p className="registry-empty">{hasSearched ? "No matching passports yet. Check the code or add a new sighting." : "Search by code or name to open a shared care passport."}</p>}

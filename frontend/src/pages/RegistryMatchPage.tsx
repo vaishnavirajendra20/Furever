@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { LoadingStatus } from "../components/LoadingStatus";
 import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 
@@ -26,6 +27,7 @@ export function RegistryMatchPage() {
   const [preview, setPreview] = useState("");
   const previewUrl = useRef("");
   const resultRef = useRef<HTMLElement>(null);
+  const inFlight = useRef(false);
 
   useEffect(() => () => {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
@@ -36,21 +38,24 @@ export function RegistryMatchPage() {
   }, [result]);
 
   const search = async () => {
+    if (inFlight.current) return;
     if (!file) {
       setMessage("Choose a clear photo of one dog first.");
       return;
     }
-    const prepared = await prepareForUpload(file);
-    const body = new FormData();
-    body.append("file", prepared.blob, prepared.filename);
+    inFlight.current = true;
     setSearching(true);
     setMessage("");
     setResult(undefined);
     try {
+      const prepared = await prepareForUpload(file);
+      const body = new FormData();
+      body.append("file", prepared.blob, prepared.filename);
       setResult(await request<MatchResult>("/registry/match", { method: "POST", body }));
     } catch (error: unknown) {
       setMessage(error instanceof ApiError ? error.message : "The photo could not be searched.");
     } finally {
+      inFlight.current = false;
       setSearching(false);
     }
   };
@@ -74,7 +79,7 @@ export function RegistryMatchPage() {
           <div className="registry-upload-copy">
             <label className="registry-file-label" htmlFor="match-photo">
               <span>Dog photo</span>
-              <input id="match-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="match-photo-help" onChange={e => {
+              <input id="match-photo" type="file" disabled={searching} accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="match-photo-help" onChange={e => {
                 const nextFile = e.target.files?.[0];
                 if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
                 previewUrl.current = nextFile ? URL.createObjectURL(nextFile) : "";
@@ -86,6 +91,7 @@ export function RegistryMatchPage() {
               <strong>{file ? file.name : "Choose a photo"}</strong>
             </label>
             <p className="registry-help" id="match-photo-help">Use a well-lit photo where one dog fills most of the frame. People, scenery, or multiple prominent dogs are rejected instead of guessed.</p>
+            <LoadingStatus active={searching} title="Checking for a match" detail="Examining the photo against the shared registry." />
             <button className="registry-primary-button" type="button" onClick={search} disabled={searching} aria-busy={searching}>
               {searching ? "Checking the registry…" : "Identify dog"}
             </button>

@@ -10,7 +10,7 @@
  * completed assessment to that dog's history.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "../lib/api";
 import {
@@ -35,19 +35,30 @@ export function useTriage(token?: string | null) {
   const [state, setState] = useState<TriageState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const generation = useRef(0);
+
+  useEffect(() => () => { generation.current += 1; }, []);
 
   const run = useCallback(async (action: () => Promise<TriageState>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const requestGeneration = generation.current;
     setBusy(true);
     setError(null);
     try {
       const next = await action();
+      if (requestGeneration !== generation.current) return;
       setState(next);
       setPhase(phaseFor(next));
     } catch (err) {
+      if (requestGeneration !== generation.current) return;
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
-      setPhase("error");
     } finally {
-      setBusy(false);
+      if (requestGeneration === generation.current) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }, []);
 
@@ -92,6 +103,9 @@ export function useTriage(token?: string | null) {
   );
 
   const reset = useCallback(() => {
+    generation.current += 1;
+    inFlight.current = false;
+    setBusy(false);
     setState(null);
     setError(null);
     setPhase("setup");

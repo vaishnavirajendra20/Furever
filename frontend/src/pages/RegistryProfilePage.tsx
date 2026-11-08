@@ -36,7 +36,13 @@ export function RegistryProfilePage() {
   }, [dogId]);
 
   if (message) return <div className="registry-page"><p className="registry-message" role="alert">{message}</p><Link to="/registry">Back to registry</Link></div>;
-  if (!profile) return <div className="registry-page"><p>Loading care passport…</p></div>;
+  if (!profile) return <div className="registry-page" role="status" aria-live="polite">
+    <p>Loading care passport…</p>
+    <div className="passport-skeleton" aria-hidden="true">
+      <div className="passport-skeleton-hero"><span /><span /></div>
+      <div className="passport-skeleton-section"><span /><span /><span /></div>
+    </div>
+  </div>;
 
   const { dog } = profile;
   const filteredTimeline = profile.timeline.filter((item) => {

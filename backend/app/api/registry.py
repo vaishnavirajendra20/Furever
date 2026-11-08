@@ -126,6 +126,19 @@ def _match_state(candidates: list[dict]) -> str:
     return "candidates"
 
 
+def _visible_match_candidates(candidates: list[dict], state: str) -> list[dict]:
+    """Omit weak display candidates without changing the decision or close contenders.
+
+    A candidate just below the match threshold can still be within the ambiguity margin
+    of a qualifying top match. Keep that full band for human comparison; the cutoff is
+    a display policy, not a new identity-matching threshold.
+    """
+    if state == "new_or_uncertain":
+        return []
+    minimum_score = round(MATCH_THRESHOLD - MATCH_MARGIN, 6)
+    return [candidate for candidate in candidates if candidate["score"] >= minimum_score]
+
+
 def _health_observation_dict(
     item: RegistryHealthObservation,
     *,
@@ -718,7 +731,7 @@ async def match_registry_photo(file: UploadFile = File(...), top_k: int = Form(5
             "margin": MATCH_MARGIN,
             "descriptor_version": ENCODER_VERSION,
             "dog_confidence": dog_confidence,
-            "candidates": candidates if state != "new_or_uncertain" else [],
+            "candidates": _visible_match_candidates(candidates, state),
             "message": {
                 "candidates": "Review the suggested passport before adding a sighting.",
                 "needs_confirmation": "The top candidates are too close to call automatically. Compare the photos and confirm with a volunteer or vet.",

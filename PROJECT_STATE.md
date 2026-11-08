@@ -24,6 +24,40 @@ Commit or push only when the user explicitly authorizes it.
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-07
 
+### Loading experience — 2026-11-07
+
+- Added a reusable, delayed in-page loading status for identification, sighting review/save,
+  care-assistant turns, and a compact registry-search status. The photo preview remains
+  visible; no invented percentage or processing stages are shown. Feedback appears after
+  400 ms and adds a longer-wait message after 12 seconds while the request remains active.
+- Prevented duplicate submissions during photo preparation and requests, preserved assistant
+  answers after failures, and reset assistant state when navigating between dogs. The existing
+  API and observation-only boundaries remain unchanged.
+- Tested with the isolated `frontend/scripts/loading-test-server.mjs`: a fast response, a
+  delayed response, a 25-second response and completion, a failed assistant turn with retained
+  input, a network interruption, repeated identification, and an empty identification
+  result using a non-personal test image. Actual production-model upload and reduced-motion
+  emulation were not exercised in this pass.
+- Follow-up: moved photo-review, identification, and assistant loading feedback alongside
+  the action controls so it is visible while users wait on long forms. Added an indeterminate
+  progress bar, accurate pre-confirmation button wording, and a passport-only loading skeleton.
+  Verified the delayed photo-review panel with the preview retained, review completion,
+  assistant loading and failure with preserved input, and the delayed passport skeleton using
+  the isolated mock server. The photo test used a non-personal image and mocked inference.
+- Responsive follow-up: the indeterminate track now fills its available panel width rather
+  than stopping at 18rem. Fixed a narrow-screen passport-skeleton grid overflow. Browser
+  measurements covered 320, 375, 430, 600, 768, 900, 1024, 1280, 1440, and 1920 px across
+  the main routes, populated passport, skeleton, and delayed assistant loading state.
+
+### Identification candidate display — 2026-11-07
+
+- The identification response now hides candidates below 0.66 similarity, derived from the
+  existing 0.72 match threshold less its 0.06 ambiguity margin. Match state is still computed
+  from the full ranking first, so close contenders remain available for human review; ranking,
+  matching thresholds, and abstention behavior are unchanged.
+- Focused identification-response and benchmark tests: **10 passed** outside the restricted
+  Windows socket sandbox; targeted Ruff and `git diff --check` passed. No commit or push.
+
 ### Active 8-part checklist status — new plan
 
 | Part | Focus | Status | Remaining action |

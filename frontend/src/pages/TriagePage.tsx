@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { ClinicList } from "../components/ClinicList";
-import { Strands } from "../components/Strands";
+import { LoadingStatus } from "../components/LoadingStatus";
 import { UrgencyBadge } from "../components/UrgencyBadge";
 import { useAuth } from "../hooks/useAuth";
 import { useTriage } from "../hooks/useTriage";
@@ -11,13 +11,7 @@ import type { AgeGroup, SeverityTrend } from "../lib/triageApi";
 
 /** A processing indicator shown while an AI turn is in flight. */
 function ProcessingPanel({ busy }: { busy: boolean }) {
-  if (!busy) return null;
-  return (
-    <div className="strands-panel" role="status">
-      <Strands count={20} speed={1} />
-      <p className="strands-status">Analysing your dog&apos;s information…</p>
-    </div>
-  );
+  return <LoadingStatus active={busy} title="Preparing your care guidance" detail="Working with the information you provided." />;
 }
 
 /**
@@ -30,13 +24,16 @@ function ProcessingPanel({ busy }: { busy: boolean }) {
  * image and never diagnoses or prescribes.
  */
 export function TriagePage() {
-  const { token } = useAuth();
   const { dogId } = useParams();
+  return <DogTriageConversation key={dogId ?? "anonymous"} registryDogId={dogId} />;
+}
+
+function DogTriageConversation({ registryDogId }: { registryDogId?: string }) {
+  const { token } = useAuth();
   const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
     useTriage(token);
-  const registryDogId = dogId ?? undefined;
 
-  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId })} busy={busy} registryDogId={registryDogId} />;
+  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId })} busy={busy} error={error} registryDogId={registryDogId} />;
 
   if (phase === "error") {
     return (
@@ -60,8 +57,7 @@ export function TriagePage() {
 
   if (phase === "screen" && state.pending_question) {
     return (
-      <TriageFrame registryDogId={registryDogId}>
-        <ProcessingPanel busy={busy} />
+      <TriageFrame registryDogId={registryDogId} error={error}>
         <ScreenStep
           prompt={state.pending_question.prompt}
           options={state.pending_question.options}
@@ -74,8 +70,7 @@ export function TriagePage() {
 
   if (phase === "describe" && state.pending_question) {
     return (
-      <TriageFrame registryDogId={registryDogId}>
-        <ProcessingPanel busy={busy} />
+      <TriageFrame registryDogId={registryDogId} error={error}>
         <DescribeStep
           prompt={state.pending_question.prompt}
           busy={busy}
@@ -87,8 +82,7 @@ export function TriagePage() {
 
   if (phase === "conversation" && state.pending_question) {
     return (
-      <TriageFrame registryDogId={registryDogId}>
-        <ProcessingPanel busy={busy} />
+      <TriageFrame registryDogId={registryDogId} error={error}>
         <UrgencyBadge level={state.urgency} sticky />
         <ConversationStep
           key={state.pending_question.options[0]?.symptom_id ?? state.pending_question.prompt}
@@ -113,9 +107,10 @@ export function TriagePage() {
   return null;
 }
 
-function TriageFrame({ registryDogId, children }: { registryDogId?: string; children: ReactNode }) {
+function TriageFrame({ registryDogId, error, children }: { registryDogId?: string; error?: string | null; children: ReactNode }) {
   return (
     <div className={registryDogId ? "registry-page" : "page"}>
+      {error && <p className="registry-alert" role="alert">{error}</p>}
       {children}
     </div>
   );
@@ -124,6 +119,7 @@ function TriageFrame({ registryDogId, children }: { registryDogId?: string; chil
 function SetupStep({
   onStart,
   busy,
+  error,
   registryDogId,
 }: {
   onStart: (options: {
@@ -131,6 +127,7 @@ function SetupStep({
     isPregnantOrRecentlyWhelped?: boolean;
   }) => void;
   busy: boolean;
+  error: string | null;
   registryDogId?: string;
 }) {
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
@@ -138,7 +135,7 @@ function SetupStep({
   const backPath = registryDogId ? `/registry/dogs/${registryDogId}` : "/registry";
 
   return (
-    <TriageFrame registryDogId={registryDogId}>
+    <TriageFrame registryDogId={registryDogId} error={error}>
       <div className="card flow-panel">
         <div className="flow-text">
           <h1 className="flow-heading">Care assistant</h1>
@@ -155,6 +152,7 @@ function SetupStep({
           <span className="field-label">Dog&apos;s age</span>
           <select
             className="field-input"
+            disabled={busy}
             value={ageGroup}
             onChange={(e) => setAgeGroup(e.target.value as AgeGroup)}
           >
@@ -168,17 +166,19 @@ function SetupStep({
         <label className="field-checkbox">
           <input
             type="checkbox"
+            disabled={busy}
             checked={pregnant}
             onChange={(e) => setPregnant(e.target.checked)}
           />
           <span>Pregnant or recently whelped</span>
         </label>
 
+        <ProcessingPanel busy={busy} />
         <div className="flow-actions">
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy}
+            disabled={busy} aria-busy={busy}
             onClick={() =>
               onStart({
                 ageGroup,
@@ -233,6 +233,7 @@ function ScreenStep({
             <label>
               <input
                 type="checkbox"
+                disabled={busy}
                 checked={selected.has(option.symptom_id)}
                 onChange={() => toggle(option.symptom_id)}
               />
@@ -249,6 +250,7 @@ function ScreenStep({
         </span>
         <textarea
           className="field-input field-textarea"
+          disabled={busy}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
@@ -260,11 +262,12 @@ function ScreenStep({
         </span>
       </label>
 
+      <ProcessingPanel busy={busy} />
       <div className="flow-actions">
         <button
           type="button"
           className="btn btn-primary"
-          disabled={busy}
+          disabled={busy} aria-busy={busy}
           onClick={() => onSubmit(Array.from(selected), note)}
         >
           Continue
@@ -320,6 +323,7 @@ function DescribeStep({
       <label className="field">
         <textarea
           className="field-input field-textarea"
+          disabled={busy}
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={5}
@@ -332,6 +336,7 @@ function DescribeStep({
         <span className="field-label">When did it start? (optional)</span>
         <input
           className="field-input"
+          disabled={busy}
           value={onset}
           onChange={(e) => setOnset(e.target.value)}
           placeholder="e.g. this morning, or about 3 days ago"
@@ -342,6 +347,7 @@ function DescribeStep({
         <span className="field-label">How long has it lasted? (optional)</span>
         <input
           className="field-input"
+          disabled={busy}
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
           placeholder="e.g. a few hours, or 2 days"
@@ -352,6 +358,7 @@ function DescribeStep({
         <span className="field-label">Is it changing? (optional)</span>
         <select
           className="field-input"
+          disabled={busy}
           value={severityTrend}
           onChange={(e) => setSeverityTrend(e.target.value as SeverityTrend | "")}
         >
@@ -362,11 +369,12 @@ function DescribeStep({
         </select>
       </label>
 
+      <ProcessingPanel busy={busy} />
       <div className="flow-actions">
         <button
           type="button"
           className="btn btn-primary"
-          disabled={busy}
+          disabled={busy} aria-busy={busy}
           onClick={() => onSubmit(text, episode)}
         >
           Continue
@@ -397,7 +405,8 @@ function ConversationStep({
         <h1 className="flow-heading">{prompt}</h1>
       </div>
 
-      <div className="chip-row">
+      <ProcessingPanel busy={busy} />
+      <div className="chip-row" aria-busy={busy}>
         <button
           type="button"
           className="chip"
@@ -430,6 +439,7 @@ function ConversationStep({
         </span>
         <textarea
           className="field-input field-textarea"
+          disabled={busy}
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           rows={2}
