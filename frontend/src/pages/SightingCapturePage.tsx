@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { LoadingStatus } from "../components/LoadingStatus";
+import { PhotoCapture } from "../components/PhotoCapture";
 import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 import { enqueueSighting, listQueuedSightings, removeQueuedSighting } from "../lib/offlineQueue";
@@ -24,7 +25,6 @@ export function SightingCapturePage() {
   const [previewReady, setPreviewReady] = useState(false);
   const [saveConsent, setSaveConsent] = useState(false);
   const [previewData, setPreviewData] = useState<{ dog_confidence?: number; location_label?: string | null; health_observation_summary?: string } | null>(null);
-  const [photoPreview, setPhotoPreview] = useState("");
 
   const invalidatePreview = () => {
     setPreviewReady(false);
@@ -83,10 +83,6 @@ export function SightingCapturePage() {
       window.removeEventListener("online", flushQueue);
     };
   }, []);
-
-  useEffect(() => () => {
-    if (photoPreview) URL.revokeObjectURL(photoPreview);
-  }, [photoPreview]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -157,11 +153,7 @@ export function SightingCapturePage() {
       <p className="capture-intro">Add one clear photo to create or update a shared care passport. The same photo can be searched again later; repeat checks are allowed.</p>
       <form onSubmit={submit} aria-label="Register a street-dog sighting">
         <div className="capture-photo-column">
-        <label className="capture-field" htmlFor="capture-photo"><span className="capture-field-title">Dog photo</span>
-          <span className="file-picker"><input id="capture-photo" type="file" disabled={saving} accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="capture-photo-help" onChange={e => { const next = e.target.files?.[0] ?? null; if (photoPreview) URL.revokeObjectURL(photoPreview); setPhotoPreview(next ? URL.createObjectURL(next) : ""); setFile(next); invalidatePreview(); setMessage(""); setSavedCode(""); setSavedDogId(""); setSuggestedDog(null); }} /><span className="file-picker-icon" aria-hidden="true">＋</span><strong>{file ? file.name : "Choose a clear dog photo"}</strong><span className="file-picker-action">{file ? "Choose another photo" : "Choose a photo"}</span></span>
-          <small id="capture-photo-help">Use a well-lit photo where the dog is visible. Original metadata is not retained.</small>
-        </label>
-        {photoPreview && <div className="registry-preview capture-photo-preview"><img src={photoPreview} alt="Photo to review before saving" /></div>}
+        <PhotoCapture id="capture-photo" file={file} disabled={saving} onChange={(next) => { setFile(next); invalidatePreview(); setMessage(""); setSavedCode(""); setSavedDogId(""); setSuggestedDog(null); }} alt="Photo to review before saving" help="Use a well-lit photo where the dog is visible. Original metadata is not retained." />
         </div>
         <div className="capture-details-column">
         <fieldset disabled={saving}><legend>Is this a new dog or one already registered?</legend><label><input type="radio" checked={workflow === "new"} onChange={() => { setWorkflow("new"); invalidatePreview(); }} /> <span><strong>New dog</strong><small>Create a new care passport</small></span></label><label><input type="radio" checked={workflow === "existing"} onChange={() => { setWorkflow("existing"); invalidatePreview(); }} /> <span><strong>Existing dog</strong><small>Add another sighting to its passport</small></span></label></fieldset>

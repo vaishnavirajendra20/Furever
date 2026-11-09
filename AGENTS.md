@@ -8,10 +8,11 @@ ignored. Pulling the repository does not download them.
 
 - Read `PROJECT_STATE.md` for the authoritative current part and completion ledger.
 - Read `PROJECT_PLAN.md` for acceptance criteria.
-- The active hackathon plan has 8 sequential parts. The new plan starts at Part 1 and the
-  current position is recorded in `PROJECT_STATE.md`. Existing code is baseline material
-  to audit, not automatic completion of the new plan. Use `docs/HACKATHON_RELEASE_SCOPE.md`
-  for the compact demo boundary; production external gates remain deferred.
+- The active plan has 10 sequential implementation parts. The current position is recorded
+  in `PROJECT_STATE.md`; `PROJECT_PLAN.md` is authoritative for acceptance criteria and
+  `docs/COLD_START_PLAN.md` is the cross-PC resume guide. Existing code is baseline material
+  to audit, not automatic completion of the new plan. The previous hackathon scope is
+  archival evidence; production external gates remain deferred.
 - The health predictor must abstain until an approved observation-only health manifest exists.
 - Never invent health metrics or convert disease labels into visible-sign labels.
 
@@ -26,7 +27,7 @@ commands. The important rule is:
 4. Commit only small reproducible metadata/manifests; never commit ignored archives, photos,
    private queues, or model weights.
 
-### Part 4 identity benchmarks
+### Existing identity benchmark handoff
 
 - DogFaceNet: obtain the Zenodo archive described in `docs/part4_provisional_benchmark.md`,
   then run `backend/scripts/prepare_dogfacenet_manifest.py`.
@@ -34,7 +35,7 @@ commands. The important rule is:
   `backend/scripts/prepare_sibetan_manifest.py`.
 - YT-BB-Dog is an optional scale source, not a required default download.
 
-### Part 5 breed data
+### Existing breed data handoff
 
 Run:
 
@@ -45,7 +46,7 @@ python backend/scripts/fetch_breed_dataset.py
 Then use the generated manifest/cache required by the Part 5 training scripts. The source
 images remain ignored.
 
-### Part 8 health data
+### Existing health data handoff
 
 The downloaded Mendeley archive, when present, lives under:
 `data/external/mendeley-5dbht54kw7/`. It contains 95 dog groups and 951 images, but its

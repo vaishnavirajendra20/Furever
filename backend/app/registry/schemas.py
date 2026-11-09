@@ -100,6 +100,23 @@ class RegistryDogRead(RegistryDogCreate):
     updated_at: datetime
 
 
+class RegistryNameProposalCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class RegistryNameCorrectionCreate(BaseModel):
+    proposed_name: str = Field(min_length=1, max_length=120)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+class RegistryFollowCreate(BaseModel):
+    notifications_enabled: bool = True
+
+
+class RegistryFollowUpdate(BaseModel):
+    notifications_enabled: bool
+
+
 class SightingCreate(BaseModel):
     observed_at: datetime
     location_label: str | None = Field(default=None, max_length=160)
@@ -193,6 +210,10 @@ __all__ = [
     "RegistryHealthObservationRead",
     "RegistryDogCreate",
     "RegistryDogRead",
+    "RegistryNameProposalCreate",
+    "RegistryNameCorrectionCreate",
+    "RegistryFollowCreate",
+    "RegistryFollowUpdate",
     "SightingCreate",
     "SightingRead",
     "RegistryPhotoRead",

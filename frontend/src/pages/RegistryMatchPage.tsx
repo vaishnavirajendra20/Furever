@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { LoadingStatus } from "../components/LoadingStatus";
+import { PhotoCapture } from "../components/PhotoCapture";
 import { ApiError, request } from "../lib/api";
 import { prepareForUpload } from "../lib/downscale";
 
@@ -20,18 +21,12 @@ type MatchResult = {
 };
 
 export function RegistryMatchPage() {
-  const [file, setFile] = useState<File>();
+  const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<MatchResult>();
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
-  const [preview, setPreview] = useState("");
-  const previewUrl = useRef("");
   const resultRef = useRef<HTMLElement>(null);
   const inFlight = useRef(false);
-
-  useEffect(() => () => {
-    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-  }, []);
 
   useEffect(() => {
     if (result) resultRef.current?.focus();
@@ -73,24 +68,12 @@ export function RegistryMatchPage() {
 
       <section className="registry-tool-card">
         <div className="registry-upload-grid">
-          <div className="registry-preview" aria-label={file ? "Selected dog photo" : "No photo selected"}>
-            {preview ? <img src={preview} alt="Selected dog" /> : <span aria-hidden="true">🐕</span>}
-          </div>
           <div className="registry-upload-copy">
-            <label className="registry-file-label" htmlFor="match-photo">
-              <span>Dog photo</span>
-              <input id="match-photo" type="file" disabled={searching} accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby="match-photo-help" onChange={e => {
-                const nextFile = e.target.files?.[0];
-                if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-                previewUrl.current = nextFile ? URL.createObjectURL(nextFile) : "";
-                setPreview(previewUrl.current);
+            <PhotoCapture id="match-photo" file={file} disabled={searching} onChange={(nextFile) => {
                 setFile(nextFile);
                 setResult(undefined);
                 setMessage("");
-              }} />
-              <strong>{file ? file.name : "Choose a photo"}</strong>
-            </label>
-            <p className="registry-help" id="match-photo-help">Use a well-lit photo where one dog fills most of the frame. People, scenery, or multiple prominent dogs are rejected instead of guessed.</p>
+              }} alt="Selected dog" help="Use a well-lit photo where one dog fills most of the frame. People, scenery, or multiple prominent dogs are rejected instead of guessed." />
             <LoadingStatus active={searching} title="Checking for a match" detail="Examining the photo against the shared registry." />
             <button className="registry-primary-button" type="button" onClick={search} disabled={searching} aria-busy={searching}>
               {searching ? "Checking the registry…" : "Identify dog"}

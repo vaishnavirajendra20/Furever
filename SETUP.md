@@ -5,8 +5,8 @@ the project.
 
 The inherited computer-vision application already has a full setup guide in `README.md`
 (requirements, local services, GPU baseline, and troubleshooting). This file extends it
-with configuration details and does not replace the active eight-part showcase plan. Read
-`PROJECT_PLAN.md` and `PROJECT_STATE.md` before making changes.
+with configuration details. Read `AGENTS.md`, `PROJECT_STATE.md`, `PROJECT_PLAN.md`, and
+`docs/COLD_START_PLAN.md` before making changes.
 
 ## 1. Prerequisites
 
@@ -44,6 +44,7 @@ Parts 2 and 3 add these settings — set them in `.env` for any non-development 
 | `documents_dir` | durable storage for preserved veterinary visit documents (Task 2.3) — never swept, unlike `uploads/`. |
 | `IVP_REGISTRY_MEDIA_DIR` | durable registry reference/evidence photos — keep this on persistent storage and separate from `IVP_DATA_DIR`. |
 | `IVP_REGISTRY_MEDIA_ORPHAN_TTL_SECONDS` | age before an unreferenced durable registry photo may be removed by the repair/cleanup command (default: 86400). |
+| `IVP_PRIVATE_PET_MEDIA_DIR` | durable private-pet photo root; keep it separate from public registry media and ephemeral uploads. |
 | `IVP_TRIAGE_LLM_MODEL` | `qwen2.5:3b-instruct-q4_K_M` — the optional local model used by the symptom conversation. |
 | `IVP_EMBEDDING_MODEL` | `nomic-embed-text` — semantic retrieval over the condition knowledge base. |
 | `breed_checkpoint_path` | `models/breed_classifier/convnext_tiny_finetuned.pt` — the trained classifier checkpoint. |

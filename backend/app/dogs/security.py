@@ -20,12 +20,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
+import time
 from uuid import UUID
 
 from app.config import get_settings
 
 _PBKDF2_ITERATIONS = 240_000
 _SALT_BYTES = 16
+_OWNER_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60
 
 
 def hash_password(password: str, *, salt: str | None = None) -> tuple[str, str]:
@@ -71,4 +73,32 @@ def verify_token(token: str) -> UUID | None:
         return None
 
 
-__all__ = ["hash_password", "issue_token", "verify_password", "verify_token"]
+def issue_owner_token(owner_id: UUID) -> str:
+    """Return a signed, seven-day owner token scoped to an owner account."""
+    payload = f"owner:{owner_id}:{int(time.time())}"
+    return f"{payload}.{_sign(payload)}"
+
+
+def verify_owner_token(token: str) -> UUID | None:
+    """Return the owner id if ``token`` is an owner-scoped token."""
+    try:
+        payload, signature = token.split(".", 1)
+    except ValueError:
+        return None
+    if not payload.startswith("owner:") or not hmac.compare_digest(_sign(payload), signature):
+        return None
+    try:
+        _, owner_text, issued_text = payload.split(":", 2)
+        if int(time.time()) - int(issued_text) > _OWNER_TOKEN_TTL_SECONDS:
+            return None
+        return UUID(owner_text)
+    except ValueError:
+        return None
+__all__ = [
+    "hash_password",
+    "issue_owner_token",
+    "issue_token",
+    "verify_owner_token",
+    "verify_password",
+    "verify_token",
+]

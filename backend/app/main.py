@@ -31,8 +31,10 @@ from app.api import (
     governance,
     health,
     integration,
+    lost_found,
     medications,
     moods,
+    owners,
     progress,
     registry,
     scans,
@@ -187,6 +189,8 @@ app.include_router(analysis.router)
 app.include_router(triage.router)
 app.include_router(vet.router)
 app.include_router(dogs.router)
+app.include_router(owners.router)
+app.include_router(lost_found.router)
 app.include_router(visits.router)
 app.include_router(medications.router)
 app.include_router(moods.router)

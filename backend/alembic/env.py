@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Importing the models package registers every table on Base.metadata.
 # Part 7 adds the breed feature database here.
 from app.assessments import models as assessment_models  # noqa: E402, F401
+from app.accounts import models as account_models  # noqa: E402, F401
 from app.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.dogs import models as dog_models  # noqa: E402, F401

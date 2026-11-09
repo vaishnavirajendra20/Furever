@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # analysis-session root. Deployments should point this at persistent storage.
     registry_media_dir: Path = REPO_ROOT / "registry_media"
     registry_media_orphan_ttl_seconds: int = 24 * 3600
+    private_pet_media_dir: Path = REPO_ROOT / "private_pet_media"
     # Durable storage for preserved veterinary documents (Task 2.3). Unlike data_dir, this
     # is never swept: a visit document is part of the dog's medical record.
     documents_dir: Path = REPO_ROOT / "documents"

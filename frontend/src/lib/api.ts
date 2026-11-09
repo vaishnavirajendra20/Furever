@@ -352,6 +352,13 @@ export const api = {
   registryCareSummary: (dogId: string) =>
     request<RegistryCareSummary>(`/registry/dogs/${dogId}/care-summary`),
 
+  followRegistryDog: (dogId: string, notificationsEnabled = true) =>
+    request<{ tracking_token: string; public_code: string; notifications_enabled: boolean }>(`/registry/dogs/${dogId}/follow`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notifications_enabled: notificationsEnabled }),
+    }),
+
   reviewRegistryHealthObservation: (
     observationId: string,
     action: "confirm" | "dispute" | "resolve" | "escalate_vet" | "escalate_rescue",

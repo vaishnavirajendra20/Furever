@@ -23,6 +23,8 @@ export function RegistryProfilePage() {
   const [message, setMessage] = useState("");
   const [reviewing, setReviewing] = useState("");
   const [timelineFilter, setTimelineFilter] = useState<"all" | "community" | "ai" | "veterinary">("all");
+  const [following, setFollowing] = useState(() => Boolean(dogId && localStorage.getItem(`furever-follow-${dogId}`)));
+  const [followBusy, setFollowBusy] = useState(false);
 
   useEffect(() => {
     if (!dogId) return;
@@ -76,6 +78,22 @@ export function RegistryProfilePage() {
     }
   };
 
+  const followDog = async () => {
+    if (!dogId || following) return;
+    setFollowBusy(true);
+    setMessage("");
+    try {
+      const result = await api.followRegistryDog(dogId);
+      localStorage.setItem(`furever-follow-${dogId}`, result.tracking_token);
+      setFollowing(true);
+      setMessage("You are now following this street dog. Keep the tracking link on this device to manage it later.");
+    } catch (error: unknown) {
+      setMessage(error instanceof ApiError ? error.message : "This street dog could not be followed right now.");
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
   return (
     <div className="registry-page">
       <Link className="registry-back" to="/registry">← Back to registry</Link>
@@ -88,6 +106,7 @@ export function RegistryProfilePage() {
         <div className="registry-profile-actions">
           <Link className="registry-primary-link" to={`/registry/dogs/${dog.id}/chat`}>Ask the care assistant</Link>
           <Link className="registry-secondary-link" to={`/report?workflow=existing&code=${dog.public_code}`}>Add sighting</Link>
+          <button className="registry-secondary-link" type="button" disabled={following || followBusy} onClick={() => void followDog()}>{followBusy ? "Following…" : following ? "Following this dog" : "Follow this dog"}</button>
         </div>
       </header>
       {careSummary && <CareEscalationPanel summary={careSummary} dogId={dog.id} />}

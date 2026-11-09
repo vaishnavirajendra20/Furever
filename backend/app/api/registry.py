@@ -7,7 +7,7 @@ import io
 import json
 import secrets
 from collections.abc import Sequence
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Any
 from uuid import UUID
 
@@ -15,7 +15,7 @@ from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadF
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 
-from app.api.dogs import get_current_dog
+from app.api.dogs import get_current_dog, get_optional_current_dog
 from app.assessments.models import Assessment
 from app.config import get_settings
 from app.db.base import SessionLocal
@@ -24,6 +24,7 @@ from app.imaging.normalize import normalise
 from app.imaging.validation import UploadRejected, validate_upload
 from app.medications.models import Medication
 from app.registry.escalation import build_care_summary, escalation_policy
+from app.registry.governance import append_audit_event
 from app.registry.matching import (
     ENCODER_VERSION,
     MATCH_MARGIN,
@@ -37,13 +38,16 @@ from app.registry.matching import (
 )
 from app.registry.models import (
     CareEvent,
+    Contributor,
     DogAlias,
     DogPhoto,
     MatchDecision,
     RegistryAssistantCheck,
     RegistryDog,
     RegistryDogLegacyLink,
+    RegistryFollowerSubscription,
     RegistryHealthObservation,
+    RegistryNameCorrectionRequest,
     Sighting,
 )
 from app.registry.repository import (
@@ -62,8 +66,12 @@ from app.registry.schemas import (
     HealthObservationReviewCreate,
     MatchDecisionCreate,
     MergeCreate,
+    RegistryFollowCreate,
+    RegistryFollowUpdate,
     RegistryHealthObservationBatchCreate,
     RegistryHealthObservationCreate,
+    RegistryNameCorrectionCreate,
+    RegistryNameProposalCreate,
     SplitCreate,
 )
 from app.registry.storage import RegistryMediaError, RegistryMediaStore
@@ -75,6 +83,24 @@ registry_media_store = RegistryMediaStore()
 
 def _problem(code: str, message: str, code_status: int = 422) -> HTTPException:
     return HTTPException(code_status, detail={"code": code, "message": message})
+
+
+def _follow_hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _contributor_for_legacy_dog(db, reviewer: Dog) -> Contributor:
+    contributor = db.get(Contributor, reviewer.id)
+    if contributor is None:
+        contributor = Contributor(
+            id=reviewer.id,
+            display_name=reviewer.name,
+            role="contributor",
+            created_at=datetime.now(UTC),
+        )
+        db.add(contributor)
+        db.flush()
+    return contributor
 
 
 def _public_code(db) -> str:
@@ -427,6 +453,179 @@ async def registry_profile(dog_id: UUID) -> dict:
                 for item in medications
             ],
         }
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/follow", status_code=status.HTTP_201_CREATED)
+async def follow_registry_dog(
+    dog_id: UUID,
+    payload: RegistryFollowCreate,
+) -> dict:
+    """Create a passwordless, revocable tracking link for a shared street dog."""
+    token = secrets.token_urlsafe(32)
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None or dog.status == "merged":
+            raise _problem("dog_not_found", "That registry dog could not be followed.", 404)
+        row = RegistryFollowerSubscription(
+            dog_id=dog.id,
+            token_hash=_follow_hash(token),
+            notifications_enabled=payload.notifications_enabled,
+            created_at=datetime.now(UTC),
+        )
+        db.add(row)
+        db.commit()
+        return {
+            "subscription_id": str(row.id),
+            "dog_id": str(dog.id),
+            "public_code": dog.public_code,
+            "tracking_token": token,
+            "notifications_enabled": row.notifications_enabled,
+            "message": "Save this tracking link. The token is shown only once and can be revoked later.",
+        }
+    finally:
+        db.close()
+
+
+def _follow_subscription(db, token: str) -> tuple[RegistryFollowerSubscription, RegistryDog]:
+    row = db.scalar(
+        select(RegistryFollowerSubscription).where(
+            RegistryFollowerSubscription.token_hash == _follow_hash(token),
+            RegistryFollowerSubscription.revoked_at.is_(None),
+        )
+    )
+    dog = db.get(RegistryDog, row.dog_id) if row else None
+    if row is None or dog is None or dog.status == "merged":
+        raise _problem("tracking_link_invalid", "That tracking link is invalid or has been revoked.", 404)
+    row.last_used_at = datetime.now(UTC)
+    return row, dog
+
+
+@router.get("/follows/{tracking_token}")
+async def get_follow_subscription(tracking_token: str) -> dict:
+    db = SessionLocal()
+    try:
+        row, dog = _follow_subscription(db, tracking_token)
+        db.commit()
+        return {
+            "dog_id": str(dog.id),
+            "public_code": dog.public_code,
+            "display_name": dog.display_name,
+            "notifications_enabled": row.notifications_enabled,
+            "revoked": False,
+        }
+    finally:
+        db.close()
+
+
+@router.patch("/follows/{tracking_token}")
+async def update_follow_subscription(tracking_token: str, payload: RegistryFollowUpdate) -> dict:
+    db = SessionLocal()
+    try:
+        row, dog = _follow_subscription(db, tracking_token)
+        row.notifications_enabled = payload.notifications_enabled
+        db.commit()
+        return {"dog_id": str(dog.id), "notifications_enabled": row.notifications_enabled}
+    finally:
+        db.close()
+
+
+@router.delete("/follows/{tracking_token}")
+async def revoke_follow_subscription(tracking_token: str) -> dict:
+    db = SessionLocal()
+    try:
+        row, _ = _follow_subscription(db, tracking_token)
+        row.revoked_at = datetime.now(UTC)
+        db.commit()
+        return {"revoked": True, "message": "This street-dog tracking link has been revoked."}
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/name", status_code=status.HTTP_201_CREATED)
+async def claim_registry_dog_name(
+    dog_id: UUID,
+    payload: RegistryNameProposalCreate,
+    reviewer: Dog = Depends(get_current_dog),
+) -> dict:
+    """Let the first authenticated contributor claim a canonical shared-dog name."""
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None:
+            raise _problem("dog_not_found", "That registry dog could not be found.", 404)
+        name = payload.name.strip()
+        if dog.name_locked or dog.display_name:
+            raise _problem(
+                "name_already_claimed",
+                "This street dog already has a canonical name. You can request a correction or add an alias.",
+                409,
+            )
+        contributor = _contributor_for_legacy_dog(db, reviewer)
+        dog.display_name = name
+        dog.name_locked = True
+        dog.name_claimed_by_contributor_id = contributor.id
+        dog.name_claimed_at = datetime.now(UTC)
+        append_audit_event(
+            db,
+            actor_id=str(contributor.id),
+            actor_role="contributor",
+            action="registry_name_claimed",
+            subject_type="registry_dog",
+            subject_id=str(dog.id),
+            event_data={"name": name, "first_verified_contributor": True},
+        )
+        db.commit()
+        return {"dog_id": str(dog.id), "display_name": dog.display_name, "name_locked": True}
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/aliases", status_code=status.HTTP_201_CREATED)
+async def add_registry_dog_alias(dog_id: UUID, payload: RegistryNameProposalCreate) -> dict:
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None:
+            raise _problem("dog_not_found", "That registry dog could not be found.", 404)
+        alias = DogAlias(dog_id=dog.id, alias=payload.name.strip(), created_at=datetime.now(UTC))
+        db.add(alias)
+        try:
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            raise _problem("alias_already_exists", "That alias is already recorded for this dog.", 409) from exc
+        return {"alias_id": str(alias.id), "alias": alias.alias, "dog_id": str(dog.id)}
+    finally:
+        db.close()
+
+
+@router.post("/dogs/{dog_id}/name-corrections", status_code=status.HTTP_201_CREATED)
+async def request_registry_name_correction(
+    dog_id: UUID,
+    payload: RegistryNameCorrectionCreate,
+    reviewer: Dog | None = Depends(get_optional_current_dog),
+) -> dict:
+    db = SessionLocal()
+    try:
+        dog = db.get(RegistryDog, dog_id)
+        if dog is None:
+            raise _problem("dog_not_found", "That registry dog could not be found.", 404)
+        requester_id = None
+        if reviewer is not None:
+            requester_id = _contributor_for_legacy_dog(db, reviewer).id
+        request_row = RegistryNameCorrectionRequest(
+            dog_id=dog.id,
+            proposed_name=payload.proposed_name.strip(),
+            reason=payload.reason.strip(),
+            requester_id=requester_id,
+            created_at=datetime.now(UTC),
+        )
+        db.add(request_row)
+        db.commit()
+        return {"request_id": str(request_row.id), "status": request_row.status, "message": "Correction request queued for review."}
     finally:
         db.close()
 

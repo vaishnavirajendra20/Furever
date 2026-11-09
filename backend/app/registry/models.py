@@ -50,6 +50,11 @@ class RegistryDog(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    name_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    name_claimed_by_contributor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("contributors.id"), nullable=True, index=True
+    )
+    name_claimed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     __table_args__ = (UniqueConstraint("public_code"),)
 
 
@@ -86,6 +91,30 @@ class DogAlias(Base):
     __table_args__ = (
         UniqueConstraint("dog_id", "alias", "neighborhood", name="uq_dog_alias_neighborhood"),
     )
+
+
+class RegistryFollowerSubscription(Base):
+    __tablename__ = "registry_follower_subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    token_hash: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
+    notifications_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class RegistryNameCorrectionRequest(Base):
+    __tablename__ = "registry_name_correction_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("registry_dogs.id"), nullable=False, index=True)
+    proposed_name: Mapped[str] = mapped_column(String, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="queued")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
 class Sighting(Base):
@@ -259,6 +288,47 @@ class RegistryAuditEvent(Base):
     digest: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     __table_args__ = (Index("ix_registry_audit_events_subject", "subject_type", "subject_id"),)
+
+
+class FoundDogReport(Base):
+    __tablename__ = "found_dog_reports"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    public_code: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    location_label: Mapped[str | None] = mapped_column(String, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    contact_preference: Mapped[str] = mapped_column(String, nullable=False, default="platform_relay")
+    status: Mapped[str] = mapped_column(String, nullable=False, default="open")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class FoundDogPhoto(Base):
+    __tablename__ = "found_dog_photos"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("found_dog_reports.id"), nullable=False, index=True)
+    storage_key: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    sha256: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class LostFoundMatchCandidate(Base):
+    __tablename__ = "lost_found_match_candidates"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("found_dog_reports.id"), nullable=False, index=True)
+    lost_case_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lost_dog_cases.id"), nullable=False, index=True)
+    state: Mapped[str] = mapped_column(String, nullable=False)
+    score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    review_status: Mapped[str] = mapped_column(String, nullable=False, default="awaiting_review")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class LostFoundNotification(Base):
+    __tablename__ = "lost_found_notifications"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    lost_case_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lost_dog_cases.id"), nullable=False, index=True)
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("found_dog_reports.id"), nullable=False, index=True)
+    state: Mapped[str] = mapped_column(String, nullable=False, default="queued")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
 class MatchDecision(Base):

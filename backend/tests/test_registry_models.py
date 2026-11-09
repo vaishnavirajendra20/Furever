@@ -17,6 +17,8 @@ from app.registry.models import (
     DogPhoto,
     MatchAuditEvent,
     RegistryDog,
+    RegistryFollowerSubscription,
+    RegistryNameCorrectionRequest,
     Sighting,
 )
 from app.registry.repository import (
@@ -39,6 +41,34 @@ def test_registry_dog_exists_without_contributor() -> None:
         session.commit()
         assert session.get(RegistryDog, dog.id) is not None
         assert session.query(Contributor).count() == 0
+    engine.dispose()
+
+
+def test_registry_follow_and_name_correction_records_are_separate_from_ownership() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    now = datetime.now(UTC)
+    with Session(engine) as session:
+        dog = RegistryDog(public_code="FUR-FOLLOW-001", created_at=now, updated_at=now)
+        session.add(dog)
+        session.flush()
+        follow = RegistryFollowerSubscription(
+            dog_id=dog.id,
+            token_hash="token-hash",
+            notifications_enabled=True,
+            created_at=now,
+        )
+        correction = RegistryNameCorrectionRequest(
+            dog_id=dog.id,
+            proposed_name="Correction",
+            reason="The current alias is offensive.",
+            created_at=now,
+        )
+        session.add_all([follow, correction])
+        session.commit()
+        assert follow.dog_id == dog.id
+        assert correction.status == "queued"
+        assert dog.name_locked is False
     engine.dispose()
 def test_sighting_requires_registry_dog_and_records_provenance() -> None:
     engine = create_engine("sqlite:///:memory:")

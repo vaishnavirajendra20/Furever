@@ -6,23 +6,146 @@ Commit or push only when the user explicitly authorizes it.
 
 ## Current position
 
-- **Active plan:** `PROJECT_PLAN.md` (8 parts, hackathon showcase scope)
-- **Current part:** Part 8 — Final showcase rehearsal and handoff
-- **Status:** Parts 1–7 are complete for the new 8-part showcase plan. All repository-side
-  Part 8 work that can be completed here is complete: route smoke evidence, handoff review,
-  deterministic verification, secret/artifact scan, and checklist synchronization. The final
-  photo-upload walkthrough remains fixture-dependent because this checkout contains
-  metadata-only demo profiles and no approved local dog-photo fixture. The health predictor
-  remains safely abstaining; field-performance and professional-review claims are explicitly
-  out of hackathon scope.
-- **Last completed part:** Part 7 — Automated verification and bug gate
-- **Next action:** on the target PC, supply an approved synthetic dog-photo fixture and run
-  the timed photo flow; then make the working-tree review and commit/push decision explicit.
-  Do not commit unless explicitly requested by the user.
+- **Active plan:** `PROJECT_PLAN.md` (10-part private pets and community registry implementation)
+- **Current part:** Part 8 — Context-aware AI assistant and observation-only health safety
+- **Status:** Parts 1–7 are complete at the documented local-prototype boundary. Found reports
+  now support direct capture, approximate location, explicit abstention, reviewable candidates,
+  and in-app owner notifications without private contact disclosure. Lost-dog
+  cases now support selective public fields, safe relay-only contact, lifecycle states, expiry,
+  duplicate prevention, and recovery without changing registry identities. Private
+  passports now have owner-controlled photos, care events, veterinary/medication/AI timeline
+  labels, reminders, and explicit private sharing state. The shared
+  registry now supports passwordless revocable follower tokens, notification preferences,
+  local follow UI, first verified-contributor canonical naming, aliases, correction requests,
+  and audit records without turning a street dog into private property. The health predictor
+  remains safely abstaining.
+- **Last completed part:** Part 7 — Found reports, advisory matching, and notifications
+- **Next action:** integrate the AI assistant across private, public, and lost/found contexts
+  while preserving observation-only health safety. Do not commit or push unless explicitly
+  requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
-- **Last updated:** 2026-11-07
+- **Last updated:** 2026-11-10
+
+### Part 5 implementation — 2026-11-10
+
+- Added migration `c1d2e3f4a5b6` with explicit `PrivateDog.sharing_mode`, private care events,
+  and private reminders.
+- Added the authenticated private passport endpoint and UI. Its timeline combines only
+  owner-authorized legacy veterinary, medication, and AI-assessment metadata with new private
+  care events; every entry carries source, verification, and visibility labels.
+- Public registry routes continue to read only shared `RegistryDog` data. Private photo URLs and
+  private records remain owner/member authorized, and the passport explicitly states it is not
+  public.
+- Verification: focused backend tests **16 passed**, Ruff clean, frontend typecheck/lint/build
+  passed, clean migration upgrade to head and downgrade to `b1c2d3e4f5a6` passed, and
+  `git diff --check` passed.
+
+### Part 7 implementation — 2026-11-10
+
+- Added migration `f8a9b0c1d2e3` for public found reports, evidence photos, match candidates,
+  and safe in-app owner notifications.
+- Added `/found-reports` with camera/file-compatible multipart intake, approximate location,
+  notes, relay-only contact preference, public report/photo retrieval, and no owner contact
+  disclosure.
+- Matching is intentionally conservative: an exact match to a selected, metadata-clean lost
+  alert reference can create a `possible_match`; overlapping candidates become
+  `needs_confirmation`; all other reports remain `insufficient_evidence` and do not notify
+  owners. No automatic ownership, recovery, or registry merge occurs.
+- Added the public Found Dog Report page and owner notification endpoint. Existing public
+  registry sightings remain separate and are not auto-linked.
+- Verification: focused backend tests **16 passed**, Ruff clean, frontend typecheck/lint/build
+  passed, migration rehearsal passed, and `git diff --check` passed.
+
+### Part 6 implementation — 2026-11-10
+
+- Added migration `e7f8a9b0c1d2` with private-dog lost cases and append-only lifecycle audit
+  records. Cases are linked only to `PrivateDog`, never to `RegistryDog`.
+- Added owner-controlled create/list/update endpoints with active/paused/closed/recovered
+  states, future expiry validation, duplicate open-case prevention, and owner-only publishing.
+- Added selective public alert reads containing only public markings, a general area, selected
+  photo IDs, expiry/status, and a relay-only contact method. Medical records, exact locations,
+  account identifiers, and private notes are not returned.
+- Added public alert/photo routes that hide closed, recovered, and expired cases, plus a private
+  profile UI for publishing, pausing, and recovering an alert.
+- Verification: focused backend tests **16 passed**, Ruff clean, frontend typecheck/lint/build
+  passed, migration rehearsal passed, and `git diff --check` passed.
+
+### Ten-part plan reset — 2026-11-10
+
+- Replaced the eight-part showcase checklist with the ten-part private pets/community
+  implementation plan in `PROJECT_PLAN.md`.
+- Added `docs/COLD_START_PLAN.md` so another PC or AI can resume from repository documents
+  without chat history.
+- The plan explicitly separates `OwnerAccount → PrivateDog` from shared `RegistryDog`, keeps
+  street-dog reporting available without private login, and treats lost/found similarity as
+  advisory pending human confirmation.
+- No application code, database schema, migration, or model behavior was changed in this
+  planning update. No feature is claimed complete.
+
+### Part 1 implementation start — 2026-11-10
+
+- Added the first identity-foundation slice: `owner_accounts` and `private_dogs` ORM models,
+  model registration, and migration `a7b8c9d0e1f2`.
+- The migration backfills one owner account and one private dog profile for each legacy
+  `dogs` row by copying only the existing password hash/salt and preserving a unique
+  `legacy_dog_id` bridge. Existing login and registry routes are intentionally unchanged
+  until the migration contract is tested further.
+- Added foundation tests proving one private dog belongs to one owner and one owner can have
+  multiple private dogs. Focused tests passed: **2 passed**; targeted Ruff/mypy passed after
+  import formatting; clean upgrade/downgrade rehearsal passed on an empty temporary SQLite
+  database, and seeded backfill was exercised during the migration rehearsal.
+- Completed the Part 1 inventory and contract in `docs/IDENTITY_MIGRATION_CONTRACT.md`,
+  including route ownership, all current private-record consumers, generated-contract
+  boundary, migration order, and rollback rules. Part 1 is complete; Part 2 is next.
+
+### Part 2 implementation — 2026-11-10
+
+- Added owner registration/login with seven-day HMAC-signed owner tokens and a local
+  client-logout boundary. Added owner-scoped My Dogs CRUD, archive behavior, profile route,
+  profile switching, and private-dog API contracts.
+- Added explicit `private_dog_members` caregiver access. Owners can share a private profile
+  by caregiver login and role without sharing a password; members cannot archive the owner’s
+  profile.
+- Extended legacy private-record authentication to accept an owner token plus an explicit
+  `X-Private-Dog-ID`, resolving only through an owner/member-authorized legacy bridge. Public
+  street-registry routes remain separate and unchanged.
+- Verification: foundation/identity tests — **4 passed**; targeted Ruff, mypy, frontend
+  typecheck/lint/build, and `git diff --check` passed. Full FastAPI async endpoint driving
+  reproduced the managed Windows harness hang before assertions and is not claimed as a pass.
+- Part 2 is complete at the local-prototype boundary. Production server-side token
+  revocation, password-reset delivery, and external identity-provider integration remain
+  explicitly deferred.
+
+### Part 3 implementation — 2026-11-10
+
+- Extracted `frontend/src/components/PhotoCapture.tsx`, a shared camera/file chooser with
+  preview, retake, accessible help text, and `capture="environment"` behavior. Street-dog
+  reporting and registry matching now use it; private dog profiles use it for photo intake.
+- Added `PrivateDogPhoto`, `PrivatePetMediaStore`, privacy-clean PNG rewriting, atomic writes,
+  private photo upload/serve routes, and `IVP_PRIVATE_PET_MEDIA_DIR`, keeping private media
+  separate from public registry media and ephemeral uploads.
+- Added metadata-clean storage coverage. Verification: identity/media tests — **5 passed**;
+  targeted Ruff/mypy, frontend typecheck/lint/build, clean Alembic upgrade/downgrade, and
+  `git diff --check` passed.
+- Part 3 is complete. Lost-alert and found-report pages are future consumers of the shared
+  capture component; they must not add separate camera or metadata-cleaning implementations.
+
+### Part 4 implementation — 2026-11-10
+
+- Added registry follower subscriptions with hashed, one-time-return tracking tokens,
+  notification preferences, last-used timestamps, and revocation endpoints. Added a public
+  profile follow action that stores the token locally for the user without requiring a
+  private pet account.
+- Added first-finder naming governance: the first authenticated contributor can claim a
+  canonical name once; later users can add aliases or submit correction requests, and the
+  claim is recorded in the append-only governance audit chain.
+- Added migration `b1c2d3e4f5a6` and registry model coverage. Verification: registry model
+  tests — **11 passed**; targeted Ruff, frontend typecheck/lint/build, migration upgrade/
+  downgrade, and `git diff --check` passed.
+- Part 4 is complete. Passwordless notification delivery beyond the local tracking token is
+  a future external-service/production deployment concern, not an invented local capability.
 
 ### Loading experience — 2026-11-07
 
@@ -58,34 +181,38 @@ Commit or push only when the user explicitly authorizes it.
 - Focused identification-response and benchmark tests: **10 passed** outside the restricted
   Windows socket sandbox; targeted Ruff and `git diff --check` passed. No commit or push.
 
-### Active 8-part checklist status — new plan
+### Active ten-part checklist status — planning baseline
 
 | Part | Focus | Status | Remaining action |
 |---:|---|---|---|
-| 1 | Environment and synthetic demo foundation | **Complete** | Verified setup, synthetic source, and Git data boundary |
-| 2 | Capture, preview, privacy, duplicate-safe registration | **Complete** | Verified preview/confirm, privacy cleaning, duplicates, and follow-up path |
-| 3 | Identity matching and safe decisions | **Complete** | Verified advisory thresholds, abstention, human decision, and audit paths |
-| 4 | Passport, timeline, provenance, follow-up history | **Complete** | Verified durable media, timeline, provenance, comparison, and location privacy |
-| 5 | Observation-only health language and escalation | **Complete** | Verified observation-only wording and deterministic escalation |
-| 6 | Showcase UX and accessibility basics | **Complete** | Verified routes, states, focus/labels, redirects, and responsive CSS |
-| 7 | Automated verification and bug gate | **Complete** | Protected/focused tests, quality, schema, lint, types, build, and rehearsal passed |
-| 8 | Final showcase rehearsal and handoff | **Complete with presenter gate** | Local route smoke passed; approved photo fixtures still required for the timed upload flow |
+| 1 | Cold start, architecture, safe identity migration | **Complete** | Contract, route/record inventory, owner/private-dog bridge, migration rehearsal, and focused tests passed |
+| 2 | Owner accounts and My Dogs | **Complete** | Owner auth, multiple profiles, archive/switch, caregiver access, token expiry, and legacy-record isolation |
+| 3 | Unified camera capture and privacy-safe intake | **Complete** | Shared capture component, direct camera/file preview, metadata-clean private storage, and validation passed |
+| 4 | Community tracking and street-dog naming | **Complete** | Revocable passwordless followers, notification preferences, naming lock, aliases, corrections, and audit trail |
+| 5 | Private/public passports and context-safe history | **Planned** | Separate private pet history from shared registry evidence |
+| 6 | Lost-dog alerts and owner controls | **Planned** | Add limited public alerts without exposing private records |
+| 7 | Found reports, advisory matching, notifications | **Planned** | Add human-reviewed possible matches and safe contact flow |
+| 8 | Context-aware assistant and health safety | **Planned** | Bind assistant to selected private/public context without weakening safety |
+| 9 | Integrated UX, permissions, accessibility | **Planned** | Add route guards, profile switching, visibility, and recovery states |
+| 10 | Verification, rehearsal, cross-PC handoff | **Planned** | Run migration/tests/demo gates and synchronize final handoff evidence |
 
-The old 24-part table and detailed records below are archival evidence only. New work must
-start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
+The previous eight-part table and old detailed records below are archival baseline evidence
+only. New work must start at Part 1 and follow the ten parts in `PROJECT_PLAN.md` in order.
 
-### New-plan reset — 2026-11-04
+### Previous eight-part plan reset — 2026-11-04 (archived)
 
 - The prior implementation remains available as a baseline and is not being discarded.
-- Completion status has been reset for the new sequential eight-part plan so each part is
-  explicitly audited, verified, and recorded before the showcase claim.
+- Completion status was reset for the previous sequential eight-part plan so each part was
+  explicitly audited, verified, and recorded before the showcase claim. That plan is now
+  archived by the ten-part implementation roadmap above.
 
 ### New-plan Parts 1–4 completion — 2026-11-04
 
 - Part 1: verified the repository handoff, Python virtual environment, frontend dependencies,
   synthetic profile source, setup/dev/check commands, and ignored data/model boundary. Updated
-  the README, setup guide, and agent handoff so a fresh teammate sees the new eight-part plan
-  instead of the archived roadmap.
+  the README, setup guide, and agent handoff so a fresh teammate saw the then-active
+  eight-part plan instead of the older archived roadmap. This entry is historical; the
+  ten-part plan at the top is now authoritative.
 - Part 2: audited the capture flow and backend registration endpoint. Validation, normalized
   metadata-free canonical storage, preview-before-save, explicit confirmation, actionable
   rejection states, exact canonical duplicate detection (including altered EXIF), and the
@@ -229,7 +356,7 @@ start at Part 1 and follow the eight parts in `PROJECT_PLAN.md` in order.
 
 ### Original-scope re-audit — 2026-11-04
 
-- Compared the active eight-part plan with the original 24-part deliverables, acceptance
+- Compared the former eight-part plan with the original 24-part deliverables, acceptance
   criteria, and verification requirements. No missing core feature or safety boundary was
   found in the repository.
 - Re-ran the relevant deterministic checks: **25 focused tests**, **126 protected tests**,

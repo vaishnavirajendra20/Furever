@@ -1,191 +1,276 @@
-# Furever — 8-part hackathon showcase plan
+# Furever — 10-part private pets and community registry implementation plan
 
-This is the new sequential build plan for the hackathon. Work starts at Part 1 and proceeds
-through Part 8; completing Part 8 produces the final showcase app. Existing code from the
-previous roadmap is baseline material to audit and reuse, not automatic completion of this
-new plan. Read it together with `PROJECT_STATE.md`. The old 24-part roadmap is archival only.
+This is the authoritative forward implementation plan. It replaces the previous eight-part
+hackathon showcase checklist. Existing code is baseline material to audit and migrate;
+existing behavior is not complete for this plan until its acceptance criteria and tests pass.
+
+Read this with `AGENTS.md`, `PROJECT_STATE.md`, and `docs/COLD_START_PLAN.md`. The cold-start
+document is written for a new AI or teammate on another PC and does not rely on chat history.
 
 ## Product promise
 
-Furever turns a street-dog photo into a shared, reviewable care passport. A person can find
-or register a dog, see its history and provenance, record cautious visible observations, and
-get a safe next action. Identity matching is advisory. Health output is observation-only.
-The assistant never diagnoses, prescribes, gives dosage instructions, or receives raw images.
+Furever has two related but separate experiences:
 
-## Non-negotiable safety rules
+1. The Community Registry lets people find, report, follow, and care for shared street-dog
+   identities without requiring a private pet profile.
+2. My Dogs lets an authenticated owner manage multiple separate private pet profiles,
+   including care history, the observation-only assistant, and lost-dog alerts.
 
-- Never send image bytes, image paths, source URLs, or base64 to the LLM.
-- Never convert disease labels into visible-sign labels or claim an unmeasured health metric.
-- Use “visible observation,” “possible concern,” and “uncertain” language; never present a
-  diagnosis as fact.
-- Never prescribe medication or dosage.
-- Deterministic red flags cannot be downgraded by model output.
-- Identity matching remains advisory until human confirmation; false/uncertain matches abstain.
-- “New dog,” “not a dog,” and “not enough evidence” are valid safe outcomes.
-- Precise location is opt-in and public location is approximate.
-- Use only synthetic/demo data for the hackathon presentation.
+Lost & Found is a controlled bridge between these experiences. Visual similarity is advisory;
+it never transfers ownership or publishes private data automatically.
 
-## Active final-showcase checklist
+## Non-negotiable boundaries
 
-Every part below is a sequential gate. Do not move to the next part until the current part's
-implementation, acceptance criteria, and verification are complete. Part 8 is the final
-handoff after Parts 1–7 are complete.
+- A street dog is a shared registry identity, not owned by the first finder.
+- The first verified contributor may propose the canonical street-dog name; later users may
+  add aliases or corrections but cannot freely rename the dog.
+- Street-dog reporting, searching, and basic tracking remain possible without a private owner
+  account.
+- Passwordless street-dog tracking uses revocable secure links or one-time verification; it
+  must not create unrestricted anonymous editing accounts.
+- A private owner account can manage many private dog profiles. The password belongs to the
+  owner account, never to an individual dog.
+- Private dog records, medical details, assistant history, and contact information are private
+  by default and are never copied into the public registry automatically.
+- Lost/found similarity produces a possible match only. Owner or trusted reviewer confirmation
+  is required before contact, recovery, or any profile link.
+- Precise location is opt-in for private workflows and remains approximate/public-safe in the
+  community registry and lost-dog alerts.
+- The assistant receives structured observations and approved record text only. It never
+  receives image bytes, image paths, source URLs, or base64.
+- Health output uses visible observation, possible concern, uncertainty, and escalation
+  language. It never diagnoses, prescribes, gives dosage instructions, or downgrades a
+  deterministic red flag.
+- The health predictor abstains until an approved observation-only manifest and checkpoint
+  exist. Disease labels must never be converted into visible-sign labels.
+- Use synthetic/demo data for the hackathon. Never commit private photos, credentials,
+  archives, queues, runtime databases, or model weights.
 
-### Part 1 — Environment and synthetic demo foundation
+## Domain and identity model
 
-Goal: another AI or teammate can pull the repository and understand exactly how to run the
-demo without private data or ignored model/data binaries.
+```text
+OwnerAccount (password/authentication)
+├── PrivateDog: Bruno
+│   ├── private photos, records, assistant history, reminders
+│   └── lost-dog cases
+├── PrivateDog: Luna
+└── PrivateDog: Max
 
-- [x] Read `AGENTS.md`, `PROJECT_PLAN.md`, and `PROJECT_STATE.md`.
-- [x] Confirm the repository, backend virtual environment, frontend dependencies, and
-      synthetic profile file are present.
-- [x] Keep large archives, photos, queues, and model weights out of Git.
-- [x] Keep `evaluation/part17_demo_profiles.json` as the demo data source.
+RegistryDog (shared public/community identity)
+├── sightings, reference photos, aliases, observations, care events
+├── naming claim and audit history
+└── passwordless followers / contributor subscriptions
 
-Acceptance: a fresh teammate knows what is safe to show and which commands verify the repo.
+LostDogCase (private owner-owned case)
+└── FoundReport → advisory candidates → human confirmation → notification
+```
 
-### Part 2 — Capture, preview, privacy, and duplicate-safe registration
+The current legacy `dogs` table is one dog per login. Part 1 must design a safe migration to
+`owner_accounts` plus `private_dogs`, preserving all existing dog-scoped records by assigning
+each legacy dog to an owner account with one private dog profile. Do not silently mix legacy
+private records with `registry_dogs`.
 
-Goal: a presenter can upload one dog photo and show exactly what will be saved before saving.
+## Sequential implementation parts
 
-- [x] Photo validation, normalization, downscaling, and metadata-free storage work.
-- [x] Preview shows the selected photo, dog-detection confidence, location choice, and the
-      observation-only health boundary.
-- [x] Final save requires explicit confirmation.
-- [x] Exact canonical duplicates, including altered-EXIF repeats, cannot create a new passport.
-- [x] An explicitly selected existing dog can receive the same photo as a follow-up sighting.
-- [x] Errors are actionable: retry, choose another photo, or use an existing passport.
+Every part is a gate. Do not mark a part complete because routes or tables exist; verify the
+acceptance criteria, focused tests, migration behavior, and documentation.
 
-Acceptance: the demo can show preview → confirm → passport, and repeat-photo safety.
+### Part 1 — Cold start, architecture, and safe identity migration
 
-### Part 3 — Identity matching and safe decisions
+Goal: a new AI or teammate can understand the two-domain model and implement it without
+breaking existing private records or public registry safety.
 
-Goal: the presenter can show same-dog continuity without pretending automatic identity is fact.
+- [x] Update handoff documents, route map, data-flow diagrams, and generated-contract policy.
+- [x] Inventory every current `dogs.id` consumer: assessments, medications, visits, documents,
+      scans, extractions, moods, veterinarian records, and assistant context.
+- [x] Define `OwnerAccount`, `PrivateDog`, membership/permission, passwordless tracker,
+      subscription, lost-case, found-report, candidate-match, and notification contracts.
+- [x] Decide migration compatibility for local/demo accounts and document rollback/rehearsal.
+- [x] Keep public `RegistryDog` and private `PrivateDog` as separate identities with no
+      implicit merge.
 
-- [x] Candidate ranking, descriptor-version checks, threshold, and margin are enforced.
-- [x] New/existing dog decisions are visible.
-- [x] Human confirmation, rejection, conflict holding, merge/split audit, and correction paths
-      remain available.
-- [x] Same-dog follow-up resolves to the existing passport; different dog and non-dog cases
-      abstain or reject instead of silently merging.
-- [x] Identity benchmark/calibration reports remain conservative and clearly provisional.
+Acceptance: the cold-start plan, schema contract, route ownership matrix, and migration design
+are complete and another PC can reproduce the intended architecture.
 
-Acceptance: the presenter can show match, uncertain/new dog, and non-dog outcomes.
+### Part 2 — Owner accounts and My Dogs private area
 
-### Part 4 — Passport, timeline, provenance, and follow-up history
+Goal: one authenticated owner can securely manage multiple independent private dog profiles.
 
-Goal: the passport makes “what changed?” understandable.
+- [x] Add owner registration, login, logout, token expiry, and document the local
+      password-reset/revocation boundary.
+- [x] Migrate the current per-dog login model to owner account → private dog profiles.
+- [x] Add create, select, edit, archive/delete, and profile-switching flows for multiple dogs.
+- [x] Scope every private record/API query to the selected private dog and authorized owner or
+      member; prevent cross-dog leakage.
+- [x] Add caregiver/member permissions without exposing the owner password.
+- [x] Preserve current private records and assistant history through the legacy bridge and
+      clean migration path.
 
-- [x] Durable reference photos and sightings survive restart.
-- [x] Timeline combines sightings, visible observations, care events, and veterinary history
-      in chronological order.
-- [x] Provenance filters distinguish community, AI observation, and veterinary records.
-- [x] Observation status shows confirmed, disputed, resolved, monitoring, and escalation state.
-- [x] Repeated observations compare previous/current evidence photos and confidence changes.
-- [x] Approximate location and verification status remain visible without exposing precise GPS.
+Acceptance: an owner can log in, see several separate dogs, switch profiles, and prove that
+photos, records, assistant context, and history never cross between dogs.
 
-Acceptance: an unfamiliar presenter can open a passport and explain history, source, status,
-and next action without presenting an unverified report as fact.
+### Part 3 — Unified camera capture and privacy-safe photo intake
 
-### Part 5 — Observation-only health language and escalation
+Goal: every photo workflow can take a picture directly from a supported phone browser or
+choose an existing file while retaining current privacy and review guarantees.
 
-Goal: serious concerns produce a safe action, never a diagnosis.
+- [x] Extract existing camera-capable upload behavior into a reusable component.
+- [x] Use it for street reports, registry matching, and private dog photos; the future lost
+      alert and found-report pages are required to consume this component.
+- [x] Provide camera/file choice, preview, retake, validation, downscaling, metadata removal,
+      and clear unsupported-browser fallbacks.
+- [x] Keep explicit pre-save confirmation and duplicate-safe canonical storage.
+- [x] Never send the original image or storage path to the assistant.
 
-- [x] Health predictor abstains without an approved observation-only checkpoint.
-- [x] Structured visible-sign taxonomy and evidence packets preserve quality, uncertainty,
-      provenance, and review state.
-- [x] Assistant receives structured observations only, never the image.
-- [x] Diagnosis, prescription, dosage, and unsafe-delay language are blocked.
-- [x] Deterministic red flags force urgent vet/rescue guidance and cannot be downgraded.
-- [x] Demo wording clearly says possible concern / visible observation / not a diagnosis.
+Acceptance: each photo entry point works with direct camera capture and file fallback, shows
+the exact preview before saving, and passes metadata/privacy/duplicate tests.
 
-Acceptance: the presenter can show a cautious observation and serious-case escalation safely.
+### Part 4 — Community tracking, contributors, and street-dog naming
 
-### Part 6 — Showcase UX and accessibility basics
+Goal: multiple people can follow the same street dog without creating private ownership.
 
-Goal: the core journey is understandable and usable during judging.
+- [x] Add passwordless follower subscriptions using revocable secure links or one-time codes.
+- [x] Keep anonymous reporting/search available while requiring attributable contributor
+      identity for naming, identity confirmation, moderation, or sensitive actions.
+- [x] Add notification preferences and unsubscribe/revoke flows.
+- [x] Record the first verified naming proposal and its audit trail.
+- [x] Allow aliases and correction requests without allowing arbitrary renames.
+- [x] Apply abuse reports, moderation, rate limits, and privacy-safe contact handling.
 
-- [x] Registry, identify, register, passport, timeline, and care-assistant routes are wired.
-- [x] Retired private-pet routes redirect safely.
-- [x] Loading, error, empty, retry, and success states are visible and actionable.
-- [x] Keyboard focus, skip link, labels, live regions, and visible focus styles exist.
-- [x] Narrow layouts stack controls without horizontal scrolling.
-- [x] Run one local browser smoke through the showcase journey before presenting.
+Acceptance: several users can track one registry dog, receive updates, and see why its
+canonical name is fixed, while no follower becomes the owner of that street dog.
 
-Acceptance: the local demo works at normal desktop size and a narrow viewport; the presenter
-can recover from an error without restarting the app.
+### Part 5 — Private and public passports with context-safe history
 
-### Part 7 — Automated verification and bug gate
+Goal: existing passport/timeline strengths work for both domains without blending private
+ownership records into shared community evidence.
 
-Goal: no known repository bug blocks the demo.
+- [x] Keep the public registry passport, sightings, provenance, approximate locations, review
+      states, and follow-up comparisons intact.
+- [x] Add the private-dog passport with owner-controlled photos, care notes, veterinary
+      records, reminders, and sharing state.
+- [x] Clearly label community, owner-entered, AI-assisted, and veterinary provenance.
+- [x] Prevent public APIs from exposing private photos, records, precise locations, or owner
+      contact information.
+- [x] Make profile context explicit in every timeline and assistant link.
 
-- [x] Protected safety suite passes.
-- [x] Focused registry, timeline, duplicate, benchmark, and pilot-contract tests pass.
-- [x] Ruff and mypy pass.
-- [x] Evidence schema freshness passes.
-- [x] Quality calibration passes without false rejects.
-- [x] Clean Alembic migration and frontend production build pass.
-- [x] `git diff --check` and Git state review pass.
-- [x] Current full audit found no new repository failure; fix and rerun any affected gate if
-      the final local rehearsal exposes a regression.
+Acceptance: a presenter can open either passport and explain ownership, source, status, history,
+and visibility without confusing a shared observation with a private record.
 
-Required commands:
+### Part 6 — Lost-dog alerts and private owner controls
+
+Goal: an owner can safely publish a limited alert for one private dog.
+
+- [x] Add lost-dog case creation, pause/close/recovered states, and audit history.
+- [x] Let the owner choose which photos, markings, general area, and safe contact method are
+      public.
+- [x] Keep medical records, exact location, account identifiers, and private notes hidden.
+- [x] Support updates, expiry, duplicate-alert prevention, and recovery confirmation.
+- [x] Ensure marking a dog lost does not create or alter a public registry identity.
+
+Acceptance: an owner can publish and close a safe lost alert while private profile data remains
+protected and the case links only to the correct private dog.
+
+### Part 7 — Found reports, advisory matching, and notifications
+
+Goal: a finder can submit evidence and the system can connect a possible match to the owner
+without automatic ownership claims.
+
+- [x] Add a public found-dog report with direct camera/file capture, approximate location,
+      date/time, notes, and optional contact preference.
+- [x] Compare a found photo against eligible lost alerts using conservative reference evidence
+      identity pipeline and explicit abstention states.
+- [x] Show candidate, uncertain, different-dog, non-dog, and insufficient-evidence states.
+- [x] Store match candidates and human decisions as append-only audit records.
+- [x] Notify the owner only for a reviewable possible match; never expose private contact
+      details before permission/confirmation.
+- [x] If a public registry sighting is involved, create a reviewed link rather than an
+      automatic merge.
+
+Acceptance: a found report can produce a possible match and safe notification, while false
+similarity, duplicate submissions, and unauthorized disclosure remain contained.
+
+### Part 8 — Context-aware AI assistant and observation-only health safety
+
+Goal: the assistant is available in every appropriate profile while preserving image isolation
+and the health safety contract.
+
+- [ ] Refactor private assistant context from the current authenticated dog to the selected
+      `PrivateDog` and owner-authorized records.
+- [ ] Preserve the existing anonymous/shared `RegistryDog` assistant path and history.
+- [ ] Add lost/found assistant support for markings, evidence organization, and uncertainty
+      explanation, not diagnosis or ownership decisions.
+- [ ] Keep structured visible-sign taxonomy, evidence packets, provenance, review state,
+      deterministic red flags, escalation, and abstention.
+- [ ] Block diagnosis, prescription, dosage, unsafe-delay, raw-image, path, URL, and base64
+      leakage in every context.
+- [ ] Make outputs say visible observation, possible concern, uncertainty, next safe action,
+      and when to seek veterinary/rescue help.
+
+Acceptance: private, public, and lost/found assistant conversations use the correct context,
+persist to the correct profile, pass protected tests, and never claim a diagnosis or downgrade
+an urgent escalation.
+
+### Part 9 — Integrated UX, permissions, accessibility, and recovery states
+
+Goal: users can understand which domain they are in and recover from normal failures.
+
+- [ ] Add navigation for Community Registry, My Dogs, Lost & Found, login, and account settings
+      without making login mandatory for public street-dog reporting.
+- [ ] Add profile switcher, selected-dog indicators, visibility labels, consent copy, and safe
+      contact controls.
+- [ ] Cover loading, empty, retry, expired-link, unauthorized, possible-match, conflict,
+      recovered, and escalation states.
+- [ ] Preserve skip links, labels, live regions, keyboard focus, reduced motion, and narrow
+      layouts without horizontal scrolling.
+- [ ] Test private/public route guards and deep links on a fresh browser/device.
+
+Acceptance: an unfamiliar user can complete public reporting, private profile management,
+lost reporting, and found reporting without confusing ownership or visibility.
+
+### Part 10 — Verification, migration rehearsal, demo, and cross-PC handoff
+
+Goal: the ten-part implementation is reproducible, tested, and safe to continue on another
+PC or by another AI.
+
+- [ ] Add protected tests for account isolation, multi-dog switching, tracker revocation,
+      naming governance, lost/found privacy, match abstention, notification boundaries,
+      camera metadata cleaning, and assistant image isolation.
+- [ ] Run focused registry/private/lost-found/assistant suites plus the protected safety suite.
+- [ ] Run Ruff, mypy, frontend typecheck/lint/build, schema freshness, clean Alembic migration,
+      migration rollback rehearsal, `git diff --check`, and status review.
+- [ ] Rehearse: public street dog → naming → followers → private login → multiple dogs →
+      camera capture → assistant → lost alert → found report → advisory match → human
+      confirmation → recovery.
+- [ ] Document the limits: health is observation-only, identity/lost matching is advisory and
+      unmeasured in the field, and the demo uses synthetic data.
+- [ ] Update `PROJECT_STATE.md` after every material part and leave a clear next action.
+
+Acceptance: another PC can follow `docs/COLD_START_PLAN.md`, reproduce the environment,
+understand what is complete, run the gates, and continue without chat history.
+
+## Required verification commands
+
+Run focused suites relevant to the current part, then the repository gates:
 
 ```powershell
-backend\.venv\Scripts\python.exe -m pytest -m protected `
-  --ignore backend/tests/test_triage_ollama_live.py `
-  --ignore backend/tests/test_vet_live.py -q
-backend\.venv\Scripts\python.exe -m pytest `
-  backend/tests/test_registry_matching.py `
-  backend/tests/test_registry_health_observations.py `
-  backend/tests/test_part22_pilot.py `
-  backend/tests/test_registry_models.py `
-  backend/tests/test_benchmark_registry_matching.py -q
+backend\.venv\Scripts\python.exe -m pytest -m protected -q
+backend\.venv\Scripts\python.exe -m pytest backend/tests -q
 Push-Location frontend; npm run typecheck; npm run lint; npm run build; Pop-Location
 .\scripts\rehearse.ps1
 git diff --check
 git status --short
 ```
 
-Acceptance: all required deterministic commands pass; the known full unprotected Windows
-TestClient/async hang is documented and is not treated as a fabricated pass.
+Do not fabricate a full-suite pass if the managed Windows environment reproduces the
+documented TestClient/async hang. Record the exact command, result, and limitation in
+`PROJECT_STATE.md`.
 
-### Part 8 — Final showcase rehearsal and handoff
+## Explicitly deferred until after this implementation
 
-Goal: after this part, the project is ready to showcase at the hackathon.
-
-- [x] Start the local backend/frontend using the repository setup instructions.
-- [ ] Rehearse the timed flow in `docs/part18_final_demo_script.md`:
-      registry → identify/register → preview/confirm → passport → timeline → health wording
-      → assistant → serious escalation → same-dog follow-up → different-dog abstention.
-- [ ] Use only the synthetic profiles and approved local fixtures.
-- [x] Confirm no secrets, real personal data, precise coordinates, private paths, or raw
-      images are shown on screen.
-- [x] State the three judging limitations: health is observation-only, field performance is
-      unmeasured, and the demo uses synthetic data.
-- [ ] Confirm the working tree is clean and the final commit is pushed for the other PC.
-- [x] Record the rehearsal date/result in `PROJECT_STATE.md`.
-
-Acceptance: an unfamiliar judge can follow the story in one sitting, see safe match/register
-behavior, inspect care history, understand health limits, and see escalation. The repository
-gate is complete; final Part 8 sign-off still requires the presenter to supply an approved
-local dog-photo fixture and run the timed upload flow on the target PC. Once that gate is
-checked, stop feature work for the hackathon and present the project.
-
-## Inherited capabilities already included
-
-The completed foundation includes: registry data model and legacy bridge; durable privacy-clean
-media; dog detection and non-dog/multiple-dog rejection; descriptor-based matching and
-calibration; human confirmation and audited conflict correction; registry search and passport;
-sightings and approximate-location consent; visible-health taxonomy/evidence schema; safe
-assistant and escalation; governance, moderation, privacy, rate limits, backups, recovery,
-deployment rehearsal; timeline and provenance UI; anonymized pilot scorer; timed demo, judge
-FAQ, architecture, safety one-pager, technical appendix, known limitations, and synthetic demo
-profiles.
-
-## Explicitly out of hackathon scope
-
-Real multi-photographer field replay, veterinarian/rescue wording approval, target-device lab
-accessibility certification, formal legal license approval, production deployment, uptime or
-hardware claims, and a trained health checkpoint remain post-hackathon work. They must not
-block a clearly labelled synthetic local demo or be represented as completed evidence.
+- Public field-performance claims or real multi-photographer validation
+- Professional veterinary/rescue wording sign-off
+- Target-device screen-reader, 200% zoom, and phone-lab certification
+- Formal legal/license approval and production release tagging
+- Production deployment, uptime, and hardware performance claims
+- A trained health checkpoint without an approved observation-only manifest

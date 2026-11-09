@@ -3,6 +3,10 @@
 from app.registry.models import (
     CareEvent,
     Contributor,
+    FoundDogPhoto,
+    FoundDogReport,
+    LostFoundMatchCandidate,
+    LostFoundNotification,
     DogAlias,
     DogPhoto,
     MatchAuditEvent,
@@ -10,6 +14,8 @@ from app.registry.models import (
     RegistryAssistantCheck,
     RegistryDog,
     RegistryDogLegacyLink,
+    RegistryFollowerSubscription,
+    RegistryNameCorrectionRequest,
     Sighting,
 )
 from app.registry.repository import (
@@ -24,6 +30,10 @@ from app.registry.repository import (
 __all__ = [
     "CareEvent",
     "Contributor",
+    "FoundDogPhoto",
+    "FoundDogReport",
+    "LostFoundMatchCandidate",
+    "LostFoundNotification",
     "DogAlias",
     "DogPhoto",
     "MatchAuditEvent",
@@ -31,6 +41,8 @@ __all__ = [
     "RegistryDog",
     "RegistryDogLegacyLink",
     "RegistryAssistantCheck",
+    "RegistryFollowerSubscription",
+    "RegistryNameCorrectionRequest",
     "Sighting",
     "add_care_event",
     "add_sighting",

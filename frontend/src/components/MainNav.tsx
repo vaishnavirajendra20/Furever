@@ -5,7 +5,9 @@ const links = [
   { to: "/registry", label: "Registry" },
   { to: "/find-dog", label: "Identify a dog" },
   { to: "/report", label: "Add a sighting" },
+  { to: "/found-report", label: "Report found dog" },
   { to: "/login", label: "Sign in" },
+  { to: "/my-dogs", label: "My Dogs" },
 ];
 
 export function MainNav() {

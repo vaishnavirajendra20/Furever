@@ -13,12 +13,11 @@ support.
 
 ## Status
 
-**Hackathon status:** The repository is being audited through a new sequential 8-part
-showcase plan. Parts 1–4 are the foundation gate: setup and synthetic demo handoff,
-capture/preview/privacy, advisory identity matching, and the provenance-aware passport
-timeline. Parts 5–8 cover health safety, showcase UX, verification, and final rehearsal.
-`PROJECT_PLAN.md` and `PROJECT_STATE.md` are authoritative; older roadmap records are
-archival evidence only.
+**Implementation status:** The repository is now following a new sequential 10-part plan
+for private owner accounts, multiple private dog profiles, the shared street-dog registry,
+camera capture, lost/found workflows, and the observation-only assistant. The prior
+eight-part hackathon showcase is archival baseline evidence. `PROJECT_PLAN.md`,
+`PROJECT_STATE.md`, and `docs/COLD_START_PLAN.md` are authoritative for future work.
 
 You can already use the shared registry flow: open the Community Registry, identify a
 street dog, register a sighting, open a care passport, view provenance-labelled history,
@@ -122,7 +121,8 @@ above together are under 2.5 GB and comfortable. See `HARDWARE_BASELINE.md`.
 | File | Purpose |
 |---|---|
 | `PROJECT_STATE.md` | **Start here.** Status, decisions, next step |
-| `PROJECT_PLAN.md` | The authoritative 8-part hackathon showcase plan |
+| `PROJECT_PLAN.md` | The authoritative 10-part implementation plan |
+| `docs/COLD_START_PLAN.md` | Cross-PC and new-AI resume instructions |
 | `UI_SPEC.md` | Interface design and binding copy rules |
 | `docs/ARCHITECTURE.md` | How the code is organised and why |
 | `HARDWARE_BASELINE.md` | Measured GPU limits |

@@ -9,17 +9,25 @@ directly - it comes from the signed bearer token alone.
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.accounts.models import PrivateDog, PrivateDogMember
 from app.db.session import get_db
 from app.dogs.models import Dog
 from app.dogs.schemas import DogCreate, DogLogin, DogProfile, DogProfileUpdate
-from app.dogs.security import hash_password, issue_token, verify_password, verify_token
+from app.dogs.security import (
+    hash_password,
+    issue_token,
+    verify_owner_token,
+    verify_password,
+    verify_token,
+)
 
 logger = structlog.get_logger(__name__)
 router = APIRouter(prefix="/dogs", tags=["dogs"])
@@ -33,14 +41,41 @@ def _unauthorized(message: str = "That login is not valid. Please sign in again.
 
 
 def get_current_dog(request: Request, db: Session = Depends(get_db)) -> Dog:
-    """FastAPI dependency: resolve the authenticated dog from the bearer token."""
+    """Resolve a legacy dog or an owner-selected private dog for compatibility APIs.
+
+    New owner clients must send ``X-Private-Dog-ID`` with an owner token. The selected
+    profile is checked against the owner before its temporary legacy bridge is returned,
+    which keeps all existing dog-scoped record endpoints isolated during migration.
+    """
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         raise _unauthorized()
     dog_id = verify_token(header.removeprefix("Bearer ").strip())
-    if dog_id is None:
-        raise _unauthorized()
-    dog = db.get(Dog, dog_id)
+    if dog_id is not None:
+        dog = db.get(Dog, dog_id)
+    else:
+        owner_id = verify_owner_token(header.removeprefix("Bearer ").strip())
+        selected = request.headers.get("X-Private-Dog-ID", "")
+        try:
+            selected_id = uuid.UUID(selected)
+        except ValueError:
+            raise _unauthorized("Select one of your private dog profiles before continuing.") from None
+        private_dog = db.scalar(
+            select(PrivateDog).where(
+                PrivateDog.id == selected_id,
+                or_(
+                    PrivateDog.owner_account_id == owner_id,
+                    select(PrivateDogMember.id)
+                    .where(
+                        PrivateDogMember.private_dog_id == PrivateDog.id,
+                        PrivateDogMember.owner_account_id == owner_id,
+                    )
+                    .exists(),
+                ),
+                PrivateDog.archived_at.is_(None),
+            )
+        ) if owner_id is not None else None
+        dog = db.get(Dog, private_dog.legacy_dog_id) if private_dog and private_dog.legacy_dog_id else None
     if dog is None:
         raise _unauthorized()
     return dog
@@ -56,10 +91,31 @@ def get_optional_current_dog(request: Request, db: Session = Depends(get_db)) ->
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         return None
-    dog_id = verify_token(header.removeprefix("Bearer ").strip())
-    if dog_id is None:
+    token = header.removeprefix("Bearer ").strip()
+    dog_id = verify_token(token)
+    if dog_id is not None:
+        return db.get(Dog, dog_id)
+    owner_id = verify_owner_token(token)
+    try:
+        selected_id = uuid.UUID(request.headers.get("X-Private-Dog-ID", ""))
+    except ValueError:
         return None
-    return db.get(Dog, dog_id)
+    private_dog = db.scalar(
+        select(PrivateDog).where(
+            PrivateDog.id == selected_id,
+            or_(
+                PrivateDog.owner_account_id == owner_id,
+                select(PrivateDogMember.id)
+                .where(
+                    PrivateDogMember.private_dog_id == PrivateDog.id,
+                    PrivateDogMember.owner_account_id == owner_id,
+                )
+                .exists(),
+            ),
+            PrivateDog.archived_at.is_(None),
+        )
+    ) if owner_id is not None else None
+    return db.get(Dog, private_dog.legacy_dog_id) if private_dog and private_dog.legacy_dog_id else None
 
 
 def _profile(dog: Dog) -> dict:

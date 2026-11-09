@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.accounts import models as _account_models  # noqa: F401
 from app.assessments import models as _assessment_models  # noqa: F401
 from app.db.base import Base
 
