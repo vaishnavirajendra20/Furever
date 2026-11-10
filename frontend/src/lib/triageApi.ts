@@ -78,6 +78,8 @@ export interface TriageState {
       evidence_note: string | null;
     }[];
   } | null;
+  context_kind: "anonymous" | "legacy_private" | "private_dog" | "registry" | "lost_alert" | "found_report";
+  private_dog_id: string | null;
 }
 
 function authHeaders(token?: string): Record<string, string> {
@@ -91,6 +93,9 @@ export const triageApi = {
       isPregnantOrRecentlyWhelped?: boolean;
       mockVerification?: MockVerificationKey;
       registryDogId?: string;
+      privateDogId?: string;
+      lostCaseCode?: string;
+      foundReportCode?: string;
     },
     token?: string,
   ) =>
@@ -102,6 +107,9 @@ export const triageApi = {
         is_pregnant_or_recently_whelped: options.isPregnantOrRecentlyWhelped ?? false,
         mock_verification: options.mockVerification ?? "none",
         registry_dog_id: options.registryDogId,
+        private_dog_id: options.privateDogId,
+        lost_case_code: options.lostCaseCode,
+        found_report_code: options.foundReportCode,
       }),
     }),
 

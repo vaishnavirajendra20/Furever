@@ -7,8 +7,8 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (10-part private pets and community registry implementation)
-- **Current part:** Part 8 — Context-aware AI assistant and observation-only health safety
-- **Status:** Parts 1–7 are complete at the documented local-prototype boundary. Found reports
+- **Current part:** Part 10 - Evaluation, deployment, and handoff
+- **Status:** Parts 1-10 are complete at the documented local-prototype boundary. Found reports
   now support direct capture, approximate location, explicit abstention, reviewable candidates,
   and in-app owner notifications without private contact disclosure. Lost-dog
   cases now support selective public fields, safe relay-only contact, lifecycle states, expiry,
@@ -19,14 +19,24 @@ Commit or push only when the user explicitly authorizes it.
   local follow UI, first verified-contributor canonical naming, aliases, correction requests,
   and audit records without turning a street dog into private property. The health predictor
   remains safely abstaining.
-- **Last completed part:** Part 7 — Found reports, advisory matching, and notifications
-- **Next action:** integrate the AI assistant across private, public, and lost/found contexts
-  while preserving observation-only health safety. Do not commit or push unless explicitly
+- **Last completed part:** Part 10 - Evaluation, deployment, and handoff
+- **Next action:** obtain professional veterinary/rescue wording sign-off and target-device
+  accessibility certification before production release. Do not commit or push unless explicitly
   requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-10
+
+### Parts 8-10 completion - 2026-11-10
+
+- Added selected-private-profile authorization, minimized private context assembly,
+  profile-bound assistant history, public lost/found context modes, and session authorization.
+- Connected assistant navigation, retained anonymous public reporting, exposed context kind and
+  profile id in API state, and preserved existing accessibility/recovery behavior.
+- Verification: protected suite **126 passed**; Ruff, frontend typecheck/lint/build, clean
+  migration upgrade to `b7c8d9e0f1a2`, and `scripts/rehearse.ps1` passed. The unrestricted
+  backend suite reproduced the known managed-Windows async/GPU harness hang and is not claimed.
 
 ### Part 5 implementation — 2026-11-10
 

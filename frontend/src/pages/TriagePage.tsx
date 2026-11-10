@@ -25,15 +25,19 @@ function ProcessingPanel({ busy }: { busy: boolean }) {
  */
 export function TriagePage() {
   const { dogId } = useParams();
-  return <DogTriageConversation key={dogId ?? "anonymous"} registryDogId={dogId} />;
+  const query = new URLSearchParams(window.location.search);
+  const privateDogId = query.get("privateDogId") ?? undefined;
+  const lostCaseCode = query.get("lost") ?? undefined;
+  const foundReportCode = query.get("found") ?? undefined;
+  return <DogTriageConversation key={dogId ?? privateDogId ?? lostCaseCode ?? foundReportCode ?? "anonymous"} registryDogId={dogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} />;
 }
 
-function DogTriageConversation({ registryDogId }: { registryDogId?: string }) {
+function DogTriageConversation({ registryDogId, privateDogId, lostCaseCode, foundReportCode }: { registryDogId?: string; privateDogId?: string; lostCaseCode?: string; foundReportCode?: string }) {
   const { token } = useAuth();
   const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
     useTriage(token);
 
-  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId })} busy={busy} error={error} registryDogId={registryDogId} />;
+  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId, privateDogId, lostCaseCode, foundReportCode })} busy={busy} error={error} registryDogId={registryDogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} />;
 
   if (phase === "error") {
     return (
@@ -121,6 +125,9 @@ function SetupStep({
   busy,
   error,
   registryDogId,
+  privateDogId,
+  lostCaseCode,
+  foundReportCode,
 }: {
   onStart: (options: {
     ageGroup?: AgeGroup;
@@ -129,6 +136,9 @@ function SetupStep({
   busy: boolean;
   error: string | null;
   registryDogId?: string;
+  privateDogId?: string;
+  lostCaseCode?: string;
+  foundReportCode?: string;
 }) {
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
   const [pregnant, setPregnant] = useState(false);
@@ -143,9 +153,7 @@ function SetupStep({
             A few questions about your dog&apos;s condition, so we can suggest how urgently
             they may need to see a vet.
           </p>
-          {registryDogId && (
-            <p className="registry-chat-context">This conversation will use the shared passport&apos;s visible observations as context. They are not diagnoses.</p>
-          )}
+          <p className="registry-chat-context">{privateDogId ? "Private profile context: only your selected dog and owner-authorized records are used." : lostCaseCode ? "Lost-alert context: markings and safe next steps only; no ownership decision is made." : foundReportCode ? "Found-report context: evidence organization and uncertainty only; no ownership decision is made." : registryDogId ? "This conversation will use the shared passport's visible observations as context. They are not diagnoses." : "Observation-only guidance: this assistant does not diagnose or prescribe."}</p>
         </div>
 
         <label className="field">

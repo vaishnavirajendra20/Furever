@@ -21,8 +21,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.accounts import models as _account_models  # noqa: F401
 from app.api.assessments import router as assessments_router
 from app.api.dogs import router as dogs_router
+from app.api.owners import router as owners_router
 from app.api.triage import router as triage_router
 from app.assessments import models as _assessment_models  # noqa: F401
 from app.db.base import Base
@@ -71,6 +73,7 @@ def client(triage_service: TriageService) -> Iterator[TestClient]:
 
     app = FastAPI()
     app.include_router(dogs_router)
+    app.include_router(owners_router)
     app.include_router(triage_router)
     app.include_router(assessments_router)
     app.dependency_overrides[get_db] = _override_db
@@ -248,3 +251,65 @@ def test_age_group_is_derived_from_date_of_birth(
     assert conversation is not None
     assert conversation.dog_context is not None
     assert conversation.dog_context["profile"]["age_group"] == "puppy"
+
+
+def test_selected_private_profile_is_bound_to_owner_context(
+    client: TestClient, triage_service: TriageService
+) -> None:
+    registration = client.post(
+        "/owners/register",
+        json={"login_id": "private-assistant-owner", "password": PASSWORD, "display_name": "Owner"},
+    )
+    assert registration.status_code == 201, registration.text
+    token = registration.json()["token"]
+    profile = client.post(
+        "/owners/private-dogs",
+        json={"name": "Luna", "breed": "Mixed", "allergies": "chicken"},
+        headers=_auth(token),
+    )
+    assert profile.status_code == 201, profile.text
+    private_dog_id = profile.json()["id"]
+
+    response = client.post(
+        "/triage/sessions",
+        json={"private_dog_id": private_dog_id},
+        headers=_auth(token),
+    )
+    assert response.status_code == 200, response.text
+    state = response.json()
+    assert state["context_kind"] == "private_dog"
+    assert state["private_dog_id"] == private_dog_id
+    conversation = triage_service.get(UUID(state["session_id"]))
+    assert conversation is not None
+    assert conversation.owner_account_id is not None
+    assert conversation.dog_context is not None
+    assert conversation.dog_context["profile"]["private_dog_id"] == private_dog_id
+    assert conversation.dog_context["profile"]["name"] == "Luna"
+
+
+def test_private_assistant_session_cannot_be_read_by_another_owner(
+    client: TestClient,
+) -> None:
+    owner_a = client.post(
+        "/owners/register",
+        json={"login_id": "private-assistant-a", "password": PASSWORD},
+    ).json()
+    owner_b = client.post(
+        "/owners/register",
+        json={"login_id": "private-assistant-b", "password": PASSWORD},
+    ).json()
+    profile = client.post(
+        "/owners/private-dogs",
+        json={"name": "Rex"},
+        headers=_auth(owner_a["token"]),
+    ).json()
+    session = client.post(
+        "/triage/sessions",
+        json={"private_dog_id": profile["id"]},
+        headers=_auth(owner_a["token"]),
+    ).json()
+
+    response = client.get(
+        f"/triage/sessions/{session['session_id']}", headers=_auth(owner_b["token"])
+    )
+    assert response.status_code == 403

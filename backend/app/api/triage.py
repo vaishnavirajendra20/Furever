@@ -22,16 +22,24 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.accounts.models import LostDogCase
 from app.api.dogs import get_optional_current_dog
-from app.assessments.context import age_group_for, gather_dog_context
+from app.api.owners import _owner_dog, get_optional_current_owner
+from app.assessments.context import age_group_for, gather_dog_context, gather_private_dog_context
 from app.assessments.models import (
     SOURCE_AI_ASSESSMENT,
     VERIFICATION_UNCONFIRMED,
     Assessment,
+    PrivateAssistantCheck,
 )
 from app.db.session import get_db
 from app.dogs.models import Dog
-from app.registry.models import RegistryAssistantCheck, RegistryDog, RegistryHealthObservation
+from app.registry.models import (
+    FoundDogReport,
+    RegistryAssistantCheck,
+    RegistryDog,
+    RegistryHealthObservation,
+)
 from app.schemas.triage import AgeGroup, AnimalContext, SeverityTrend
 from app.services.triage_service import TriageConversation, TriageService, get_triage_service
 from app.triage.breed_context import select_breed_context
@@ -57,6 +65,9 @@ class CreateSessionRequest(BaseModel):
         default=None,
         description="Optional shared-registry dog whose structured visual observations ground this chat.",
     )
+    private_dog_id: UUID | None = Field(default=None, description="Selected owner-authorized private profile.")
+    lost_case_code: str | None = Field(default=None, description="Public lost-alert code for safe markings context.")
+    found_report_code: str | None = Field(default=None, description="Public found-report code for safe evidence context.")
 
 
 class EmergencyScreenRequest(BaseModel):
@@ -120,6 +131,41 @@ def _require(service: TriageService, session_id: UUID) -> TriageConversation:
     return conversation
 
 
+def _authorize(
+    conversation: TriageConversation,
+    owner: Any,
+    dog: Dog | None,
+    db: Session,
+) -> None:
+    if conversation.private_dog_id is not None:
+        if owner is None:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "private_context_forbidden",
+                    "message": "This conversation belongs to another private dog profile.",
+                },
+            )
+        try:
+            _owner_dog(db, owner, conversation.private_dog_id)
+        except HTTPException as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "private_context_forbidden",
+                    "message": "This conversation belongs to another private dog profile.",
+                },
+            ) from exc
+    elif conversation.dog_id is not None and (dog is None or dog.id != conversation.dog_id):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "private_context_forbidden",
+                "message": "This conversation belongs to another private dog profile.",
+            },
+        )
+
+
 def _persist_assessment(db: Session, conversation: TriageConversation) -> None:
     """Save a completed check to the correct private or shared-dog history.
 
@@ -130,14 +176,14 @@ def _persist_assessment(db: Session, conversation: TriageConversation) -> None:
     """
     if conversation.result is None or conversation.assessment_saved:
         return
-    if conversation.registry_dog_id is None and conversation.dog_id is None:
+    if conversation.registry_dog_id is None and conversation.dog_id is None and conversation.private_dog_id is None:
         return
 
     dumped = conversation.result.model_dump(mode="json")
     breed_context = select_breed_context(conversation.verification, conversation.predispositions)
     created_at = datetime.now(UTC)
     if conversation.registry_dog_id is not None:
-        check = RegistryAssistantCheck(
+        registry_check = RegistryAssistantCheck(
             registry_dog_id=conversation.registry_dog_id,
             session_id=conversation.session_id,
             urgency=dumped["urgency"],
@@ -154,8 +200,12 @@ def _persist_assessment(db: Session, conversation: TriageConversation) -> None:
             verification_status=VERIFICATION_UNCONFIRMED,
             created_at=created_at,
         )
-        db.add(check)
+        db.add(registry_check)
         log_context = {"registry_dog_id": str(conversation.registry_dog_id)}
+    elif conversation.private_dog_id is not None:
+        private_check = PrivateAssistantCheck(private_dog_id=conversation.private_dog_id, session_id=conversation.session_id, urgency=dumped["urgency"], triggered_red_flags=dumped["triggered_red_flags"], present_symptoms=conversation.session.present_symptoms(), possible_explanations=dumped["possible_explanations"], recommended_next_steps=dumped["recommended_next_steps"], what_to_monitor=dumped["what_to_monitor"], onset=conversation.session.onset, duration=conversation.session.duration, severity_trend=conversation.session.severity_trend, free_text_notes=conversation.session.free_text_notes(), source=SOURCE_AI_ASSESSMENT, verification_status=VERIFICATION_UNCONFIRMED, created_at=created_at)
+        db.add(private_check)
+        log_context = {"private_dog_id": str(conversation.private_dog_id)}
     else:
         assessment = Assessment(
             dog_id=conversation.dog_id,
@@ -218,6 +268,8 @@ async def _state(conversation: TriageConversation, service: TriageService) -> di
         "pending_question": pending_question,
         "result": result_payload,
         "registry_context": conversation.registry_context,
+        "context_kind": conversation.context_kind,
+        "private_dog_id": str(conversation.private_dog_id) if conversation.private_dog_id else None,
     }
 
 
@@ -227,6 +279,7 @@ async def create_session(
     service: TriageService = Depends(get_triage_service),
     db: Session = Depends(get_db),
     dog: Dog | None = Depends(get_optional_current_dog),
+    owner = Depends(get_optional_current_owner),
 ) -> dict[str, Any]:
     verification = None
     if body.mock_verification and body.mock_verification != "none":
@@ -237,16 +290,33 @@ async def create_session(
     age_group = body.age_group
     dog_context = None
     dog_id = None
-    if dog is not None:
+    private_dog_id = None
+    owner_account_id = None
+    context_kind = "anonymous"
+    private_dog = None
+    if body.private_dog_id is not None:
+        if owner is None:
+            raise HTTPException(status_code=401, detail={"code": "private_context_requires_owner", "message": "Sign in to use a private dog assistant."})
+        private_dog = _owner_dog(db, owner, body.private_dog_id)
+        private_dog_id = private_dog.id
+        owner_account_id = owner.id
+        context_kind = "private_dog"
+        legacy = db.get(Dog, private_dog.legacy_dog_id) if private_dog.legacy_dog_id else None
+        dog_context = gather_private_dog_context(db, private_dog, legacy)
+        derived_age = age_group_for(private_dog.date_of_birth)
+        if derived_age != "unknown":
+            age_group = AgeGroup(derived_age)
+    elif dog is not None:
         # Task 2.5: attach the authenticated dog's own profile and history, and use its real
         # date of birth for age when one is known (falling back to the owner's explicit choice).
         dog_id = dog.id
         dog_context = gather_dog_context(db, dog)
+        context_kind = "legacy_private"
         derived_age = age_group_for(dog.date_of_birth)
         if derived_age != "unknown":
             age_group = AgeGroup(derived_age)
 
-    registry_context = None
+    registry_context: dict[str, Any] | None = None
     if body.registry_dog_id is not None:
         registry_dog = db.get(RegistryDog, body.registry_dog_id)
         if registry_dog is None or registry_dog.status == "merged":
@@ -277,6 +347,20 @@ async def create_session(
                 for item in observations
             ],
         }
+        context_kind = "registry"
+
+    if body.lost_case_code:
+        case = db.scalar(select(LostDogCase).where(LostDogCase.public_code == body.lost_case_code, LostDogCase.status == "active"))
+        if case is None:
+            raise HTTPException(status_code=404, detail={"code": "lost_case_not_found", "message": "That lost alert is not available."})
+        registry_context = {"lost_alert": {"public_code": case.public_code, "public_name": case.public_name, "public_markings": case.public_markings, "general_area": case.general_area, "contact_method": "platform_relay", "advisory_only": True}}
+        context_kind = "lost_alert"
+    if body.found_report_code:
+        report = db.scalar(select(FoundDogReport).where(FoundDogReport.public_code == body.found_report_code))
+        if report is None:
+            raise HTTPException(status_code=404, detail={"code": "found_report_not_found", "message": "That found report is not available."})
+        registry_context = {"found_report": {"public_code": report.public_code, "location_label": report.location_label, "notes": report.notes, "contact_preference": report.contact_preference, "advisory_only": True}}
+        context_kind = "found_report"
 
     context = AnimalContext(
         age_group=age_group,
@@ -290,6 +374,9 @@ async def create_session(
         dog_context=dog_context,
         registry_dog_id=body.registry_dog_id,
         registry_context=registry_context,
+        private_dog_id=private_dog_id,
+        owner_account_id=owner_account_id,
+        context_kind=context_kind,
     )
     logger.info(
         "triage.session.created",
@@ -302,9 +389,14 @@ async def create_session(
 
 @router.get("/sessions/{session_id}")
 async def get_session(
-    session_id: UUID, service: TriageService = Depends(get_triage_service)
+    session_id: UUID,
+    service: TriageService = Depends(get_triage_service),
+    owner=Depends(get_optional_current_owner),
+    dog: Dog | None = Depends(get_optional_current_dog),
+    db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     conversation = _require(service, session_id)
+    _authorize(conversation, owner, dog, db)
     return await _state(conversation, service)
 
 
@@ -314,8 +406,11 @@ async def submit_screen(
     body: EmergencyScreenRequest,
     service: TriageService = Depends(get_triage_service),
     db: Session = Depends(get_db),
+    owner=Depends(get_optional_current_owner),
+    dog: Dog | None = Depends(get_optional_current_dog),
 ) -> dict[str, Any]:
     conversation = _require(service, session_id)
+    _authorize(conversation, owner, dog, db)
     if conversation.result is not None or conversation.session.emergency_screen_done:
         return await _state(conversation, service)
 
@@ -334,8 +429,11 @@ async def submit_open_text(
     body: OpenTextRequest,
     service: TriageService = Depends(get_triage_service),
     db: Session = Depends(get_db),
+    owner=Depends(get_optional_current_owner),
+    dog: Dog | None = Depends(get_optional_current_dog),
 ) -> dict[str, Any]:
     conversation = _require(service, session_id)
+    _authorize(conversation, owner, dog, db)
     if conversation.result is not None or conversation.session.open_text_offered:
         return await _state(conversation, service)
     if not conversation.session.emergency_screen_done:
@@ -358,8 +456,11 @@ async def submit_answer(
     body: AnswerRequest,
     service: TriageService = Depends(get_triage_service),
     db: Session = Depends(get_db),
+    owner=Depends(get_optional_current_owner),
+    dog: Dog | None = Depends(get_optional_current_dog),
 ) -> dict[str, Any]:
     conversation = _require(service, session_id)
+    _authorize(conversation, owner, dog, db)
     if conversation.result is not None:
         return await _state(conversation, service)
     if not conversation.session.emergency_screen_done:

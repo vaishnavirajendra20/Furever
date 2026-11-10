@@ -68,6 +68,9 @@ export function useTriage(token?: string | null) {
       isPregnantOrRecentlyWhelped?: boolean;
       mockVerification?: MockVerificationKey;
       registryDogId?: string;
+      privateDogId?: string;
+      lostCaseCode?: string;
+      foundReportCode?: string;
     }) => run(() => triageApi.createSession(options, token ?? undefined)),
     [run, token],
   );

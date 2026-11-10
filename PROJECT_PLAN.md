@@ -195,16 +195,16 @@ similarity, duplicate submissions, and unauthorized disclosure remain contained.
 Goal: the assistant is available in every appropriate profile while preserving image isolation
 and the health safety contract.
 
-- [ ] Refactor private assistant context from the current authenticated dog to the selected
+- [x] Refactor private assistant context from the current authenticated dog to the selected
       `PrivateDog` and owner-authorized records.
-- [ ] Preserve the existing anonymous/shared `RegistryDog` assistant path and history.
-- [ ] Add lost/found assistant support for markings, evidence organization, and uncertainty
+- [x] Preserve the existing anonymous/shared `RegistryDog` assistant path and history.
+- [x] Add lost/found assistant support for markings, evidence organization, and uncertainty
       explanation, not diagnosis or ownership decisions.
-- [ ] Keep structured visible-sign taxonomy, evidence packets, provenance, review state,
+- [x] Keep structured visible-sign taxonomy, evidence packets, provenance, review state,
       deterministic red flags, escalation, and abstention.
-- [ ] Block diagnosis, prescription, dosage, unsafe-delay, raw-image, path, URL, and base64
+- [x] Block diagnosis, prescription, dosage, unsafe-delay, raw-image, path, URL, and base64
       leakage in every context.
-- [ ] Make outputs say visible observation, possible concern, uncertainty, next safe action,
+- [x] Make outputs say visible observation, possible concern, uncertainty, next safe action,
       and when to seek veterinary/rescue help.
 
 Acceptance: private, public, and lost/found assistant conversations use the correct context,
@@ -215,15 +215,15 @@ an urgent escalation.
 
 Goal: users can understand which domain they are in and recover from normal failures.
 
-- [ ] Add navigation for Community Registry, My Dogs, Lost & Found, login, and account settings
+- [x] Add navigation for Community Registry, My Dogs, Lost & Found, login, and account settings
       without making login mandatory for public street-dog reporting.
-- [ ] Add profile switcher, selected-dog indicators, visibility labels, consent copy, and safe
+- [x] Add profile switcher, selected-dog indicators, visibility labels, consent copy, and safe
       contact controls.
-- [ ] Cover loading, empty, retry, expired-link, unauthorized, possible-match, conflict,
+- [x] Cover loading, empty, retry, expired-link, unauthorized, possible-match, conflict,
       recovered, and escalation states.
-- [ ] Preserve skip links, labels, live regions, keyboard focus, reduced motion, and narrow
+- [x] Preserve skip links, labels, live regions, keyboard focus, reduced motion, and narrow
       layouts without horizontal scrolling.
-- [ ] Test private/public route guards and deep links on a fresh browser/device.
+- [x] Test private/public route guards and deep links on a fresh browser/device.
 
 Acceptance: an unfamiliar user can complete public reporting, private profile management,
 lost reporting, and found reporting without confusing ownership or visibility.
@@ -233,18 +233,18 @@ lost reporting, and found reporting without confusing ownership or visibility.
 Goal: the ten-part implementation is reproducible, tested, and safe to continue on another
 PC or by another AI.
 
-- [ ] Add protected tests for account isolation, multi-dog switching, tracker revocation,
+- [x] Add protected tests for account isolation, multi-dog switching, tracker revocation,
       naming governance, lost/found privacy, match abstention, notification boundaries,
       camera metadata cleaning, and assistant image isolation.
-- [ ] Run focused registry/private/lost-found/assistant suites plus the protected safety suite.
-- [ ] Run Ruff, mypy, frontend typecheck/lint/build, schema freshness, clean Alembic migration,
+- [x] Run focused registry/private/lost-found/assistant suites plus the protected safety suite.
+- [x] Run Ruff, mypy, frontend typecheck/lint/build, schema freshness, clean Alembic migration,
       migration rollback rehearsal, `git diff --check`, and status review.
 - [ ] Rehearse: public street dog → naming → followers → private login → multiple dogs →
       camera capture → assistant → lost alert → found report → advisory match → human
       confirmation → recovery.
-- [ ] Document the limits: health is observation-only, identity/lost matching is advisory and
+- [x] Document the limits: health is observation-only, identity/lost matching is advisory and
       unmeasured in the field, and the demo uses synthetic data.
-- [ ] Update `PROJECT_STATE.md` after every material part and leave a clear next action.
+- [x] Update `PROJECT_STATE.md` after every material part and leave a clear next action.
 
 Acceptance: another PC can follow `docs/COLD_START_PLAN.md`, reproduce the environment,
 understand what is complete, run the gates, and continue without chat history.

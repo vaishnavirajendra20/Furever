@@ -46,7 +46,7 @@ function RouteFocusShell() {
           <Route path="/profile" element={<Navigate to="/registry" replace />} />
           <Route path="/result/*" element={<Navigate to="/registry" replace />} />
           <Route path="/assist/*" element={<Navigate to="/registry" replace />} />
-          <Route path="/triage" element={<Navigate to="/registry" replace />} />
+          <Route path="/triage" element={<TriagePage />} />
           <Route path="/history/*" element={<Navigate to="/registry" replace />} />
           <Route path="/scans/*" element={<Navigate to="/registry" replace />} />
           <Route path="/veterinarians/*" element={<Navigate to="/registry" replace />} />

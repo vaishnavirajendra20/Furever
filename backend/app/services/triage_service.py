@@ -36,6 +36,9 @@ class TriageConversation:
     # instead of the legacy authenticated-dog assessment table.
     registry_dog_id: UUID | None = None
     registry_context: dict | None = None
+    private_dog_id: UUID | None = None
+    owner_account_id: UUID | None = None
+    context_kind: str = "anonymous"
     # Set once the assessment row has been written, so a repeated completion never duplicates it.
     assessment_saved: bool = False
 
@@ -68,6 +71,9 @@ class TriageService:
         dog_context: dict | None = None,
         registry_dog_id: UUID | None = None,
         registry_context: dict | None = None,
+        private_dog_id: UUID | None = None,
+        owner_account_id: UUID | None = None,
+        context_kind: str = "anonymous",
     ) -> TriageConversation:
         conversation = TriageConversation(
             session_id=uuid4(),
@@ -78,6 +84,9 @@ class TriageService:
             dog_context=dog_context,
             registry_dog_id=registry_dog_id,
             registry_context=registry_context,
+            private_dog_id=private_dog_id,
+            owner_account_id=owner_account_id,
+            context_kind=context_kind,
         )
         self._conversations[conversation.session_id] = conversation
         return conversation

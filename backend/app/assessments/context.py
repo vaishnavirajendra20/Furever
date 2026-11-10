@@ -31,6 +31,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.accounts.models import PrivateDog
 from app.assessments.models import Assessment
 from app.dogs.models import Dog
 from app.medications.models import Medication
@@ -133,4 +134,23 @@ def gather_dog_context(db: Session, dog: Dog) -> dict:
     }
 
 
-__all__ = ["age_group_for", "gather_dog_context"]
+def gather_private_dog_context(db: Session, dog: PrivateDog, legacy: Dog | None = None) -> dict:
+    """Build the same minimized context from the selected private profile only."""
+    context = {
+        "profile": {
+            "name": dog.name, "breed": dog.breed,
+            "age_group": age_group_for(dog.date_of_birth), "sex": dog.sex,
+            "allergies": dog.allergies, "medical_conditions": dog.medical_conditions,
+            "source": "owner_profile", "private_dog_id": str(dog.id),
+        },
+        "recent_visits": [], "current_medications": [], "recent_assessments": [],
+    }
+    if legacy is not None:
+        legacy_context = gather_dog_context(db, legacy)
+        context["recent_visits"] = legacy_context["recent_visits"]
+        context["current_medications"] = legacy_context["current_medications"]
+        context["recent_assessments"] = legacy_context["recent_assessments"]
+    return context
+
+
+__all__ = ["age_group_for", "gather_dog_context", "gather_private_dog_context"]

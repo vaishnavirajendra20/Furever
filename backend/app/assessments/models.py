@@ -67,4 +67,27 @@ class Assessment(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
-__all__ = ["Assessment", "SOURCE_AI_ASSESSMENT", "VERIFICATION_UNCONFIRMED"]
+class PrivateAssistantCheck(Base):
+    """Safe, profile-bound history for owner profiles without a legacy bridge."""
+
+    __tablename__ = "private_assistant_checks"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    private_dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("private_dogs.id"), nullable=False, index=True)
+    session_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, unique=True)
+    urgency: Mapped[str] = mapped_column(String, nullable=False)
+    triggered_red_flags: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    present_symptoms: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    possible_explanations: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
+    recommended_next_steps: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    what_to_monitor: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    onset: Mapped[str | None] = mapped_column(Text, nullable=True)
+    duration: Mapped[str | None] = mapped_column(Text, nullable=True)
+    severity_trend: Mapped[str | None] = mapped_column(String, nullable=True)
+    free_text_notes: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    source: Mapped[str] = mapped_column(String, nullable=False, default=SOURCE_AI_ASSESSMENT)
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default=VERIFICATION_UNCONFIRMED)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+__all__ = ["Assessment", "PrivateAssistantCheck", "SOURCE_AI_ASSESSMENT", "VERIFICATION_UNCONFIRMED"]

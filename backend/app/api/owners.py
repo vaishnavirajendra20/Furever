@@ -65,6 +65,14 @@ def get_current_owner(request: Request, db: Session = Depends(get_db)) -> OwnerA
     return owner
 
 
+def get_optional_current_owner(request: Request, db: Session = Depends(get_db)) -> OwnerAccount | None:
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer "):
+        return None
+    owner_id = verify_owner_token(header.removeprefix("Bearer ").strip())
+    return db.get(OwnerAccount, owner_id) if owner_id is not None else None
+
+
 def _clean(value: str | None) -> str | None:
     if value is None:
         return None
@@ -508,6 +516,8 @@ async def update_lost_case(case_id: uuid.UUID, body: LostDogCaseUpdate, db: Sess
     updates = body.model_dump(exclude_unset=True)
     if "photo_ids" in updates:
         dog = db.get(PrivateDog, case.private_dog_id)
+        if dog is None:
+            raise HTTPException(status_code=404, detail={"code": "private_dog_not_found", "message": "That private dog profile was not found."})
         _validate_case_photos(db, dog, updates["photo_ids"])
         updates["photo_ids"] = [str(item) for item in updates["photo_ids"]]
     for field, value in updates.items():
