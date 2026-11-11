@@ -31,8 +31,8 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.accounts.models import PrivateDog
-from app.assessments.models import Assessment
+from app.accounts.models import PrivateDog, PrivateDogCareEvent
+from app.assessments.models import Assessment, PrivateAssistantCheck
 from app.dogs.models import Dog
 from app.medications.models import Medication
 from app.visits.models import VeterinaryVisit
@@ -150,6 +150,42 @@ def gather_private_dog_context(db: Session, dog: PrivateDog, legacy: Dog | None 
         context["recent_visits"] = legacy_context["recent_visits"]
         context["current_medications"] = legacy_context["current_medications"]
         context["recent_assessments"] = legacy_context["recent_assessments"]
+    else:
+        care_events = db.scalars(
+            select(PrivateDogCareEvent)
+            .where(PrivateDogCareEvent.private_dog_id == dog.id)
+            .order_by(PrivateDogCareEvent.created_at.desc())
+            .limit(_RECENT_VISITS_LIMIT)
+        ).all()
+        context["recent_visits"] = [
+            {
+                "visit_date": event.event_at.isoformat() if event.event_at else event.created_at.isoformat(),
+                "reason_for_visit": event.event_type,
+                "diagnosis": None,
+                "tests_and_results": None,
+                "treatments_prescribed": event.summary,
+                "follow_up_recommendations": None,
+                "source": event.source,
+                "verification_status": event.verification_status,
+            }
+            for event in care_events
+        ]
+        checks = db.scalars(
+            select(PrivateAssistantCheck)
+            .where(PrivateAssistantCheck.private_dog_id == dog.id)
+            .order_by(PrivateAssistantCheck.created_at.desc())
+            .limit(_RECENT_ASSESSMENTS_LIMIT)
+        ).all()
+        context["recent_assessments"] = [
+            {
+                "created_at": check.created_at.isoformat(),
+                "urgency": check.urgency,
+                "present_symptoms": check.present_symptoms,
+                "source": check.source,
+                "verification_status": check.verification_status,
+            }
+            for check in checks
+        ]
     return context
 
 

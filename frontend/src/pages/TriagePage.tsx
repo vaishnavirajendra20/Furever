@@ -34,8 +34,9 @@ export function TriagePage() {
 
 function DogTriageConversation({ registryDogId, privateDogId, lostCaseCode, foundReportCode }: { registryDogId?: string; privateDogId?: string; lostCaseCode?: string; foundReportCode?: string }) {
   const { token } = useAuth();
+  const ownerToken = privateDogId ? localStorage.getItem("furever-owner-token") : null;
   const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
-    useTriage(token);
+    useTriage(ownerToken ?? token);
 
   if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId, privateDogId, lostCaseCode, foundReportCode })} busy={busy} error={error} registryDogId={registryDogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} />;
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { StarBorder } from "../components/StarBorder";
+import { LoadingStatus } from "../components/LoadingStatus";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 import { ApiError } from "../lib/api";
@@ -73,6 +74,8 @@ export function LoginPage() {
           </label>
 
           {error && <p className="auth-error" role="alert">{error}</p>}
+
+          <LoadingStatus active={busy} title="Signing you in" detail="Checking your review account and preparing the registry." />
 
           <div className="flow-actions">
             <StarBorder type="submit" color={starColor} disabled={busy}>

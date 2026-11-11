@@ -143,6 +143,22 @@ protected test - it must never be skipped or deleted. See `PROJECT_PLAN.md` and
 
 ---
 
+## One-click Windows launcher
+
+Build the desktop launcher with the .NET 8 SDK:
+
+```powershell
+.\scripts\build-launcher.ps1
+```
+
+Then double-click `dist\Furever\Furever.exe`. It applies database migrations, starts
+Ollama when installed, starts the FastAPI backend and Vite frontend, waits for readiness,
+and opens Furever in the browser. Right-click the Furever tray icon to reopen the site,
+open logs, or stop the stack cleanly. Keep the generated executable inside the project
+folder (or its `dist\Furever` folder) so it can locate `backend` and `frontend`.
+
+Logs are written to `%LOCALAPPDATA%\Furever`.
+
 ## Testing
 
 ```powershell

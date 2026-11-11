@@ -213,11 +213,10 @@ export class ApiError extends Error {
 }
 
 const UNREACHABLE =
-  "The analysis service is not responding. It may still be starting up — wait a moment and " +
-  "try again. If it keeps happening, restart it with scripts/dev.ps1.";
+  "Furever is taking longer than expected to respond. Please try again in a moment.";
 
 const SERVER_ERROR =
-  "Something went wrong on the server while handling that photo. Please try again.";
+  "Furever encountered a server error. Please try again.";
 
 const BAD_REQUEST =
   "That photo could not be sent for analysis. Please choose it again.";
@@ -235,7 +234,7 @@ const BAD_REQUEST =
  * else - FastAPI's own list-shaped validation errors, a bare string detail, a proxy error
  * page, an empty body - is somebody else's shape and gets copy chosen from the status.
  */
-function describeFailure(status: number, body: unknown): { message: string; code?: string } {
+function describeFailure(status: number, body: unknown, path: string): { message: string; code?: string } {
   const detail = (body as { detail?: unknown } | null)?.detail;
 
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
@@ -256,7 +255,9 @@ function describeFailure(status: number, body: unknown): { message: string; code
   if (status >= 500) return { message: SERVER_ERROR, code: "server_error" };
   if (status === 404) {
     return {
-      message: "That analysis no longer exists. Uploads are deleted automatically.",
+      message: path.startsWith("/analysis")
+        ? "That analysis no longer exists. Uploads are deleted automatically."
+        : "That page or record could not be found.",
       code: "not_found",
     };
   }
@@ -269,9 +270,12 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const retryable = method === "GET" || method === "HEAD";
   let response: Response | undefined;
   for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt += 1) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), retryable ? 10000 : 15000);
     try {
-      response = await fetch(`${BASE}${path}`, init);
+      response = await fetch(`${BASE}${path}`, { ...init, signal: controller.signal });
     } catch {
+      window.clearTimeout(timeout);
       if (attempt === 0 && retryable) {
         await new Promise((resolve) => window.setTimeout(resolve, 250));
         continue;
@@ -285,6 +289,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
         offline ? "offline" : "backend_unavailable",
       );
     }
+    window.clearTimeout(timeout);
     if (!(retryable && (response.status === 502 || response.status === 503 || response.status === 504) && attempt === 0)) {
       break;
     }
@@ -300,7 +305,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Not JSON - a proxy error page, or an empty body. describeFailure handles it.
     }
-    const { message, code } = describeFailure(response.status, body);
+    const { message, code } = describeFailure(response.status, body, path);
     throw new ApiError(message, response.status, code);
   }
 

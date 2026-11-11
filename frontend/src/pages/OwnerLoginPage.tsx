@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { LoadingStatus } from "../components/LoadingStatus";
 import { ApiError } from "../lib/api";
 import { ownersApi } from "../lib/ownersApi";
 
@@ -41,8 +42,13 @@ export function OwnerLoginPage() {
       <label className="field"><span className="field-label">Owner login</span><input className="field-input" required minLength={3} value={loginId} onChange={(event) => setLoginId(event.target.value)} autoComplete="username" /></label>
       <label className="field"><span className="field-label">Password</span><input className="field-input" required minLength={8} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={registering ? "new-password" : "current-password"} /></label>
       {error && <p className="auth-error" role="alert">{error}</p>}
+      <LoadingStatus
+        active={busy}
+        title={registering ? "Creating your owner account" : "Signing you in"}
+        detail="Checking your account and preparing your private dog area."
+      />
       <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Working…" : registering ? "Create account" : "Sign in"}</button>
     </form>
-    <button className="btn btn-secondary" type="button" onClick={() => { setRegistering(!registering); setError(""); }}>{registering ? "I already have an account" : "Create a new owner account"}</button>
+    <button className="btn btn-secondary auth-switch" type="button" onClick={() => { setRegistering(!registering); setError(""); }}>{registering ? "I already have an account" : "Create a new owner account"}</button>
   </section></div>;
 }
