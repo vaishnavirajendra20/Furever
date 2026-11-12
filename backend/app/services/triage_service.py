@@ -95,7 +95,7 @@ class TriageService:
         return self._conversations.get(session_id)
 
     async def pending_question(self, conversation: TriageConversation) -> Question | None:
-        return await next_question(conversation.session, self._selector)
+        return await next_question(conversation.session, self._selector, conversation.dog_context)
 
     async def record_screen(
         self,

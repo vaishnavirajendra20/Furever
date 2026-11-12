@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.accounts.models import OwnerAccount, PrivateDog
 from app.api.owners import _owner_dog, get_current_owner
+from app.assessments.models import PrivateAssistantCheck
 from app.db.session import get_db
 from app.dogs.security import (
     hash_password,
@@ -151,6 +152,33 @@ async def veterinarian_pet_records(private_dog_id: uuid.UUID, db: Session = Depe
         .limit(200)
     ).all()
     return [_record_response(record, author_name=name) for record, name in rows]
+
+
+@router.get("/private-veterinarians/me/pets/{private_dog_id}/assistant-history")
+async def veterinarian_pet_assistant_history(private_dog_id: uuid.UUID, db: Session = Depends(get_db), vet: VeterinarianAccount = Depends(_current_veterinarian)) -> list[dict]:
+    """Return completed AI checks only for pets currently shared with this account."""
+    dog = _vet_grant(db, vet, private_dog_id)
+    checks = db.scalars(
+        select(PrivateAssistantCheck)
+        .where(PrivateAssistantCheck.private_dog_id == dog.id)
+        .order_by(PrivateAssistantCheck.created_at.desc())
+        .limit(100)
+    ).all()
+    return [
+        {
+            "id": str(check.id),
+            "created_at": check.created_at.replace(tzinfo=UTC).isoformat() if check.created_at.tzinfo is None else check.created_at.isoformat(),
+            "urgency": check.urgency,
+            "triggered_red_flags": check.triggered_red_flags,
+            "present_symptoms": check.present_symptoms,
+            "possible_explanations": check.possible_explanations,
+            "recommended_next_steps": check.recommended_next_steps,
+            "what_to_monitor": check.what_to_monitor,
+            "source": check.source,
+            "verification_status": check.verification_status,
+        }
+        for check in checks
+    ]
 
 
 @router.post("/owners/private-dogs/{private_dog_id}/veterinarians", status_code=status.HTTP_201_CREATED)

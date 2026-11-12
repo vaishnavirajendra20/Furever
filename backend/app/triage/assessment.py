@@ -282,7 +282,11 @@ def _build_prompt(
         f"{episode_text}\n\n"
         "This dog's known medical context (background only, not evidence for a specific "
         "cause):\n"
-        f"{dog_context_text}\n\n"
+        f"{dog_context_text}\n"
+        "A veterinary record marked RECENT is from the last 90 days. HISTORICAL means it is "
+        "91-730 days old and must not be treated as a current condition, medication, or plan. "
+        "Records older than 730 days are omitted. Owner-entered summaries and AI checks are "
+        "not veterinarian-confirmed.\n\n"
         "Shared registry visual observations (structured evidence only; do not treat them "
         "as a diagnosis or as more certain than their status):\n"
         f"{registry_context_text}\n\n"
@@ -321,31 +325,39 @@ def _render_dog_context(dog_context: dict | None) -> str:
 
     profile = dog_context.get("profile") or {}
     if profile.get("name"):
-        lines.append(f"name: {profile['name']}")
+        lines.append(f"name: {_prompt_text(profile['name'])}")
     if profile.get("breed"):
-        lines.append(f"breed: {profile['breed']}")
+        lines.append(f"owner profile breed (confirmation not recorded): {_prompt_text(profile['breed'])}")
+    if profile.get("confirmed_breed"):
+        lines.append(f"owner-confirmed breed: {_prompt_text(profile['confirmed_breed'])} (source: owner-confirmed photo decision)")
     if profile.get("age_group") and profile["age_group"] != "unknown":
         lines.append(f"age group: {profile['age_group']}")
     if profile.get("sex"):
-        lines.append(f"sex: {profile['sex']}")
+        lines.append(f"sex: {_prompt_text(profile['sex'])}")
     if profile.get("allergies"):
-        lines.append(f"known allergies: {profile['allergies']}")
+        lines.append(f"known allergies (owner profile): {_prompt_text(profile['allergies'])}")
     if profile.get("medical_conditions"):
-        lines.append(f"known medical conditions: {profile['medical_conditions']}")
+        lines.append(f"medical details (owner profile; not independently verified): {_prompt_text(profile['medical_conditions'])}")
 
     for visit in dog_context.get("recent_visits") or []:
         date_part = f" on {visit['visit_date']}" if visit.get("visit_date") else ""
-        parts = [f"vet visit{date_part}"]
+        status = visit.get("temporal_status", "historical")
+        record_type = visit.get("record_type", "veterinary_visit")
+        author = visit.get("author_role", "record source")
+        parts = [f"{status.upper()} {record_type} recorded {author}{date_part}"]
         if visit.get("reason_for_visit"):
-            parts.append(f"reason: {visit['reason_for_visit']}")
+            parts.append(f"reason/type: {_prompt_text(visit['reason_for_visit'])}")
+        if visit.get("summary"):
+            parts.append(f"original summary: {_prompt_text(visit['summary'])}")
         if visit.get("diagnosis"):
-            parts.append(f"confirmed diagnosis: {visit['diagnosis']}")
+            diagnosis_label = "veterinarian-confirmed diagnosis" if visit.get("verification_status") == "verified" else "unverified diagnosis text"
+            parts.append(f"{diagnosis_label}: {_prompt_text(visit['diagnosis'])}")
         if visit.get("tests_and_results"):
-            parts.append(f"tests: {visit['tests_and_results']}")
+            parts.append(f"tests: {_prompt_text(visit['tests_and_results'])}")
         if visit.get("treatments_prescribed"):
-            parts.append(f"treatment: {visit['treatments_prescribed']}")
+            parts.append(f"treatment recorded (not evidence of current medication): {_prompt_text(visit['treatments_prescribed'])}")
         if visit.get("follow_up_recommendations"):
-            parts.append(f"follow-up: {visit['follow_up_recommendations']}")
+            parts.append(f"follow-up recorded (not current unless recent and reconfirmed): {_prompt_text(visit['follow_up_recommendations'])}")
         parts.append(
             f"source: {visit.get('source', 'unknown')}, "
             f"status: {visit.get('verification_status', 'unknown')}"
@@ -353,11 +365,29 @@ def _render_dog_context(dog_context: dict | None) -> str:
         lines.append("; ".join(parts))
 
     for medication in dog_context.get("current_medications") or []:
-        instructions = f" — {medication['instructions']}" if medication.get("instructions") else ""
         lines.append(
-            f"current medication: {medication['name']}{instructions} "
-            f"({medication.get('verification_status', 'unknown')})"
+            f"current medication record: {_prompt_text(medication['name'])}; "
+            f"source: {medication.get('source', 'unknown')}; "
+            f"status: {medication.get('verification_status', 'unknown')}; "
+            f"recorded dates: {medication.get('start_date') or 'not recorded'} to {medication.get('end_date') or 'not recorded'}"
         )
+
+    for event in dog_context.get("recent_care_events") or []:
+        lines.append(
+            f"owner care event on {event.get('date', 'date unknown')}: "
+            f"{_prompt_text(event.get('event_type', 'care'))}; {_prompt_text(event.get('summary', ''))}; "
+            f"source: {event.get('source', 'unknown')}; status: {event.get('verification_status', 'unknown')}"
+        )
+
+    mood_summary = dog_context.get("mood_summary") or {}
+    if mood_summary.get("observations"):
+        lines.append("owner-recorded mood observations (categorical, non-clinical):")
+        for mood in mood_summary["observations"][:5]:
+            note = f"; note: {_prompt_text(mood['note'])}" if mood.get("note") else ""
+            lines.append(
+                f"- {mood.get('date', 'date unknown')}: {mood.get('mood', 'unknown')}{note}; "
+                f"source: {mood.get('source', 'unknown')}; status: {mood.get('verification_status', 'unknown')}"
+            )
 
     for assessment in dog_context.get("recent_assessments") or []:
         symptoms = ", ".join(assessment.get("present_symptoms") or []) or "no symptoms"
@@ -367,6 +397,13 @@ def _render_dog_context(dog_context: dict | None) -> str:
         )
 
     return "\n".join(lines) if lines else "(no authenticated dog context)"
+
+
+def _prompt_text(value: object, limit: int = 500) -> str:
+    """Bound profile/record text before it enters an LLM prompt."""
+    if value is None:
+        return ""
+    return str(value).strip()[:limit]
 
 
 def _render_registry_context(registry_context: dict | None) -> str:

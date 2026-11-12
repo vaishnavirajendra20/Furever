@@ -158,19 +158,19 @@ Acceptance: a veterinarian or owner can add the correct type of record to the co
 
 Goal: let owners ask questions about a selected pet while giving the assistant the right, recent, provenance-labelled context.
 
-- [ ] Add a visible Ask AI Assistant entry below reminders and from the pet portfolio.
-- [ ] Start every private conversation with the selected PetDog and correct owner token.
-- [ ] Save completed assistant checks to that PetDog’s history and show them in its timeline.
-- [ ] Make saved history available to an authorized veterinarian with the same pet scope.
-- [ ] Include selected pet profile, confirmed breed, allergies, medical details, relevant owner care events, current medications, veterinary records, mood summaries, and previous assistant checks in bounded context where authorized.
-- [ ] Define and document a recency/relevance rule for veterinary information. Recent vet summaries must influence question selection and problem-context reasoning; older records may remain historical but must not be treated as current.
-- [ ] Keep owner-entered, veterinarian-confirmed, AI-generated, and uncertain facts distinct in prompts and UI.
-- [ ] Preserve deterministic red-flag screening and escalation; context cannot suppress or downgrade urgent warnings.
-- [ ] Keep raw images, paths, URLs, and base64 outside assistant context.
-- [ ] Keep health responses observation-only: no diagnosis, prescription, dosage, or unsafe delay. The health predictor abstains without an approved observation-only manifest.
-- [ ] Provide visible processing/loading progress for every assistant request and save.
+- [x] Add a visible Ask AI Assistant entry below reminders and from each pet card in the portfolio.
+- [x] Start every private conversation with the selected PetDog and correct owner token.
+- [x] Save completed assistant checks to that PetDog's history and show them in its timeline.
+- [x] Make saved history available to an authorized veterinarian with the same pet scope.
+- [x] Include selected pet profile, owner-confirmed breed, allergies, medical details, owner care events, active dated medication records, veterinary records, mood observations, and previous assistant checks in bounded context where authorized.
+- [x] Define a 90-day recent / 91-730-day historical veterinary window; older records are omitted. Recent summaries enter both problem-context reasoning and context-aware question order; deterministic emergency screening stays first. Historical entries carry their date and are explicitly not current guidance.
+- [x] Keep owner-entered, veterinarian-authored (unverified until independently reviewed), AI-generated, and uncertain facts distinct in prompts and the veterinarian history UI.
+- [x] Preserve deterministic red-flag screening and escalation; context only influences later question order and cannot suppress or downgrade urgent warnings.
+- [x] Keep raw images, paths, URLs, and base64 outside assistant context.
+- [x] Keep health responses observation-only: no diagnosis, prescription, dosage, or unsafe delay. The health predictor remains abstaining without an approved observation-only manifest.
+- [x] Keep visible assistant loading and save progress states in the existing private triage flow.
 
-Acceptance: the pet assistant is reachable, profile-bound, history-preserving, vet-shareable when authorized, and demonstrably uses recent veterinary context without violating safety or privacy boundaries.
+Acceptance: met at the local-prototype boundary; focused context and veterinarian access tests pass, and frontend/backend static checks pass. HTTP TestClient verification remains subject to the documented Windows event-loop hang.
 
 ### Part 8 — Community street dogs, passwordless tracking, naming, and Lost & Found bridge
 

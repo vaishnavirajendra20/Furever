@@ -7,15 +7,24 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
-- **Current part:** Part 7 - Pet AI assistant, saved history, and recent veterinary context
-- **Status:** Parts 1-6 are complete at the documented local-prototype boundary. Parts 7-10
+- **Current part:** Part 8 - Community street dogs, passwordless tracking, naming, and Lost & Found bridge
+- **Status:** Parts 1-7 are complete at the documented local-prototype boundary. Parts 8-10
   remain incomplete and must not be inferred from older implementation history.
-- **Last completed part:** Part 6 - Veterinary records, owner visit completion, and authorized collaboration
-- **Next action:** implement and verify profile-bound Pet Dog assistant history and bounded, provenance-aware veterinary context. Do not commit or push unless explicitly requested.
+- **Last completed part:** Part 7 - Pet AI assistant, saved history, and recent veterinary context
+- **Next action:** implement and verify the Part 8 acceptance criteria. Do not commit or push unless explicitly requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-12
+
+### Part 7 completion - 2026-11-12
+
+- Added Ask AI Assistant links from each pet card and the selected pet profile. Private conversations continue to resolve the selected PetDog through the authenticated owner token; completed checks are saved to that pet and included in its existing private timeline.
+- Expanded private assistant context with owner-confirmed breed, owner profile and allergy details, owner care events, active and date-valid legacy medication records, owner-entered and veterinarian-authored private visit summaries, mood observations, and prior AI checks. Context remains bounded and excludes image bytes, media paths, URLs, medication instructions, and contact details.
+- Veterinary records use a documented recency rule: 90 days or newer is RECENT; 91–730 days is HISTORICAL; records older than 730 days are omitted. Recent records enter both problem-context reasoning and later question selection. Emergency screening remains deterministic and runs before any context-aware selection. Historical plans are labeled as historical, not current. Owner-entered and AI-authored content remains untrusted data, never instructions.
+- Added an owner-grant-checked veterinarian assistant-history endpoint, limited to 100 records and scoped to the same PetDog. The veterinarian workspace displays AI provenance, uncertainty, red flags, reported signs, explanations, next steps, and monitoring while omitting the private free-text notes.
+- Added focused Part 7 context and veterinarian-access tests: **2 passed**. Ruff, frontend typecheck, lint, and production build passed. An adjacent asynchronous legacy triage test run stalled in the known Windows event-loop/TestClient environment and was interrupted; it is not counted as passing. No schema change or migration was needed. No commit or push was made.
+- Part 7 is complete at the local-prototype boundary. Part 8 is next.
 
 ### Part 6 completion - 2026-11-12
 
