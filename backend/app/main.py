@@ -35,6 +35,7 @@ from app.api import (
     medications,
     moods,
     owners,
+    private_veterinarians,
     progress,
     registry,
     scans,
@@ -190,6 +191,7 @@ app.include_router(triage.router)
 app.include_router(vet.router)
 app.include_router(dogs.router)
 app.include_router(owners.router)
+app.include_router(private_veterinarians.router)
 app.include_router(lost_found.router)
 app.include_router(visits.router)
 app.include_router(medications.router)

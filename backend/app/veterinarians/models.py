@@ -24,7 +24,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -100,4 +100,47 @@ class TreatmentOutcome(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
-__all__ = ["TreatmentOutcome", "Veterinarian", "VetReview"]
+class VeterinarianAccount(Base):
+    """Login identity for veterinarians invited to private PetDog records."""
+
+    __tablename__ = "veterinarian_accounts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    veterinarian_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("veterinarians.id"), unique=True, nullable=False)
+    login_id: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+    password_salt: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class PrivateDogVeterinarianAccess(Base):
+    """Owner-controlled grant for one veterinarian account and one PetDog."""
+
+    __tablename__ = "private_dog_veterinarian_access"
+    __table_args__ = (UniqueConstraint("private_dog_id", "veterinarian_account_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    private_dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("private_dogs.id"), nullable=False, index=True)
+    veterinarian_account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("veterinarian_accounts.id"), nullable=False, index=True)
+    granted_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class PrivateDogVeterinaryRecord(Base):
+    """Owner summaries and veterinarian reports with original text and provenance."""
+
+    __tablename__ = "private_dog_veterinary_records"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    private_dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("private_dogs.id"), nullable=False, index=True)
+    record_type: Mapped[str] = mapped_column(String, nullable=False)
+    veterinarian_account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("veterinarian_accounts.id"), nullable=True, index=True)
+    visit_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    original_text: Mapped[str] = mapped_column(Text, nullable=False)
+    treatment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    follow_up: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+__all__ = ["TreatmentOutcome", "Veterinarian", "VetReview", "VeterinarianAccount", "PrivateDogVeterinarianAccess", "PrivateDogVeterinaryRecord"]

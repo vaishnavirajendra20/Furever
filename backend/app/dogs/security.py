@@ -94,11 +94,33 @@ def verify_owner_token(token: str) -> UUID | None:
         return UUID(owner_text)
     except ValueError:
         return None
+
+
+def issue_veterinarian_token(veterinarian_account_id: UUID) -> str:
+    """Return a signed, seven-day veterinarian-scoped bearer token."""
+    payload = f"veterinarian:{veterinarian_account_id}:{int(time.time())}"
+    return f"{payload}.{_sign(payload)}"
+
+
+def verify_veterinarian_token(token: str) -> UUID | None:
+    """Return the veterinarian-account id if the scoped token is valid."""
+    try:
+        payload, signature = token.split(".", 1)
+        if not payload.startswith("veterinarian:") or not hmac.compare_digest(_sign(payload), signature):
+            return None
+        _, account_text, issued_text = payload.split(":", 2)
+        if int(time.time()) - int(issued_text) > _OWNER_TOKEN_TTL_SECONDS:
+            return None
+        return UUID(account_text)
+    except ValueError:
+        return None
 __all__ = [
     "hash_password",
     "issue_owner_token",
     "issue_token",
+    "issue_veterinarian_token",
     "verify_owner_token",
     "verify_password",
     "verify_token",
+    "verify_veterinarian_token",
 ]

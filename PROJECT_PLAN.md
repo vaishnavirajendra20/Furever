@@ -143,16 +143,16 @@ Acceptance: the timeline contains the supported pet history with filters, proven
 
 Goal: represent veterinary care accurately and safely in the pet record.
 
-- [ ] Allow an authorized logged-in veterinarian to add a report to the correct PetDog when the owner has granted the required access.
-- [ ] Show authorized veterinary reports in that pet’s timeline with date, author/role, source, verification status, summary, treatment, and follow-up fields as appropriate.
-- [ ] Add an owner action named `Vet visit completed` for recording a visit afterward.
-- [ ] Let the owner describe what the veterinarian said, found, prescribed, or asked them to monitor without forcing a formal diagnosis field.
-- [ ] Store the owner-entered summary and provenance. If AI creates a condensed summary, label it AI-generated and keep the original owner text for authorized users.
-- [ ] Never convert an owner summary or AI summary into a verified veterinary diagnosis.
-- [ ] Enforce veterinarian, owner, and caregiver permissions at route and record level.
-- [ ] Include loading, save, validation, conflict, retry, and unauthorized states.
+- [x] Allow an authorized logged-in veterinarian to add a report to the correct PetDog when the owner has granted the required access.
+- [x] Show authorized veterinary reports in that pet's timeline with date, author/role, source, verification status, summary, treatment, and follow-up fields as appropriate.
+- [x] Add an owner action named `Vet visit completed` for recording a visit afterward.
+- [x] Let the owner describe what the veterinarian said, found, prescribed, or asked them to monitor without forcing a formal diagnosis field.
+- [x] Store the owner-entered summary and provenance. If AI creates a condensed summary, label it AI-generated and keep the original owner text for authorized users.
+- [x] Never convert an owner summary or AI summary into a verified veterinary diagnosis.
+- [x] Enforce veterinarian, owner, and caregiver permissions at route and record level.
+- [x] Include loading, save, validation, conflict, retry, and unauthorized states.
 
-Acceptance: a vet or owner can add the correct type of record to the correct pet, the timeline shows it clearly, access is authorized, and provenance is never lost.
+Acceptance: a veterinarian or owner can add the correct type of record to the correct pet, the timeline shows it clearly, access is authorized, and provenance is never lost. Part 6 is complete at the local-prototype boundary; identity verification and production authentication hardening remain separate release gates.
 
 ### Part 7 — Pet AI assistant, saved history, and recent veterinary context
 

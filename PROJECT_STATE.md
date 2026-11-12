@@ -7,15 +7,24 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
-- **Current part:** Part 6 - Veterinary records, owner visit completion, and authorized collaboration
-- **Status:** Parts 1-5 are complete at the documented local-prototype boundary. Parts 6-10
+- **Current part:** Part 7 - Pet AI assistant, saved history, and recent veterinary context
+- **Status:** Parts 1-6 are complete at the documented local-prototype boundary. Parts 7-10
   remain incomplete and must not be inferred from older implementation history.
-- **Last completed part:** Part 5 - Unified pet timeline, photo history, mood tracking, and chart
-- **Next action:** implement and verify veterinary records, owner-recorded visit summaries, and veterinarian/caregiver permissions. Do not commit or push unless explicitly requested.
+- **Last completed part:** Part 6 - Veterinary records, owner visit completion, and authorized collaboration
+- **Next action:** implement and verify profile-bound Pet Dog assistant history and bounded, provenance-aware veterinary context. Do not commit or push unless explicitly requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-12
+
+### Part 6 completion - 2026-11-12
+
+- Added veterinarian accounts with separate seven-day signed tokens, password hashing, and an owner-controlled per-PetDog grant. Veterinarians can list only pets shared with their account, read that pet's private veterinary history, and submit reports. Owners can remove a grant; revoked access immediately blocks further reads and writes. Public RegistryDog routes remain separate.
+- Added owner-only `Vet visit completed` summaries and a veterinarian workspace for adding reports with visit date/time, original wording, treatment, and follow-up. Records retain distinct author role, source, and verification labels and appear in the private Pet Dogs timeline. Owner wording remains verbatim and unverified; no formal diagnosis is required or generated.
+- Caregivers can read veterinary history through their existing PetDog membership. Only the primary owner can create owner summaries or grant/revoke veterinarian access. Cross-pet access is denied. Self-registered veterinarian identities remain unverified, and reports stay unverified until an independent identity-verification process exists.
+- Added migration `e0f1a2b3c4d5` for veterinarian accounts, access grants, and private veterinary records. Clean Alembic upgrade to head and downgrade to base passed; the new migration is the single head. Owner and veterinarian token separation check passed. Frontend typecheck, lint, production build, Ruff, Python compilation, and `git diff --check` passed.
+- Focused tests were added for owner summaries, veterinarian access, revocation, caregiver boundaries, validation, and provenance. The direct-route contract test passed (1 passed), covering registration/login token scope, grant, vet report, owner summary, caregiver denial, and revocation. HTTP TestClient tests remain blocked before requests: Windows asyncio event-loop initialization stalls in its socket self-pipe accept path. No HTTP endpoint test pass is claimed. No commit or push was made.
+- Part 6 is complete at the local-prototype boundary. Part 7 is next.
 ### Part 5 completion - 2026-11-12
 
 - Replaced the Pet Dogs `Care timeline` section with a unified, private `Timeline` containing chronological pet photos, AI photo observations, owner care events, completed reminders, per-pet mood observations, saved assistant checks, supported legacy veterinary visits and reports, medications, and AI assessments. Each item retains source, verification, and private visibility labels. Filters include All, Photos, Care, AI, Mood, and Veterinary.

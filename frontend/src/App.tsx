@@ -7,6 +7,7 @@ import { MainNav } from "./components/MainNav";
 import { LoginPage } from "./pages/LoginPage";
 import { MyDogsPage } from "./pages/MyDogsPage";
 import { OwnerLoginPage } from "./pages/OwnerLoginPage";
+import { PrivateVeterinarianPage } from "./pages/PrivateVeterinarianPage";
 import { PrivateDogPage } from "./pages/PrivateDogPage";
 import { TriagePage } from "./pages/TriagePage";
 import { SightingCapturePage } from "./pages/SightingCapturePage";
@@ -35,6 +36,7 @@ function RouteFocusShell() {
           <Route path="/" element={<Navigate to="/registry" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/owner-login" element={<OwnerLoginPage />} />
+          <Route path="/veterinarian-portal" element={<PrivateVeterinarianPage />} />
           <Route path="/my-dogs" element={<MyDogsPage />} />
           <Route path="/my-dogs/:dogId" element={<PrivateDogPage />} />
           <Route path="/report" element={<SightingCapturePage />} />

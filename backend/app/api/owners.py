@@ -48,6 +48,7 @@ from app.medications.models import Medication
 from app.moods.models import MOODS, MoodEntry, PrivateDogMoodEntry
 from app.moods.schemas import PrivateDogMoodCreate
 from app.registry.models import LostFoundNotification
+from app.veterinarians.models import PrivateDogVeterinaryRecord, Veterinarian, VeterinarianAccount
 from app.visits.models import VeterinaryVisit, VisitDocument
 
 logger = structlog.get_logger(__name__)
@@ -511,6 +512,19 @@ def _private_timeline(db: Session, dog: PrivateDog, *, offset: int = 0, limit: i
     # Completed reminders are historical actions; open reminders remain in the reminders list.
     for reminder in db.scalars(select(PrivateDogReminder).where(PrivateDogReminder.private_dog_id == dog.id, PrivateDogReminder.completed_at.is_not(None)).order_by(PrivateDogReminder.completed_at.desc()).limit(window)).all():
         rows.append(_timeline_row(reminder.id, "care_event", reminder.completed_at, "Reminder completed", reminder.title, "owner_entered", "owner_entered"))
+    vet_records = db.execute(
+        select(PrivateDogVeterinaryRecord, Veterinarian.full_name)
+        .outerjoin(VeterinarianAccount, VeterinarianAccount.id == PrivateDogVeterinaryRecord.veterinarian_account_id)
+        .outerjoin(Veterinarian, Veterinarian.id == VeterinarianAccount.veterinarian_id)
+        .where(PrivateDogVeterinaryRecord.private_dog_id == dog.id)
+        .order_by(PrivateDogVeterinaryRecord.visit_at.desc(), PrivateDogVeterinaryRecord.created_at.desc())
+        .limit(window)
+    ).all()
+    for record, author_name in vet_records:
+        kind = "owner_vet_summary" if record.record_type == "owner_visit_summary" else "veterinary_report"
+        title = "Vet visit completed" if record.record_type == "owner_visit_summary" else "Veterinary report"
+        summary = "; ".join(value for value in (record.original_text, record.treatment, record.follow_up) if value)
+        rows.append(_timeline_row(record.id, kind, record.visit_at, title, summary, record.source, record.verification_status, author_role="owner" if record.record_type == "owner_visit_summary" else "veterinarian", author_name=author_name))
     rows.sort(key=lambda row: row["occurred_at"], reverse=True)
     page = rows[offset : offset + limit]
     return page, len(rows) > offset + limit
@@ -529,6 +543,7 @@ async def private_dog_passport(
     timeline, timeline_has_more = _private_timeline(db, dog)
     return {
         "dog": _private_profile(dog),
+        "permissions": {"is_owner": dog.owner_account_id == owner.id},
         "visibility": {"mode": dog.sharing_mode, "public": False, "description": "Private to the owner account and invited caregivers."},
         "photos": [_private_photo(photo, dog) for photo in photos],
         "care_events": [{"id": str(event.id), "event_type": event.event_type, "summary": event.summary, "event_at": event.event_at.isoformat() if event.event_at else None, "source": event.source, "verification_status": event.verification_status, "visibility": event.visibility} for event in events],

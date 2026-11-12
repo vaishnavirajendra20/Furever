@@ -8,6 +8,7 @@ const links = [
   { to: "/found-report", label: "Report found dog" },
   { to: "/login", label: "Sign in" },
   { to: "/my-dogs", label: "My Dogs" },
+  { to: "/veterinarian-portal", label: "Veterinarian workspace" },
   { to: "/triage", label: "Care assistant" },
 ];
 
