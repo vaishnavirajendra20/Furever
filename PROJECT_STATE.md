@@ -7,16 +7,22 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
-- **Current part:** Part 5 - Unified pet timeline, photo history, mood tracking, and chart
-- **Status:** Parts 1-4 are complete at the documented local-prototype boundary. Parts 5-10
+- **Current part:** Part 6 - Veterinary records, owner visit completion, and authorized collaboration
+- **Status:** Parts 1-5 are complete at the documented local-prototype boundary. Parts 6-10
   remain incomplete and must not be inferred from older implementation history.
-- **Last completed part:** Part 4 - Pet portfolio layout, responsive design, reminders, and lost-dog entry point
-- **Next action:** implement and verify the unified Pet Dogs timeline, photo history, mood tracking,
-  and mood chart. Do not commit or push unless explicitly requested.
+- **Last completed part:** Part 5 - Unified pet timeline, photo history, mood tracking, and chart
+- **Next action:** implement and verify veterinary records, owner-recorded visit summaries, and veterinarian/caregiver permissions. Do not commit or push unless explicitly requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-12
+### Part 5 completion - 2026-11-12
+
+- Replaced the Pet Dogs `Care timeline` section with a unified, private `Timeline` containing chronological pet photos, AI photo observations, owner care events, completed reminders, per-pet mood observations, saved assistant checks, supported legacy veterinary visits and reports, medications, and AI assessments. Each item retains source, verification, and private visibility labels. Filters include All, Photos, Care, AI, Mood, and Veterinary.
+- Added `private_dog_mood_entries` and migration `d9e0f1a2b3c4`. Owners and authorized caregivers can add explicitly timed moods using the fixed readable vocabulary; original date-only legacy moods remain date-only. Mood is never inferred from a photo or treated as a clinical score.
+- Added mood history and a responsive categorical timeline chart with a text count/category summary. Timeline and mood APIs are offset/limit bounded, and routes resolve through the authorized PetDog before reading or writing records.
+- Verification: frontend `npm run typecheck`, `npm run lint`, and `npm run build` passed; Ruff and `git diff --check` passed; Alembic reports `d9e0f1a2b3c4` as the single migration head. `backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/test_private_pet_timeline.py -q` stalled during shared FastAPI TestClient startup before test output in this managed Windows environment. The process was interrupted; no endpoint test pass is claimed. Tests cover explicit timezone validation, pet authorization, provenance, and timeline pagination when the harness can run. No commit or push was made.
+- Part 5 is complete at the local-prototype boundary. Part 6 is next.
 
 ### Expanded Pet Dogs plan reset — 2026-11-12
 

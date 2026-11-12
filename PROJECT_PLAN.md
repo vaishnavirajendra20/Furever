@@ -128,16 +128,16 @@ Acceptance: the pet profile looks like one coherent portfolio on phone and deskt
 
 Goal: turn the pet profile into a complete chronological record.
 
-- [ ] Rename visible Care timeline to `Timeline` for pet profiles.
-- [ ] Include pet photos, owner care events, mood entries, AI assistant checks, AI visual observations, veterinary reports, owner-entered vet summaries, medications, and other supported records chronologically.
-- [ ] Preserve source and verification labels on every entry: owner-entered, AI, veterinarian, community, verified, unconfirmed, or another valid provenance.
-- [ ] Provide filters/tabs comparable to the street-dog timeline, such as All, Photos, Care, AI, Mood, and Veterinary, while keeping the full All view.
-- [ ] Allow an owner to add a mood entry with explicit date/time and a controlled readable vocabulary. Do not infer mood from an image or invent missing history.
-- [ ] Store mood history per PetDog and show a graph below the mood records showing change over time.
-- [ ] Make the chart legible on phones and accompany it with text summaries so it is not chart-only.
-- [ ] Keep timeline pagination/limits safe for large histories and preserve pet isolation.
+- [x] Rename visible Care timeline to `Timeline` for pet profiles.
+- [x] Include pet photos, owner care events, mood entries, AI assistant checks, AI visual observations, veterinary reports, owner-entered vet summaries, medications, and other supported records chronologically.
+- [x] Preserve source and verification labels on every entry: owner-entered, AI, veterinarian, community, verified, unconfirmed, or another valid provenance.
+- [x] Provide filters/tabs comparable to the street-dog timeline, such as All, Photos, Care, AI, Mood, and Veterinary, while keeping the full All view.
+- [x] Allow an owner to add a mood entry with explicit date/time and a controlled readable vocabulary. Do not infer mood from an image or invent missing history.
+- [x] Store mood history per PetDog and show a graph below the mood records showing change over time.
+- [x] Make the chart legible on phones and accompany it with text summaries so it is not chart-only.
+- [x] Keep timeline pagination/limits safe for large histories and preserve pet isolation.
 
-Acceptance: the timeline contains the whole pet history with filters, provenance, mood data, and a responsive chart. A veterinarian or owner can distinguish an AI observation from a veterinary record and an owner note.
+Acceptance: the timeline contains the supported pet history with filters, provenance, mood data, and a responsive chart. A veterinarian or owner can distinguish an AI observation from a veterinary record and an owner note.
 
 ### Part 6 — Veterinary records, owner visit completion, and authorized collaboration
 

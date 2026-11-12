@@ -6,7 +6,7 @@ import uuid
 from datetime import UTC, datetime
 
 import structlog
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -39,11 +39,16 @@ from app.accounts.schemas import (
     PrivateReminderUpdate,
 )
 from app.accounts.storage import PrivatePetMediaError, PrivatePetMediaStore
+from app.assessments.models import PrivateAssistantCheck
 from app.config import get_settings
 from app.db.session import get_db
 from app.dogs.models import Dog
 from app.dogs.security import hash_password, issue_owner_token, verify_owner_token, verify_password
+from app.medications.models import Medication
+from app.moods.models import MOODS, MoodEntry, PrivateDogMoodEntry
+from app.moods.schemas import PrivateDogMoodCreate
 from app.registry.models import LostFoundNotification
+from app.visits.models import VeterinaryVisit, VisitDocument
 
 logger = structlog.get_logger(__name__)
 router = APIRouter(prefix="/owners", tags=["owners"])
@@ -459,26 +464,56 @@ async def get_private_dog_photo(
     return FileResponse(path, media_type="image/png")
 
 
-def _private_timeline(db: Session, dog: PrivateDog) -> list[dict]:
-    rows = [
-        {
-            "id": str(event.id), "kind": "care_event", "occurred_at": (event.event_at or event.created_at).isoformat(),
-            "title": event.event_type, "summary": event.summary, "source": event.source,
-            "verification_status": event.verification_status, "visibility": event.visibility,
-        }
-        for event in db.scalars(select(PrivateDogCareEvent).where(PrivateDogCareEvent.private_dog_id == dog.id)).all()
-    ]
+_MOOD_LABELS = dict(zip(MOODS, ("Happy / playful", "Calm / relaxed", "Normal", "Anxious / stressed", "Low energy", "Uncomfortable"), strict=True))
+
+
+def _timeline_row(record_id: uuid.UUID, kind: str, occurred_at: datetime | str, title: str, summary: str, source: str, verification_status: str, **extra: object) -> dict:
+    return {
+        "id": str(record_id), "kind": kind,
+        "occurred_at": occurred_at.isoformat() if isinstance(occurred_at, datetime) else occurred_at,
+        "title": title, "summary": summary, "source": source,
+        "verification_status": verification_status, "visibility": "private", **extra,
+    }
+
+
+def _private_timeline(db: Session, dog: PrivateDog, *, offset: int = 0, limit: int = 50) -> tuple[list[dict], bool]:
+    """Merge a bounded window from each supported private record source chronologically."""
+    window = offset + limit + 1
+    rows: list[dict] = []
+    for event in db.scalars(select(PrivateDogCareEvent).where(PrivateDogCareEvent.private_dog_id == dog.id).order_by(PrivateDogCareEvent.event_at.desc().nullslast(), PrivateDogCareEvent.created_at.desc()).limit(window)).all():
+        rows.append(_timeline_row(event.id, "care_event", event.event_at or event.created_at, event.event_type, event.summary, event.source, event.verification_status))
+    for photo in db.scalars(select(PrivateDogPhoto).where(PrivateDogPhoto.private_dog_id == dog.id).order_by(PrivateDogPhoto.created_at.desc()).limit(window)).all():
+        photo_url = f"/owners/private-dogs/{dog.id}/photos/{photo.id}"
+        rows.append(_timeline_row(photo.id, "photo", photo.created_at, "Pet photo", "Private photo saved to this pet's history.", "owner_entered", "owner_entered", photo_id=str(photo.id), photo_url=photo_url))
+        if photo.analysis_state not in {"pending", "failed"} and photo.analysis_payload:
+            appearance = photo.analysis_payload.get("appearance") or {}
+            facts = [f"{key.replace('_', ' ')}: {value}" for key, value in appearance.items() if isinstance(value, (str, int, float)) and value not in ("", "unknown", "not_recorded")]
+            summary = "; ".join(facts[:4]) or "AI visual observations saved; see the photo analysis for available details."
+            rows.append(_timeline_row(photo.id, "ai_visual_observation", photo.created_at, "AI visual observation", summary, "ai_visual_observation", "unconfirmed", photo_id=str(photo.id), photo_url=photo_url))
+    for mood in db.scalars(select(PrivateDogMoodEntry).where(PrivateDogMoodEntry.private_dog_id == dog.id).order_by(PrivateDogMoodEntry.entry_at.desc()).limit(window)).all():
+        rows.append(_timeline_row(mood.id, "mood", mood.entry_at, f"Mood: {_MOOD_LABELS[mood.mood]}", mood.note or "Owner-recorded mood observation.", mood.source, mood.verification_status))
+    for check in db.scalars(select(PrivateAssistantCheck).where(PrivateAssistantCheck.private_dog_id == dog.id).order_by(PrivateAssistantCheck.created_at.desc()).limit(window)).all():
+        rows.append(_timeline_row(check.id, "assistant_check", check.created_at, "AI assistant check", f"Urgency guidance: {check.urgency}", check.source, check.verification_status))
     if dog.legacy_dog_id is not None:
         from app.assessments.models import Assessment
-        from app.medications.models import Medication
-        from app.visits.models import VeterinaryVisit
-        for visit in db.scalars(select(VeterinaryVisit).where(VeterinaryVisit.dog_id == dog.legacy_dog_id)).all():
-            rows.append({"id": str(visit.id), "kind": "veterinary_visit", "occurred_at": (visit.visit_date or visit.created_at).isoformat(), "title": "Veterinary visit", "summary": visit.reason_for_visit or visit.diagnosis or "Recorded veterinary visit", "source": visit.source, "verification_status": visit.verification_status, "visibility": "private"})
-        for medication in db.scalars(select(Medication).where(Medication.dog_id == dog.legacy_dog_id)).all():
-            rows.append({"id": str(medication.id), "kind": "medication", "occurred_at": medication.created_at.isoformat(), "title": medication.name, "summary": medication.instructions or medication.status, "source": medication.source, "verification_status": medication.verification_status, "visibility": "private"})
-        for assessment in db.scalars(select(Assessment).where(Assessment.dog_id == dog.legacy_dog_id)).all():
-            rows.append({"id": str(assessment.id), "kind": "ai_assessment", "occurred_at": assessment.created_at.isoformat(), "title": "AI symptom assessment", "summary": f"Urgency: {assessment.urgency}", "source": assessment.source, "verification_status": assessment.verification_status, "visibility": "private"})
-    return sorted(rows, key=lambda row: row["occurred_at"], reverse=True)
+        for mood in db.scalars(select(MoodEntry).where(MoodEntry.dog_id == dog.legacy_dog_id).order_by(MoodEntry.entry_date.desc()).limit(window)).all():
+            note = mood.note or "Earlier owner-recorded mood; original record contains a date only."
+            rows.append(_timeline_row(mood.id, "mood", mood.entry_date.isoformat(), f"Mood: {_MOOD_LABELS.get(mood.mood, mood.mood)}", note, "owner_entered", "unverified"))
+        for visit in db.scalars(select(VeterinaryVisit).where(VeterinaryVisit.dog_id == dog.legacy_dog_id).order_by(VeterinaryVisit.visit_date.desc().nullslast(), VeterinaryVisit.created_at.desc()).limit(window)).all():
+            summary = "; ".join(value for value in (visit.reason_for_visit, visit.examination_findings, visit.tests_and_results, visit.treatments_prescribed, visit.follow_up_recommendations) if value) or visit.diagnosis or "Recorded veterinary visit."
+            rows.append(_timeline_row(visit.id, "veterinary_visit", visit.visit_date or visit.created_at, "Veterinary visit", summary, visit.source, visit.verification_status, author_role="veterinarian" if visit.verification_status == "verified" else "record source"))
+        for document, visit in db.execute(select(VisitDocument, VeterinaryVisit).join(VeterinaryVisit, VisitDocument.visit_id == VeterinaryVisit.id).where(VisitDocument.dog_id == dog.legacy_dog_id).order_by(VisitDocument.created_at.desc()).limit(window)).all():
+            rows.append(_timeline_row(document.id, "veterinary_report", document.created_at, "Veterinary report", document.original_filename, "veterinary_document", "unverified", visit_id=str(visit.id)))
+        for medication in db.scalars(select(Medication).where(Medication.dog_id == dog.legacy_dog_id).order_by(Medication.created_at.desc()).limit(window)).all():
+            rows.append(_timeline_row(medication.id, "medication", medication.created_at, medication.name, medication.instructions or medication.status, medication.source, medication.verification_status))
+        for assessment in db.scalars(select(Assessment).where(Assessment.dog_id == dog.legacy_dog_id).order_by(Assessment.created_at.desc()).limit(window)).all():
+            rows.append(_timeline_row(assessment.id, "ai_assessment", assessment.created_at, "AI symptom assessment", f"Urgency guidance: {assessment.urgency}", assessment.source, assessment.verification_status))
+    # Completed reminders are historical actions; open reminders remain in the reminders list.
+    for reminder in db.scalars(select(PrivateDogReminder).where(PrivateDogReminder.private_dog_id == dog.id, PrivateDogReminder.completed_at.is_not(None)).order_by(PrivateDogReminder.completed_at.desc()).limit(window)).all():
+        rows.append(_timeline_row(reminder.id, "care_event", reminder.completed_at, "Reminder completed", reminder.title, "owner_entered", "owner_entered"))
+    rows.sort(key=lambda row: row["occurred_at"], reverse=True)
+    page = rows[offset : offset + limit]
+    return page, len(rows) > offset + limit
 
 
 @router.get("/private-dogs/{private_dog_id}/passport")
@@ -491,14 +526,73 @@ async def private_dog_passport(
     photos = db.scalars(select(PrivateDogPhoto).where(PrivateDogPhoto.private_dog_id == dog.id).order_by(PrivateDogPhoto.created_at.desc())).all()
     events = db.scalars(select(PrivateDogCareEvent).where(PrivateDogCareEvent.private_dog_id == dog.id).order_by(PrivateDogCareEvent.created_at.desc())).all()
     reminders = db.scalars(select(PrivateDogReminder).where(PrivateDogReminder.private_dog_id == dog.id).order_by(PrivateDogReminder.due_at)).all()
+    timeline, timeline_has_more = _private_timeline(db, dog)
     return {
         "dog": _private_profile(dog),
         "visibility": {"mode": dog.sharing_mode, "public": False, "description": "Private to the owner account and invited caregivers."},
         "photos": [_private_photo(photo, dog) for photo in photos],
         "care_events": [{"id": str(event.id), "event_type": event.event_type, "summary": event.summary, "event_at": event.event_at.isoformat() if event.event_at else None, "source": event.source, "verification_status": event.verification_status, "visibility": event.visibility} for event in events],
         "reminders": [{"id": str(reminder.id), "title": reminder.title, "due_at": reminder.due_at.isoformat(), "completed_at": reminder.completed_at.isoformat() if reminder.completed_at else None} for reminder in reminders],
-        "timeline": _private_timeline(db, dog),
+        "timeline": timeline,
+        "timeline_has_more": timeline_has_more,
     }
+
+
+@router.get("/private-dogs/{private_dog_id}/timeline")
+async def private_dog_timeline(
+    private_dog_id: uuid.UUID,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    entries, has_more = _private_timeline(db, dog, offset=offset, limit=limit)
+    return {"entries": entries, "has_more": has_more, "next_offset": offset + len(entries)}
+
+
+@router.get("/private-dogs/{private_dog_id}/moods")
+async def list_private_dog_moods(
+    private_dog_id: uuid.UUID,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    query = select(PrivateDogMoodEntry).where(PrivateDogMoodEntry.private_dog_id == dog.id).order_by(PrivateDogMoodEntry.entry_at.desc()).limit(offset + limit + 1)
+    records = [
+        {"id": str(item.id), "private_dog_id": str(item.private_dog_id), "entry_at": item.entry_at.replace(tzinfo=UTC).isoformat(), "time_precision": "datetime", "mood": item.mood, "note": item.note, "source": item.source, "verification_status": item.verification_status, "created_at": item.created_at.replace(tzinfo=UTC).isoformat()}
+        for item in db.scalars(query).all()
+    ]
+    if dog.legacy_dog_id is not None:
+        legacy = db.scalars(select(MoodEntry).where(MoodEntry.dog_id == dog.legacy_dog_id).order_by(MoodEntry.entry_date.desc()).limit(offset + limit + 1)).all()
+        records.extend({"id": str(item.id), "private_dog_id": str(dog.id), "entry_at": item.entry_date.isoformat(), "time_precision": "date", "mood": item.mood, "note": item.note, "source": "owner_entered", "verification_status": "unverified", "created_at": item.created_at.replace(tzinfo=UTC).isoformat()} for item in legacy)
+    records.sort(key=lambda item: item["entry_at"], reverse=True)
+    page = records[offset : offset + limit + 1]
+    has_more = len(page) > limit
+    page = page[:limit]
+    return {
+        "entries": page,
+        "has_more": has_more,
+        "next_offset": offset + len(page),
+    }
+
+
+@router.post("/private-dogs/{private_dog_id}/moods", status_code=status.HTTP_201_CREATED)
+async def add_private_dog_mood(
+    private_dog_id: uuid.UUID,
+    body: PrivateDogMoodCreate,
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    now = datetime.now(UTC)
+    entry = PrivateDogMoodEntry(private_dog_id=dog.id, entry_at=body.entry_at.astimezone(UTC).replace(tzinfo=None), mood=body.mood, note=_clean(body.note), source="owner_entered", verification_status="owner_entered", created_at=now.replace(tzinfo=None))
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return {"id": str(entry.id), "private_dog_id": str(entry.private_dog_id), "entry_at": entry.entry_at.replace(tzinfo=UTC).isoformat(), "mood": entry.mood, "note": entry.note, "source": entry.source, "verification_status": entry.verification_status, "created_at": now.isoformat()}
 
 
 @router.post("/private-dogs/{private_dog_id}/care-events", status_code=status.HTTP_201_CREATED)

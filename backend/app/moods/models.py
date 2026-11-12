@@ -14,7 +14,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import Date, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -43,4 +43,26 @@ class MoodEntry(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
-__all__ = ["MoodEntry", "MOODS"]
+class PrivateDogMoodEntry(Base):
+    """Owner-recorded mood observations tied directly to one PetDog.
+
+    Mood is categorical and observational, never a clinical score. Unlike the legacy
+    one-per-day entry, this supports multiple observations at explicitly supplied times.
+    """
+
+    __tablename__ = "private_dog_mood_entries"
+    __table_args__ = (Index("ix_private_dog_moods_dog_time", "private_dog_id", "entry_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    private_dog_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("private_dogs.id"), nullable=False, index=True
+    )
+    entry_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    mood: Mapped[str] = mapped_column(String, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(String, nullable=False, default="owner_entered")
+    verification_status: Mapped[str] = mapped_column(String, nullable=False, default="owner_entered")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+__all__ = ["MoodEntry", "PrivateDogMoodEntry", "MOODS"]

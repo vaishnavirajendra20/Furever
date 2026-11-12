@@ -19,9 +19,12 @@ export interface PrivateDogProfile {
   sharing_mode: "private" | "shared_with_members";
 }
 
-export interface PrivateTimelineEntry { id: string; kind: string; occurred_at: string; title: string; summary: string; source: string; verification_status: string; visibility: string; }
+export interface PrivateTimelineEntry { id: string; kind: string; occurred_at: string; title: string; summary: string; source: string; verification_status: string; visibility: string; photo_id?: string; photo_url?: string; }
+export interface PrivateMoodEntry { id: string; private_dog_id: string; entry_at: string; time_precision?: "date" | "datetime"; mood: string; note: string | null; source: string; verification_status: string; created_at: string; }
+export interface PrivateTimelinePage { entries: PrivateTimelineEntry[]; has_more: boolean; next_offset: number; }
+export interface PrivateMoodPage { entries: PrivateMoodEntry[]; has_more: boolean; next_offset: number; }
 export interface PrivatePhoto { id: string; created_at: string; url: string; is_primary: boolean; analysis: { state: string; analysis_id: string | null; ai_breed: string | null; ai_decision: string | null; owner_confirmed_breed: string | null; owner_confirmed_at: string | null; packet: Record<string, unknown> | null } }
-export interface PrivatePassport { dog: PrivateDogProfile; visibility: { mode: string; public: boolean; description: string }; photos: PrivatePhoto[]; care_events: { id: string; event_type: string; summary: string; event_at: string | null; source: string; verification_status: string; visibility: string }[]; reminders: { id: string; title: string; due_at: string; completed_at: string | null }[]; timeline: PrivateTimelineEntry[]; }
+export interface PrivatePassport { dog: PrivateDogProfile; visibility: { mode: string; public: boolean; description: string }; photos: PrivatePhoto[]; care_events: { id: string; event_type: string; summary: string; event_at: string | null; source: string; verification_status: string; visibility: string }[]; reminders: { id: string; title: string; due_at: string; completed_at: string | null }[]; timeline: PrivateTimelineEntry[]; timeline_has_more: boolean; }
 export interface LostDogCase { id: string; public_code: string; status: string; public_name: string | null; public_markings: string; general_area: string; contact_method: string; photo_ids: string[]; expires_at: string | null; created_at: string; updated_at: string; }
 
 export interface OwnerAuthResponse {
@@ -87,6 +90,9 @@ export const ownersApi = {
   savePhotoAnalysis: (token: string, dogId: string, photoId: string, input: { analysis_id: string; state: string; packet: Record<string, unknown> | null }) => request<PrivatePhoto>(`/owners/private-dogs/${dogId}/photos/${photoId}/analysis`, { method: "PATCH", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify(input) }),
   confirmPhotoBreed: (token: string, dogId: string, photoId: string, breed: string | null) => request<PrivatePhoto>(`/owners/private-dogs/${dogId}/photos/${photoId}/breed`, { method: "PATCH", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify({ breed }) }),
   passport: (token: string, dogId: string) => request<PrivatePassport>(`/owners/private-dogs/${dogId}/passport`, { headers: bearer(token) }),
+  timeline: (token: string, dogId: string, offset: number) => request<PrivateTimelinePage>(`/owners/private-dogs/${dogId}/timeline?offset=${offset}&limit=50`, { headers: bearer(token) }),
+  moods: (token: string, dogId: string, offset = 0) => request<PrivateMoodPage>(`/owners/private-dogs/${dogId}/moods?offset=${offset}&limit=100`, { headers: bearer(token) }),
+  addMood: (token: string, dogId: string, input: { entry_at: string; mood: string; note?: string | null }) => request<PrivateMoodEntry>(`/owners/private-dogs/${dogId}/moods`, { method: "POST", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify(input) }),
   addCareEvent: (token: string, dogId: string, input: { event_type: string; summary: string; event_at?: string }) => request(`/owners/private-dogs/${dogId}/care-events`, { method: "POST", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify(input) }),
   addReminder: (token: string, dogId: string, input: { title: string; due_at: string }) => request(`/owners/private-dogs/${dogId}/reminders`, { method: "POST", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify(input) }),
   completeReminder: (token: string, dogId: string, reminderId: string, completed: boolean) => request(`/owners/private-dogs/${dogId}/reminders/${reminderId}`, { method: "PATCH", headers: { "Content-Type": "application/json", ...bearer(token) }, body: JSON.stringify({ completed }) }),
