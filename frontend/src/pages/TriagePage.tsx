@@ -154,7 +154,7 @@ function SetupStep({
             A few questions about your dog&apos;s condition, so we can suggest how urgently
             they may need to see a vet.
           </p>
-          <p className="registry-chat-context">{privateDogId ? "Private profile context: only your selected dog and owner-authorized records are used." : lostCaseCode ? "Lost-alert context: markings and safe next steps only; no ownership decision is made." : foundReportCode ? "Found-report context: evidence organization and uncertainty only; no ownership decision is made." : registryDogId ? "This conversation will use the shared passport's visible observations as context. They are not diagnoses." : "Observation-only guidance: this assistant does not diagnose or prescribe."}</p>
+          <p className="registry-chat-context">{privateDogId ? "Pet profile context: only your selected dog and owner-authorized records are used." : lostCaseCode ? "Lost-alert context: markings and safe next steps only; no ownership decision is made." : foundReportCode ? "Found-report context: evidence organization and uncertainty only; no ownership decision is made." : registryDogId ? "This conversation will use the shared passport's visible observations as context. They are not diagnoses." : "Observation-only guidance: this assistant does not diagnose or prescribe."}</p>
         </div>
 
         <label className="field">

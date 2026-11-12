@@ -7,16 +7,17 @@ interface PhotoCaptureProps {
   disabled?: boolean;
   help: string;
   alt: string;
+  title?: string;
 }
 
 /** Shared camera/file input with preview and retake behavior for every photo workflow. */
-export function PhotoCapture({ id, file, onChange, disabled = false, help, alt }: PhotoCaptureProps) {
+export function PhotoCapture({ id, file, onChange, disabled = false, help, alt, title = "Dog photo" }: PhotoCaptureProps) {
   const preview = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   return <>
     <label className="capture-field" htmlFor={id}>
-      <span className="capture-field-title">Dog photo</span>
+      <span className="capture-field-title">{title}</span>
       <span className="file-picker">
         <input id={id} type="file" disabled={disabled} accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" aria-describedby={`${id}-help`} onChange={(event) => onChange(event.target.files?.[0] ?? null)} />
         <span className="file-picker-icon" aria-hidden="true">＋</span>

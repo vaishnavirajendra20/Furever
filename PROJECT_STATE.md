@@ -6,27 +6,91 @@ Commit or push only when the user explicitly authorizes it.
 
 ## Current position
 
-- **Active plan:** `PROJECT_PLAN.md` (10-part private pets and community registry implementation)
-- **Current part:** Part 10 - Evaluation, deployment, and handoff
-- **Status:** Parts 1-10 are complete at the documented local-prototype boundary. Found reports
-  now support direct capture, approximate location, explicit abstention, reviewable candidates,
-  and in-app owner notifications without private contact disclosure. Lost-dog
-  cases now support selective public fields, safe relay-only contact, lifecycle states, expiry,
-  duplicate prevention, and recovery without changing registry identities. Private
-  passports now have owner-controlled photos, care events, veterinary/medication/AI timeline
-  labels, reminders, and explicit private sharing state. The shared
-  registry now supports passwordless revocable follower tokens, notification preferences,
-  local follow UI, first verified-contributor canonical naming, aliases, correction requests,
-  and audit records without turning a street dog into private property. The health predictor
-  remains safely abstaining.
-- **Last completed part:** Part 10 - Evaluation, deployment, and handoff
-- **Next action:** obtain professional veterinary/rescue wording sign-off and target-device
-  accessibility certification before production release. Do not commit or push unless explicitly
-  requested.
+- **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
+- **Current part:** Part 5 - Unified pet timeline, photo history, mood tracking, and chart
+- **Status:** Parts 1-4 are complete at the documented local-prototype boundary. Parts 5-10
+  remain incomplete and must not be inferred from older implementation history.
+- **Last completed part:** Part 4 - Pet portfolio layout, responsive design, reminders, and lost-dog entry point
+- **Next action:** implement and verify the unified Pet Dogs timeline, photo history, mood tracking,
+  and mood chart. Do not commit or push unless explicitly requested.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
-- **Last updated:** 2026-11-10
+- **Last updated:** 2026-11-12
+
+### Expanded Pet Dogs plan reset — 2026-11-12
+
+- Replaced the forward plan with a ten-part implementation plan covering the supplied Pet Dogs
+  portfolio requirements: profile creation, birthday and complete details, replaceable hero
+  image, owner-confirmed AI breed information, multiple photos, unified timeline, mood entries
+  and chart, reminders, compact Dog missing flow, veterinarian reports, owner Vet visit
+  completed summaries, saved assistant history, recent veterinary context, mobile-first UX,
+  loading feedback, and all existing street-dog/passwordless Lost & Found boundaries.
+- Replaced `docs/COLD_START_PLAN.md` with a cross-PC/AI resume guide that restates the full
+  product requirements, strict implementation order, safety checks, verification commands,
+  and handoff record.
+- No feature is marked complete by this planning reset. The plan and state changes are not
+  committed or pushed because Git authorization was not given.
+
+### Part 1 completion — 2026-11-12
+
+- Updated `docs/IDENTITY_MIGRATION_CONTRACT.md` with the complete legacy consumer inventory,
+  target identity decisions, current route/permission ownership matrix, Pet Dogs terminology,
+  required data flows, and expanded assistant/veterinary/timeline boundaries.
+- Verified the plan and cold-start documents contain the full ten-part scope, strict order,
+  acceptance gates, safety checks, verification commands, and cross-PC handoff instructions.
+- Verification: source inventory regenerated with `rg`; `git diff --check` passed; no code,
+  schema, dataset, model, or runtime behavior was changed. No commit or push was made.
+
+### Part 2 completion — 2026-11-12
+
+- Expanded the Pet Dogs creation form to collect name, birthday, breed, sex, weight, allergies,
+  medical details, and an optional first photo with direct camera capture on supported phones.
+- Added profile creation/listing coverage for multiple pets under one password-protected owner,
+  including separate profile selection, archive behavior, and complete field persistence.
+- Changed the profile route to a display-first portfolio summary with a clear Edit details action
+  below the saved fields, safe Save and Cancel behavior, and mobile-friendly stacked fields.
+- Preserved owner/member authorization boundaries: caregivers can read shared profiles but cannot
+  archive them, and cross-owner updates remain denied. Existing private record routes continue to
+  resolve through the selected authorized PetDog rather than the public street-dog identity.
+- Verification: frontend typecheck, lint, and production build passed; changed backend test file
+  passes Ruff and collects four Part 2 tests. Full FastAPI endpoint execution remains blocked by
+  the managed Windows test harness hanging during TestClient request startup before assertions;
+  this is reported rather than claimed as a passing endpoint suite.
+- Part 2 is complete at the local-prototype boundary. Part 3 is next; no commit or push was made.
+
+### Part 3 completion — 2026-11-12
+
+- Added persistent private-photo provenance fields and migration `c8d9e0f1a2b3`: primary-photo
+  state, analysis state/id/payload, AI breed clue/decision, owner-confirmed breed, and timestamp.
+- Extended private-photo APIs for authenticated gallery metadata, primary-photo replacement,
+  analysis-result persistence, and explicit owner breed confirmation. Later AI results never
+  overwrite the separately stored owner confirmation.
+- Connected every private photo upload, including the profile-creation first photo, to the
+  existing analysis pipeline. The profile page now shows authenticated private gallery previews,
+  AI state and available evidence, owner breed-decision controls, and camera/file progress with
+  long-wait and failure feedback.
+- Preserved privacy behavior: media is rewritten to metadata-clean PNGs, served only through
+  owner-authorized routes, and analysis sessions remain separate from assistant context.
+- Verification: Alembic upgrade to head passed; Part 3 provenance/privacy tests — **2 passed**;
+  Ruff, frontend typecheck/lint/build, and `git diff --check` passed. No commit or push was made.
+- Part 3 is complete at the local-prototype boundary. Part 4 is next.
+
+### Part 4 completion — 2026-11-12
+
+- Redesigned the private pet profile into a mobile-first portfolio with a clear identity hero,
+  primary pet image on larger screens, stacked image/identity layout on phones, metadata chips,
+  and a replace-photo action that returns to the private capture control.
+- Moved the private AI assistant action out of the hero and into a dedicated care-support card
+  below reminders, keeping the selected-pet context in the assistant link.
+- Improved reminders with large tap targets, visible Open/Done states, completion timestamps,
+  checked styling, empty-state copy, and saving/success/error feedback.
+- Kept Dog missing compact by default, with current alert status and Manage alert behavior; the
+  full lost-dog form remains hidden until the user opens the flow.
+- Added portfolio action loading feedback, retry on profile load failure, and consistent responsive
+  spacing for hero, details, photos, timeline, reminders, assistant, and lost-dog sections.
+- Verification: frontend typecheck, lint, production build, and `git diff --check` passed. Part 5
+  is next; no commit or push was made.
 
 ### Parts 8-10 completion - 2026-11-10
 

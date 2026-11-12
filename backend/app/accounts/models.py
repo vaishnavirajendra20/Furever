@@ -11,7 +11,18 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -72,6 +83,14 @@ class PrivateDogPhoto(Base):
     private_dog_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("private_dogs.id"), nullable=False, index=True)
     storage_key: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     sha256: Mapped[str] = mapped_column(String, nullable=False)
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    analysis_state: Mapped[str] = mapped_column(String, nullable=False, default="pending")
+    analysis_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    analysis_payload: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    ai_breed: Mapped[str | None] = mapped_column(String, nullable=True)
+    ai_decision: Mapped[str | None] = mapped_column(String, nullable=True)
+    owner_confirmed_breed: Mapped[str | None] = mapped_column(String, nullable=True)
+    owner_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 

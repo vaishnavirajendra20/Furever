@@ -10,6 +10,8 @@ from app.accounts.schemas import (
     PrivateDogMemberProfile,
     PrivateDogProfile,
     PrivateDogUpdate,
+    PrivatePhotoAnalysisUpdate,
+    PrivatePhotoBreedUpdate,
 )
 
 __all__ = [
@@ -25,4 +27,6 @@ __all__ = [
     "PrivateDogUpdate",
     "PrivateDogMemberCreate",
     "PrivateDogMemberProfile",
+    "PrivatePhotoAnalysisUpdate",
+    "PrivatePhotoBreedUpdate",
 ]

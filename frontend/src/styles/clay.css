@@ -240,14 +240,49 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
 .private-dog-add-form button { min-height: 3.2rem; white-space: nowrap; }
 .private-dog-add-card { padding: clamp(1.25rem, 3vw, 2rem); }
 .private-dog-page { gap: clamp(1rem, 2vw, 1.5rem); }
+.private-dog-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: stretch; min-height: 22rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 42px; background: linear-gradient(135deg, #f3a2c8 0%, #efc5d9 48%, #dcccf4 100%); box-shadow: var(--dp-shadow-soft); }
+.private-dog-hero-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.private-dog-hero h1 { max-width: 10ch; margin: .35rem 0 1rem; font-size: clamp(3rem, 7vw, 6rem); line-height: .95; letter-spacing: -.06em; }
+.private-dog-hero p { max-width: 38rem; color: var(--dp-color-ink-secondary); }
+.private-dog-hero-meta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+.private-dog-hero-meta span { padding: .55rem .85rem; border-radius: 999px; background: rgba(255, 253, 247, .65); color: var(--dp-color-ink); font-size: .88rem; font-weight: 700; }
+.private-dog-hero-photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .75rem; min-width: 0; }
+.private-dog-hero-photo img, .private-dog-hero-placeholder { width: 100%; min-height: 12rem; height: 100%; object-fit: cover; border-radius: 28px; background: rgba(255, 253, 247, .62); }
+.private-dog-hero-placeholder { display: grid; place-items: center; padding: 1rem; color: var(--dp-color-ink-secondary); font-weight: 800; }
+.private-dog-hero-photo .btn { width: 100%; min-height: 2.9rem; background: rgba(255, 253, 247, .86); }
 .private-dog-section { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); }
 .private-dog-section h2 { margin: 0; }
 .private-dog-section-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .private-dog-details-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .private-dog-details-form .field { min-width: 0; }
+.private-dog-page[data-editing="false"] .pet-details-editor { display: none; }
+.private-dog-page[data-editing="true"] .pet-details-summary { display: none; }
+.pet-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.pet-details-grid span { display: grid; gap: .25rem; min-width: 0; padding: .85rem 1rem; border-radius: 16px; background: #f4f0f4; }
+.pet-details-grid strong { font-size: .85rem; color: var(--dp-color-ink-secondary); }
+.private-photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.private-photo-card { display: grid; gap: .75rem; padding: .75rem; border-radius: 20px; background: #f4f0f4; }
+.private-photo-card img, .private-photo-placeholder { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: #e9e2eb; }
+.private-photo-placeholder { display: grid; place-items: center; color: var(--dp-color-ink-secondary); font-size: .9rem; }
+.private-photo-card > div:last-child { display: grid; gap: .35rem; }
+.private-photo-card .btn { margin-top: .35rem; }
+.breed-confirmation { display: grid; gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(75, 54, 91, .15); }
 .private-dog-wide-field { grid-column: 1 / -1; }
 .private-dog-reminder-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
 .private-dog-reminder-form button { min-height: 3.2rem; white-space: nowrap; }
+.reminder-list { display: grid; gap: .7rem; }
+.reminder-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; min-height: 4.1rem; padding: .75rem 1rem; border: 1px solid rgba(75, 54, 91, .16); border-radius: 18px; background: #fffdf7; cursor: pointer; }
+.reminder-row input { width: 1.35rem; height: 1.35rem; accent-color: #d85f9f; }
+.reminder-row-copy { display: grid; gap: .2rem; min-width: 0; }
+.reminder-row-copy strong { overflow-wrap: anywhere; }
+.reminder-row-copy small { color: var(--dp-color-ink-secondary); }
+.reminder-row-state { padding: .35rem .65rem; border-radius: 999px; background: #f2e8f2; color: var(--dp-color-ink-secondary); font-size: .78rem; font-weight: 800; }
+.reminder-row.is-complete { background: #f2f8ef; border-color: #b9d6af; }
+.reminder-row.is-complete .reminder-row-copy strong { color: #52704c; text-decoration: line-through; }
+.reminder-row.is-complete .reminder-row-state { background: #d8ebd1; color: #41643b; }
+.assistant-entry-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #eee4fb; }
+.assistant-entry-card h2 { margin: .2rem 0 .45rem; }
+.assistant-entry-card p { max-width: 45rem; }
 .lost-dog-trigger { width: auto; min-width: 8rem; white-space: nowrap; }
 .lost-dog-details { display: grid; gap: 1rem; }
 .private-analysis-result { display: grid; gap: .4rem; padding: 1rem; border-radius: 18px; background: #f4f0f4; }
@@ -288,10 +323,20 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
   .private-dog-add-form { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   .private-dog-add-form button { width: 100%; }
   .private-dog-details-form, .private-dog-reminder-form { grid-template-columns: minmax(0, 1fr); }
+  .pet-details-grid { grid-template-columns: minmax(0, 1fr); }
+  .private-photo-gallery { grid-template-columns: minmax(0, 1fr); }
   .private-dog-wide-field { grid-column: auto; }
   .private-dog-section-heading { flex-direction: column; }
   .lost-dog-trigger { width: 100%; }
   .private-dog-reminder-form button { width: 100%; }
+  .private-dog-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 1.35rem; border-radius: 30px; }
+  .private-dog-hero h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
+  .private-dog-hero-photo { order: -1; }
+  .private-dog-hero-photo img, .private-dog-hero-placeholder { min-height: 13rem; max-height: 18rem; }
+  .assistant-entry-card { grid-template-columns: minmax(0, 1fr); }
+  .assistant-entry-card .btn { width: 100%; }
+  .reminder-row { grid-template-columns: auto minmax(0, 1fr); }
+  .reminder-row-state { grid-column: 2; justify-self: start; }
 }
 
 /* The login route can set the existing dark theme. Keep its inherited text and

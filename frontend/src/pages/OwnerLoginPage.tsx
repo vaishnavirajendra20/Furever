@@ -34,9 +34,9 @@ export function OwnerLoginPage() {
   }
 
   return <div className="auth-screen"><section className="card auth-card">
-    <p className="eyebrow">Private pet profiles</p>
+    <p className="eyebrow">Pet profiles</p>
     <h1 className="flow-heading">{registering ? "Create your owner account" : "Sign in to My Dogs"}</h1>
-    <p className="muted">Your private dogs stay separate from the shared street-dog registry.</p>
+    <p className="muted">Your pets stay separate from the shared street-dog registry.</p>
     <form className="auth-form" onSubmit={(event) => void submit(event)}>
       {registering && <label className="field"><span className="field-label">Your name (optional)</span><input className="field-input" value={displayName} onChange={(event) => setDisplayName(event.target.value)} /></label>}
       <label className="field"><span className="field-label">Owner login</span><input className="field-input" required minLength={3} value={loginId} onChange={(event) => setLoginId(event.target.value)} autoComplete="username" /></label>
@@ -45,7 +45,7 @@ export function OwnerLoginPage() {
       <LoadingStatus
         active={busy}
         title={registering ? "Creating your owner account" : "Signing you in"}
-        detail="Checking your account and preparing your private dog area."
+        detail="Checking your account and preparing your Pet Dogs area."
       />
       <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Working…" : registering ? "Create account" : "Sign in"}</button>
     </form>

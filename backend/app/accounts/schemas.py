@@ -103,6 +103,16 @@ class PrivateDogMemberProfile(BaseModel):
     role: str
 
 
+class PrivatePhotoAnalysisUpdate(BaseModel):
+    analysis_id: str = Field(min_length=1, max_length=120)
+    state: str = Field(pattern="^(running|complete|rejected|failed)$")
+    packet: dict | None = None
+
+
+class PrivatePhotoBreedUpdate(BaseModel):
+    breed: str | None = Field(default=None, max_length=120)
+
+
 __all__ = [
     "OwnerLogin",
     "OwnerProfile",
@@ -112,6 +122,8 @@ __all__ = [
     "PrivateDogUpdate",
     "PrivateDogMemberCreate",
     "PrivateDogMemberProfile",
+    "PrivatePhotoAnalysisUpdate",
+    "PrivatePhotoBreedUpdate",
     "PrivateCareEventCreate",
     "PrivateReminderCreate",
     "PrivateReminderUpdate",

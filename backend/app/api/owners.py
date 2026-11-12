@@ -33,6 +33,8 @@ from app.accounts.schemas import (
     PrivateDogMemberProfile,
     PrivateDogProfile,
     PrivateDogUpdate,
+    PrivatePhotoAnalysisUpdate,
+    PrivatePhotoBreedUpdate,
     PrivateReminderCreate,
     PrivateReminderUpdate,
 )
@@ -97,6 +99,24 @@ def _private_profile(dog: PrivateDog) -> dict:
         archived_at=dog.archived_at,
         sharing_mode=dog.sharing_mode,
     ).model_dump(mode="json")
+
+
+def _private_photo(photo: PrivateDogPhoto, dog: PrivateDog) -> dict:
+    return {
+        "id": str(photo.id),
+        "created_at": photo.created_at.isoformat(),
+        "url": f"/owners/private-dogs/{dog.id}/photos/{photo.id}",
+        "is_primary": photo.is_primary,
+        "analysis": {
+            "state": photo.analysis_state,
+            "analysis_id": photo.analysis_id,
+            "ai_breed": photo.ai_breed,
+            "ai_decision": photo.ai_decision,
+            "owner_confirmed_breed": photo.owner_confirmed_breed,
+            "owner_confirmed_at": photo.owner_confirmed_at.isoformat() if photo.owner_confirmed_at else None,
+            "packet": photo.analysis_payload,
+        },
+    }
 
 
 def _owner_dog(db: Session, owner: OwnerAccount, private_dog_id: uuid.UUID) -> PrivateDog:
@@ -342,7 +362,8 @@ async def upload_private_dog_photo(
     data = await file.read()
     if len(data) > get_settings().max_upload_bytes:
         raise HTTPException(status_code=413, detail={"code": "photo_too_large", "message": "That photo is too large. Choose a smaller image."})
-    photo = PrivateDogPhoto(private_dog_id=dog.id, storage_key="pending", sha256="pending", created_at=datetime.now(UTC))
+    has_primary = db.scalar(select(PrivateDogPhoto.id).where(PrivateDogPhoto.private_dog_id == dog.id, PrivateDogPhoto.is_primary.is_(True))) is not None
+    photo = PrivateDogPhoto(private_dog_id=dog.id, storage_key="pending", sha256="pending", is_primary=not has_primary, created_at=datetime.now(UTC))
     db.add(photo)
     db.flush()
     store = PrivatePetMediaStore()
@@ -354,7 +375,71 @@ async def upload_private_dog_photo(
     photo.storage_key = storage_key
     photo.sha256 = digest
     db.commit()
-    return {"id": str(photo.id), "created_at": photo.created_at.isoformat(), "url": f"/owners/private-dogs/{dog.id}/photos/{photo.id}"}
+    return _private_photo(photo, dog)
+
+
+@router.post("/private-dogs/{private_dog_id}/photos/{photo_id}/primary")
+async def set_primary_private_dog_photo(
+    private_dog_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    photo = db.scalar(select(PrivateDogPhoto).where(PrivateDogPhoto.id == photo_id, PrivateDogPhoto.private_dog_id == dog.id))
+    if photo is None:
+        raise HTTPException(status_code=404, detail={"code": "photo_not_found", "message": "That private pet photo was not found."})
+    db.query(PrivateDogPhoto).filter(PrivateDogPhoto.private_dog_id == dog.id).update({PrivateDogPhoto.is_primary: False}, synchronize_session=False)
+    photo.is_primary = True
+    db.commit()
+    db.refresh(photo)
+    return _private_photo(photo, dog)
+
+
+@router.patch("/private-dogs/{private_dog_id}/photos/{photo_id}/analysis")
+async def save_private_dog_photo_analysis(
+    private_dog_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    body: PrivatePhotoAnalysisUpdate,
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    photo = db.scalar(select(PrivateDogPhoto).where(PrivateDogPhoto.id == photo_id, PrivateDogPhoto.private_dog_id == dog.id))
+    if photo is None:
+        raise HTTPException(status_code=404, detail={"code": "photo_not_found", "message": "That private pet photo was not found."})
+    photo.analysis_id = body.analysis_id
+    photo.analysis_state = body.state
+    photo.analysis_payload = body.packet
+    prediction = (body.packet or {}).get("breed_prediction") or {}
+    top = prediction.get("top_1") or {}
+    photo.ai_breed = top.get("breed")
+    photo.ai_decision = prediction.get("decision")
+    db.commit()
+    db.refresh(photo)
+    return _private_photo(photo, dog)
+
+
+@router.patch("/private-dogs/{private_dog_id}/photos/{photo_id}/breed")
+async def confirm_private_dog_photo_breed(
+    private_dog_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    body: PrivatePhotoBreedUpdate,
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    photo = db.scalar(select(PrivateDogPhoto).where(PrivateDogPhoto.id == photo_id, PrivateDogPhoto.private_dog_id == dog.id))
+    if photo is None:
+        raise HTTPException(status_code=404, detail={"code": "photo_not_found", "message": "That private pet photo was not found."})
+    photo.owner_confirmed_breed = _clean(body.breed)
+    photo.owner_confirmed_at = datetime.now(UTC) if photo.owner_confirmed_breed else None
+    if photo.owner_confirmed_breed:
+        dog.breed = photo.owner_confirmed_breed
+        dog.updated_at = datetime.now(UTC)
+    db.commit()
+    db.refresh(photo)
+    return _private_photo(photo, dog)
 
 
 @router.get("/private-dogs/{private_dog_id}/photos/{photo_id}")
@@ -409,7 +494,7 @@ async def private_dog_passport(
     return {
         "dog": _private_profile(dog),
         "visibility": {"mode": dog.sharing_mode, "public": False, "description": "Private to the owner account and invited caregivers."},
-        "photos": [{"id": str(photo.id), "created_at": photo.created_at.isoformat(), "url": f"/owners/private-dogs/{dog.id}/photos/{photo.id}"} for photo in photos],
+        "photos": [_private_photo(photo, dog) for photo in photos],
         "care_events": [{"id": str(event.id), "event_type": event.event_type, "summary": event.summary, "event_at": event.event_at.isoformat() if event.event_at else None, "source": event.source, "verification_status": event.verification_status, "visibility": event.visibility} for event in events],
         "reminders": [{"id": str(reminder.id), "title": reminder.title, "due_at": reminder.due_at.isoformat(), "completed_at": reminder.completed_at.isoformat() if reminder.completed_at else None} for reminder in reminders],
         "timeline": _private_timeline(db, dog),
