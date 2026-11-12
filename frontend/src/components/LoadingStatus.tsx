@@ -16,16 +16,14 @@ function ActiveLoadingStatus({ title, detail, variant }: {
   detail?: string;
   variant: "panel" | "inline";
 }) {
-  const [visible, setVisible] = useState(false);
+  const visible = true;
   const [longWait, setLongWait] = useState(false);
 
   useEffect(() => {
-    const showTimer = window.setTimeout(() => setVisible(true), 400);
-    const longTimer = window.setTimeout(() => setLongWait(true), 12000);
-    return () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(longTimer);
-    };
+    // Show feedback immediately. A real request should never look like a dead button
+    // while the user waits for the delayed indicator threshold.
+    const longTimer = window.setTimeout(() => setLongWait(true), 8000);
+    return () => window.clearTimeout(longTimer);
   }, []);
 
   if (!visible) return null;
@@ -36,7 +34,7 @@ function ActiveLoadingStatus({ title, detail, variant }: {
         <strong>{title}</strong>
         {detail && <span>{detail}</span>}
         {variant === "panel" && <span className="loading-status-track" aria-hidden="true"><span /></span>}
-        {longWait && <span>This is taking longer than expected. Please keep this page open.</span>}
+        {longWait && <span>Still working — this is taking longer than expected. Please keep this page open; if it does not finish, try again.</span>}
       </span>
     </div>
   );

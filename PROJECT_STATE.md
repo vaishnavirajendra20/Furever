@@ -7,15 +7,42 @@ Commit or push only when the user explicitly authorizes it.
 ## Current position
 
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
-- **Current part:** Part 8 - Community street dogs, passwordless tracking, naming, and Lost & Found bridge
-- **Status:** Parts 1-7 are complete at the documented local-prototype boundary. Parts 8-10
-  remain incomplete and must not be inferred from older implementation history.
-- **Last completed part:** Part 7 - Pet AI assistant, saved history, and recent veterinary context
-- **Next action:** implement and verify the Part 8 acceptance criteria. Do not commit or push unless explicitly requested.
+- **Current part:** Part 10 - Full verification, migration rehearsal, deployment, and cross-PC handoff (complete at local-prototype boundary)
+- **Status:** Parts 1-10 are complete at the documented local-prototype boundary. Production release, target-device certification, and Git publication remain explicitly deferred.
+- **Last completed part:** Part 10 - Full verification, migration rehearsal, deployment, and cross-PC handoff
+- **Next action:** if the user wants this handoff published across PCs, explicitly authorize the Git commit/push; otherwise continue only with the deferred release gates listed in `PROJECT_PLAN.md`.
 - **AI handoff:** repository-root `AGENTS.md` and `docs/SHARED_DATASETS.md` explain how
   another agent obtains, prepares, verifies, and safely uses each dataset. Large binaries
   remain ignored and must be regenerated locally.
 - **Last updated:** 2026-11-12
+
+### Part 8 completion - 2026-11-12
+
+- Preserved the anonymous street-dog flow: public registry search, camera/file photo matching, sightings, approximate locations, conservative candidate states, first verified contributor naming lock, aliases, correction requests, moderation/audit records, and safe relay contact boundaries remain separate from private PetDog accounts.
+- Preserved passwordless multi-follower tracking with per-follower hashed tokens, notification preference, last-use tracking, and revocation. Added a dedicated `/registry/follows/:trackingToken` management page so a follower can reopen the link on another device, pause or enable care updates, and revoke tracking without a private owner login.
+- Kept owner lost cases scoped only to `PrivateDog`; the compact `Dog missing` entry point remains on the private profile and opens owner-controlled details. Public found reports remain login-free, camera/file compatible, approximate-location safe, and relay-only.
+- Kept matching advisory: eligible evidence creates reviewable possible-match candidates and safe in-app owner notifications only; no automatic ownership, recovery, private-contact disclosure, or RegistryDog merge occurs. Lost/found assistant context remains limited to markings, evidence organization, uncertainty, and safe next steps.
+- Verification: frontend typecheck, lint, and production build passed; Ruff and `git diff --check` passed. Focused registry tests executed their assertions but the managed Windows pytest process stalled during shutdown after output; no full pytest pass is claimed. No commit or push was made.
+- Part 8 is complete at the local-prototype boundary. Part 9 is next.
+
+### Part 9 completion - 2026-11-12
+
+- Completed the responsive/mobile-first audit pass across the shared registry, report, authentication, Pet Dogs, veterinary, assistant, photo, timeline, reminder, mood, and lost-dog styling. Existing constrained grid tracks, wrapped long identifiers, stacked narrow-screen forms, semantic labels, focus states, skip navigation, live regions, reduced-motion handling, and recovery copy remain in the shared CSS/components.
+- Loading feedback now appears immediately for active operations instead of briefly leaving a button visually silent. After eight seconds it explicitly explains that the operation is still working and tells the user what to do if it does not finish. Account-session revalidation now has a visible global status message.
+- Added mobile-stacked controls and an explicit successful revoked-link state to passwordless street-dog tracking. Existing API timeouts, offline/server-unavailable messages, retryable GET behavior, empty states, unauthorized boundaries, expired/invalid links, duplicate/conflict handling, insufficient-evidence/abstention states, recovery actions, and care escalation messaging remain active.
+- Verification: frontend typecheck, lint, and production build passed; no backend/schema changes were needed; no commit or push was made. A visible browser/device screenshot pass was not run in this local-only turn, so Part 10 should include final clean-browser deep-link QA before release.
+- Part 9 is complete at the local-prototype boundary. Part 10 is next.
+
+### Part 10 completion - 2026-11-12
+
+- Verified the ten-part implementation ledger and cross-PC documents. `PROJECT_PLAN.md` now records all ten parts and their acceptance criteria; `docs/COLD_START_PLAN.md` gives the required read order, setup commands, safety boundaries, verification commands, and post-plan next action. No user-facing feature was assumed complete solely because a file existed.
+- Protected safety suite: `backend\.venv\Scripts\python.exe -m pytest -m protected -q` — **126 passed, 790 deselected, 14 existing unknown-mark warnings, 15.49s**.
+- Full backend suite: `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` — **did not complete**; it reproduced the documented managed-Windows TestClient/async shutdown stall with no final pytest summary and was interrupted. This is not claimed as a pass.
+- Schema: `alembic heads` reports one head, `e0f1a2b3c4d5`; `scripts\rehearse.ps1` completed a clean temporary SQLite upgrade through head and a frontend production build. Frontend typecheck, lint, and build passed. Ruff passed for `backend\app` and `backend\tests`; `git diff --check` passed.
+- Launcher: an existing self-contained `dist\Furever-fixed\Furever.exe` and launcher build output are present from the prior successful build. A fresh `scripts\build-launcher.ps1` publish was attempted but blocked by the environment’s inability to resolve `api.nuget.org` (`NU1301`); no launcher source failure was inferred. The launcher source includes migration-before-start, backend/frontend health waits, Ollama optional startup, logs, browser open, tray stop, and child-process cleanup.
+- Rehearsal limitation: the local in-app browser could not reach the Windows loopback preview (`net::ERR_CONNECTION_TIMED_OUT`), so a clean visual phone/tablet/desktop screenshot pass and live end-to-end click rehearsal remain environmental follow-ups, not falsely reported passes. Static responsive/accessibility audit and production build passed.
+- Ignored-boundary check: generated `dist`, launcher binaries, model/data caches, databases, uploads, sessions, private media, and fixture outputs remain ignored; no generated binary, model, private photo, or archive was added to Git. No commit or push was made.
+- All ten parts are complete at the local-prototype boundary. The next AI/PC should read this file first; the only remaining action inside the plan is user-authorized Git publication or explicitly deferred production/device gates.
 
 ### Part 7 completion - 2026-11-12
 

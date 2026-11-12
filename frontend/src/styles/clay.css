@@ -191,6 +191,10 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
 .registry-file-label input:focus-visible + strong { outline: 3px solid #5c3d70; outline-offset: 4px; }
 .registry-profile-actions { align-items: center; }
 .registry-provenance { background: var(--dp-color-surface); }
+.registry-follow-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+.registry-danger-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; max-width: 100%; padding: .6rem .95rem; border: 1px solid #b54a3b; border-radius: 999px; background: transparent; color: #8f3026; font: inherit; font-weight: 700; cursor: pointer; }
+.registry-danger-link:hover:not(:disabled) { background: #fff0ed; }
+.registry-danger-link:disabled { cursor: wait; opacity: .6; }
 
 /* Forms must remain single-column and intrinsically sized on narrow screens. The
    explicit grid prevents native inputs, textareas, and actions from becoming inline
@@ -369,6 +373,8 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
   .auth-row { grid-template-columns: minmax(0, 1fr); }
   .registry-search-row { flex-direction: column; }
   .registry-search-row > * { width: 100%; box-sizing: border-box; }
+  .registry-follow-controls { align-items: stretch; flex-direction: column; }
+  .registry-follow-controls > * { width: 100%; box-sizing: border-box; }
   .capture-card .file-picker { min-height: 13rem; }
 }
 @media (max-width: 460px) {

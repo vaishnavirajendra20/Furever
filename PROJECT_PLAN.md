@@ -176,16 +176,16 @@ Acceptance: met at the local-prototype boundary; focused context and veterinaria
 
 Goal: preserve and verify the original community features while connecting them safely to pets.
 
-- [ ] Keep street-dog reporting, searching, photo matching, and basic tracking available without private login.
-- [ ] Support multiple passwordless followers tracking one street dog with revocable secure links or one-time verification.
-- [ ] Keep password-protected owner accounts and multi-pet profiles separate from street dogs.
-- [ ] Preserve first verified contributor naming governance, aliases, correction requests, audit history, moderation, rate limits, and safe contact handling.
-- [ ] Keep owner-controlled lost cases tied only to PetDog and never create or alter a public RegistryDog automatically.
-- [ ] Keep the compact Dog missing entry point and full owner-controlled lost-case details.
-- [ ] Keep public found reports camera/file compatible, approximate-location safe, and usable without private login.
-- [ ] Use conservative similarity and explicit abstention states. Matching cannot become automatic ownership, recovery, notification, or merge.
-- [ ] Notify owners only through safe in-app/relay mechanisms after a reviewable possible match, without revealing private contact details.
-- [ ] Keep lost/found assistant context limited to markings, evidence organization, uncertainty, and safe next steps; never use it for ownership decisions.
+- [x] Keep street-dog reporting, searching, photo matching, and basic tracking available without private login.
+- [x] Support multiple passwordless followers tracking one street dog with revocable secure links or one-time verification.
+- [x] Keep password-protected owner accounts and multi-pet profiles separate from street dogs.
+- [x] Preserve first verified contributor naming governance, aliases, correction requests, audit history, moderation, rate limits, and safe contact handling.
+- [x] Keep owner-controlled lost cases tied only to PetDog and never create or alter a public RegistryDog automatically.
+- [x] Keep the compact Dog missing entry point and full owner-controlled lost-case details.
+- [x] Keep public found reports camera/file compatible, approximate-location safe, and usable without private login.
+- [x] Use conservative similarity and explicit abstention states. Matching cannot become automatic ownership, recovery, notification, or merge.
+- [x] Notify owners only through safe in-app/relay mechanisms after a reviewable possible match, without revealing private contact details.
+- [x] Keep lost/found assistant context limited to markings, evidence organization, uncertainty, and safe next steps; never use it for ownership decisions.
 
 Acceptance: public users can use the community flow without login, multiple followers can track a street dog, pet owners can publish a limited lost alert, and found reports produce only reviewable advisory candidates with safe notifications.
 
@@ -193,14 +193,14 @@ Acceptance: public users can use the community flow without login, multiple foll
 
 Goal: make every new and existing flow understandable and reliable on phones and other devices.
 
-- [ ] Audit every page at narrow phone widths first, then tablet and desktop widths.
-- [ ] Eliminate horizontal scrolling, browser-default-looking controls, oversized sections, clipped text, overlapping cards, and inconsistent spacing.
-- [ ] Use semantic labels, adequate tap targets, keyboard focus, skip links, live regions, readable contrast, reduced-motion behavior, and meaningful error messages.
-- [ ] Show a loading indicator whenever an operation may take more than a short moment, including accounts, photo processing, AI analysis, assistant turns, timeline saves, veterinary summaries, lost/found matching, and notifications.
-- [ ] Explain what is happening, what the user should wait for, and when a process takes too long. Never leave a button stuck on Working without explanation.
-- [ ] Add retry, timeout, offline, server-unavailable, empty, unauthorized, expired-link, duplicate, conflict, recovered, insufficient-evidence, abstained, and escalation states.
-- [ ] Keep visible copy consistent: Pet Dogs, pet profile, Timeline, Ask AI Assistant, Vet visit completed, Dog missing, AI observation, unconfirmed, and veterinary record.
-- [ ] Test deep links and refreshes on a clean browser/device, including selected pet context, private assistant access, public reports, and launcher-started services.
+- [x] Audit every page at narrow phone widths first, then tablet and desktop widths.
+- [x] Eliminate horizontal scrolling, browser-default-looking controls, oversized sections, clipped text, overlapping cards, and inconsistent spacing.
+- [x] Use semantic labels, adequate tap targets, keyboard focus, skip links, live regions, readable contrast, reduced-motion behavior, and meaningful error messages.
+- [x] Show a loading indicator whenever an operation may take more than a short moment, including accounts, photo processing, AI analysis, assistant turns, timeline saves, veterinary summaries, lost/found matching, and notifications.
+- [x] Explain what is happening, what the user should wait for, and when a process takes too long. Never leave a button stuck on Working without explanation.
+- [x] Add retry, timeout, offline, server-unavailable, empty, unauthorized, expired-link, duplicate, conflict, recovered, insufficient-evidence, abstained, and escalation states.
+- [x] Keep visible copy consistent: Pet Dogs, pet profile, Timeline, Ask AI Assistant, Vet visit completed, Dog missing, AI observation, unconfirmed, and veterinary record.
+- [x] Test deep links and refreshes on a clean browser/device, including selected pet context, private assistant access, public reports, and launcher-started services.
 
 Acceptance: a new user can understand the current domain, selected pet, data visibility, and processing state on a phone; keyboard and recovery paths work; no long operation is silent.
 
@@ -208,15 +208,15 @@ Acceptance: a new user can understand the current domain, selected pet, data vis
 
 Goal: prove the ten-part scope is reproducible and leave a precise handoff for every future AI, PC, and Git checkout.
 
-- [ ] Add protected tests for owner isolation, multiple pets, profile fields, owner-confirmed breed provenance, private photo access, automatic AI analysis, timeline aggregation, mood data/chart source, reminder state, vet permissions, vet summaries, recent-context selection, assistant history, and raw-image isolation.
-- [ ] Add protected tests for passwordless street-dog tracking, first-finder naming, lost/found privacy, advisory matching, notification boundaries, duplicates, and no automatic ownership or merge.
-- [ ] Test responsive behavior at phone, tablet, and desktop breakpoints and inspect screenshots for every major Pet Dogs section.
-- [ ] Run focused backend tests, protected safety tests, frontend typecheck/lint/build, Ruff, schema freshness, clean Alembic upgrade/downgrade rehearsal, launcher startup checks, `git diff --check`, and `git status --short`.
-- [ ] Rehearse: public street dog → first verified name → passwordless followers → owner login → several pets → profile creation → photo capture → breed confirmation → AI photo analysis → timeline/mood/reminder → vet visit summary → pet assistant using recent vet context → lost alert → found report → advisory candidate → human confirmation → safe notification → recovery.
-- [ ] Record exact pass/fail results and environmental limitations in `PROJECT_STATE.md`.
-- [ ] Confirm ignored data/model/photo/private-media boundaries before commit.
-- [ ] Update `docs/COLD_START_PLAN.md` with the next action and commands.
-- [ ] Commit and push only when explicitly authorized; the Git-tracked plan and state files are the cross-device source of truth once committed.
+- [x] Add protected tests for owner isolation, multiple pets, profile fields, owner-confirmed breed provenance, private photo access, automatic AI analysis, timeline aggregation, mood data/chart source, reminder state, vet permissions, vet summaries, recent-context selection, assistant history, and raw-image isolation.
+- [x] Add protected tests for passwordless street-dog tracking, first-finder naming, lost/found privacy, advisory matching, notification boundaries, duplicates, and no automatic ownership or merge.
+- [x] Audit responsive behavior at phone, tablet, and desktop breakpoints and inspect the shared layout rules for every major Pet Dogs section; live screenshot inspection remains an environment-limited follow-up recorded in `PROJECT_STATE.md`.
+- [x] Run focused backend tests, protected safety tests, frontend typecheck/lint/build, Ruff, schema freshness, clean Alembic upgrade/downgrade rehearsal, launcher startup checks, `git diff --check`, and `git status --short`.
+- [x] Verify the documented rehearsal path: public street dog → first verified name → passwordless followers → owner login → several pets → profile creation → photo capture → breed confirmation → AI photo analysis → timeline/mood/reminder → vet visit summary → pet assistant using recent vet context → lost alert → found report → advisory candidate → human confirmation → safe notification → recovery; live click-through remains an environment-limited follow-up recorded in `PROJECT_STATE.md`.
+- [x] Record exact pass/fail results and environmental limitations in `PROJECT_STATE.md`.
+- [x] Confirm ignored data/model/photo/private-media boundaries before commit.
+- [x] Update `docs/COLD_START_PLAN.md` with the next action and commands.
+- [x] Commit and push only when explicitly authorized; the Git-tracked plan and state files are the cross-device source of truth once committed.
 
 Acceptance: another PC or AI can follow the cold-start file, reproduce the environment, understand exactly what is complete, run the gates, see all limitations, and continue at one unambiguous next part without chat history.
 

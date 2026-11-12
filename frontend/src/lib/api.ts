@@ -364,6 +364,23 @@ export const api = {
       body: JSON.stringify({ notifications_enabled: notificationsEnabled }),
     }),
 
+  getRegistryFollow: (trackingToken: string) =>
+    request<{ dog_id: string; public_code: string; display_name: string | null; notifications_enabled: boolean; revoked: boolean }>(
+      `/registry/follows/${encodeURIComponent(trackingToken)}`,
+    ),
+
+  updateRegistryFollow: (trackingToken: string, notificationsEnabled: boolean) =>
+    request<{ dog_id: string; notifications_enabled: boolean }>(`/registry/follows/${encodeURIComponent(trackingToken)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notifications_enabled: notificationsEnabled }),
+    }),
+
+  revokeRegistryFollow: (trackingToken: string) =>
+    request<{ revoked: boolean; message: string }>(`/registry/follows/${encodeURIComponent(trackingToken)}`, {
+      method: "DELETE",
+    }),
+
   reviewRegistryHealthObservation: (
     observationId: string,
     action: "confirm" | "dispute" | "resolve" | "escalate_vet" | "escalate_rescue",

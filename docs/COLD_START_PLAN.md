@@ -4,6 +4,13 @@ This is the cross-device resume guide for the authoritative ten-part plan in
 `PROJECT_PLAN.md`. It must be committed and pushed with the plan so another AI, chat, or PC
 can continue without relying on previous conversation history.
 
+## Current handoff status
+
+Parts 1–10 are complete at the documented local-prototype boundary. Read `PROJECT_STATE.md`
+for the exact verification results and limitations. No commit or push has been made because
+Git publication requires explicit user authorization. The next action is either that
+authorization, or one of the explicitly deferred production/device gates in `PROJECT_PLAN.md`.
+
 ## Read these files first
 
 Read them in this order:

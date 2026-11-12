@@ -14,11 +14,15 @@ import { SightingCapturePage } from "./pages/SightingCapturePage";
 import { RegistryMatchPage } from "./pages/RegistryMatchPage";
 import { RegistryPage } from "./pages/RegistryPage";
 import { RegistryProfilePage } from "./pages/RegistryProfilePage";
+import { RegistryFollowPage } from "./pages/RegistryFollowPage";
 import { FoundReportPage } from "./pages/FoundReportPage";
 import { useSectionReveals } from "./hooks/useSectionReveals";
+import { useAuth } from "./hooks/useAuth";
+import { LoadingStatus } from "./components/LoadingStatus";
 
 function RouteFocusShell() {
   const location = useLocation();
+  const { status: authStatus } = useAuth();
   const mainRef = useRef<HTMLDivElement>(null);
   useSectionReveals(mainRef, location.pathname);
 
@@ -32,6 +36,7 @@ function RouteFocusShell() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <MainNav />
       <main id="main-content" ref={mainRef} tabIndex={-1}>
+        {authStatus === "loading" && <LoadingStatus active title="Checking your sign-in" detail="Revalidating your account session before showing private actions." variant="inline" />}
         <Routes>
           <Route path="/" element={<Navigate to="/registry" replace />} />
           <Route path="/login" element={<LoginPage />} />
@@ -44,6 +49,7 @@ function RouteFocusShell() {
           <Route path="/find-dog" element={<RegistryMatchPage />} />
           <Route path="/registry" element={<RegistryPage />} />
           <Route path="/registry/dogs/:dogId" element={<RegistryProfilePage />} />
+          <Route path="/registry/follows/:trackingToken" element={<RegistryFollowPage />} />
           <Route path="/registry/dogs/:dogId/chat" element={<TriagePage />} />
           <Route path="/profile" element={<Navigate to="/registry" replace />} />
           <Route path="/result/*" element={<Navigate to="/registry" replace />} />
