@@ -20,7 +20,7 @@ type MatchResult = {
   }[];
 };
 
-export function RegistryMatchPage() {
+export function RegistryMatchPage({ embedded = false }: { embedded?: boolean }) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<MatchResult>();
   const [message, setMessage] = useState("");
@@ -56,14 +56,14 @@ export function RegistryMatchPage() {
   };
 
   return (
-    <div className="registry-tool-page">
+    <div className={embedded ? "registry-match-embedded" : "registry-tool-page"}>
       <section className="registry-tool-hero">
         <div>
           <p className="eyebrow">Furever identification</p>
           <h1>Find this street dog</h1>
           <p>Upload a photo of one dog. We check the dog itself, not the background, against the shared registry.</p>
         </div>
-        <Link className="registry-secondary-link" to="/registry">Browse registry</Link>
+        {!embedded && <Link className="registry-secondary-link" to="/registry">Browse registry</Link>}
       </section>
 
       <section className="registry-tool-card">

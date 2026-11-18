@@ -11,6 +11,10 @@ for the exact verification results and limitations. No commit or push has been m
 Git publication requires explicit user authorization. The next action is either that
 authorization, or one of the explicitly deferred production/device gates in `PROJECT_PLAN.md`.
 
+The current public information architecture is intentionally small: the Registry combines
+street-dog search and photo identification; sign-in first chooses Pet Dog account or
+Veterinarian account; My Dogs and the veterinarian workspace are authenticated destinations.
+
 ## Read these files first
 
 Read them in this order:

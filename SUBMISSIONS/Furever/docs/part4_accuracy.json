@@ -1,0 +1,41 @@
+{
+  "scored": 24,
+  "skipped": 21,
+  "target": 0.85,
+  "view": {
+    "accuracy": 0.1429,
+    "n": 21,
+    "gates": true
+  },
+  "posture": {
+    "accuracy": 0.25,
+    "n": 20,
+    "gates": true
+  },
+  "colour": {
+    "accuracy": 0.8333,
+    "n": 24,
+    "gates": true
+  },
+  "coat_length": {
+    "accuracy": 0.375,
+    "n": 24,
+    "gates": false
+  },
+  "coat_pattern": {
+    "accuracy": 0.3043,
+    "n": 23,
+    "gates": false
+  },
+  "ear_shape": {
+    "accuracy": 0.0,
+    "n": 19,
+    "gates": false
+  },
+  "tail_carriage": {
+    "accuracy": 0.0,
+    "n": 11,
+    "gates": false
+  },
+  "all_gated_criteria_pass": false
+}

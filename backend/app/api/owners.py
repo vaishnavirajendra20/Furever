@@ -2,12 +2,25 @@
 
 from __future__ import annotations
 
+import io
+import json
 import uuid
 from datetime import UTC, datetime
 
 import structlog
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse
+from PIL import Image, UnidentifiedImageError
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -47,6 +60,7 @@ from app.dogs.security import hash_password, issue_owner_token, verify_owner_tok
 from app.medications.models import Medication
 from app.moods.models import MOODS, MoodEntry, PrivateDogMoodEntry
 from app.moods.schemas import PrivateDogMoodCreate
+from app.registry.matching import IdentificationModelUnavailable, embedding, serialise, similarity
 from app.registry.models import LostFoundNotification
 from app.veterinarians.models import PrivateDogVeterinaryRecord, Veterinarian, VeterinarianAccount
 from app.visits.models import VeterinaryVisit, VisitDocument
@@ -122,7 +136,42 @@ def _private_photo(photo: PrivateDogPhoto, dog: PrivateDog) -> dict:
             "owner_confirmed_at": photo.owner_confirmed_at.isoformat() if photo.owner_confirmed_at else None,
             "packet": photo.analysis_payload,
         },
+        "identity_check": {
+            "state": photo.identity_state,
+            "score": photo.identity_score,
+            "reference_photo_id": str(photo.identity_reference_photo_id) if photo.identity_reference_photo_id else None,
+            "checked_at": photo.identity_checked_at.isoformat() if photo.identity_checked_at else None,
+            "user_confirmed": photo.identity_user_confirmed,
+        },
     }
+
+
+def _private_identity_check(db: Session, dog: PrivateDog, data: bytes) -> tuple[dict, str]:
+    try:
+        image = Image.open(io.BytesIO(data)).convert("RGB")
+        vector = embedding(image)
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "invalid_photo", "message": "That file is not a readable dog photo."}) from exc
+    except IdentificationModelUnavailable:
+        return ({"state": "abstained", "score": None, "reference_photo_id": None, "message": "The visual identity check is unavailable, so the photo can still be saved for review."}, serialise(vector) if "vector" in locals() else "")
+
+    references = db.scalars(select(PrivateDogPhoto).where(PrivateDogPhoto.private_dog_id == dog.id, PrivateDogPhoto.identity_embedding_json.is_not(None))).all()
+    if not references:
+        return ({"state": "no_reference", "score": None, "reference_photo_id": None, "message": "This is the first visual reference for this Pet Dog."}, serialise(vector))
+    best_photo = None
+    best_score = -1.0
+    for reference in references:
+        try:
+            score = similarity(vector, json.loads(reference.identity_embedding_json or ""))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if score > best_score:
+            best_photo, best_score = reference, score
+    if best_photo is None:
+        return ({"state": "abstained", "score": None, "reference_photo_id": None, "message": "There is not enough usable reference data to compare this photo."}, serialise(vector))
+    state = "consistent" if best_score >= 0.72 else "needs_confirmation"
+    message = "This photo looks consistent with the existing Pet Dog references." if state == "consistent" else "This photo looks substantially different from the existing Pet Dog references. Is it the same dog?"
+    return ({"state": state, "score": best_score, "reference_photo_id": str(best_photo.id), "message": message}, serialise(vector))
 
 
 def _owner_dog(db: Session, owner: OwnerAccount, private_dog_id: uuid.UUID) -> PrivateDog:
@@ -357,8 +406,8 @@ async def list_private_dog_members(
     return [PrivateDogMemberProfile(login_id=login_id, role=role).model_dump() for login_id, role in rows]
 
 
-@router.post("/private-dogs/{private_dog_id}/photos", status_code=status.HTTP_201_CREATED)
-async def upload_private_dog_photo(
+@router.post("/private-dogs/{private_dog_id}/photos/check")
+async def check_private_dog_photo_identity(
     private_dog_id: uuid.UUID,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -368,8 +417,31 @@ async def upload_private_dog_photo(
     data = await file.read()
     if len(data) > get_settings().max_upload_bytes:
         raise HTTPException(status_code=413, detail={"code": "photo_too_large", "message": "That photo is too large. Choose a smaller image."})
+    identity, _ = _private_identity_check(db, dog, data)
+    return identity
+
+
+@router.post("/private-dogs/{private_dog_id}/photos", status_code=status.HTTP_201_CREATED)
+async def upload_private_dog_photo(
+    private_dog_id: uuid.UUID,
+    file: UploadFile = File(...),
+    identity_confirmed: bool = Form(default=False),
+    db: Session = Depends(get_db),
+    owner: OwnerAccount = Depends(get_current_owner),
+) -> dict:
+    dog = _owner_dog(db, owner, private_dog_id)
+    data = await file.read()
+    if len(data) > get_settings().max_upload_bytes:
+        raise HTTPException(status_code=413, detail={"code": "photo_too_large", "message": "That photo is too large. Choose a smaller image."})
     has_primary = db.scalar(select(PrivateDogPhoto.id).where(PrivateDogPhoto.private_dog_id == dog.id, PrivateDogPhoto.is_primary.is_(True))) is not None
+    identity, identity_vector = _private_identity_check(db, dog, data)
     photo = PrivateDogPhoto(private_dog_id=dog.id, storage_key="pending", sha256="pending", is_primary=not has_primary, created_at=datetime.now(UTC))
+    photo.identity_state = identity["state"]
+    photo.identity_score = identity["score"]
+    photo.identity_reference_photo_id = uuid.UUID(identity["reference_photo_id"]) if identity["reference_photo_id"] else None
+    photo.identity_checked_at = datetime.now(UTC)
+    photo.identity_user_confirmed = identity_confirmed
+    photo.identity_embedding_json = identity_vector or None
     db.add(photo)
     db.flush()
     store = PrivatePetMediaStore()

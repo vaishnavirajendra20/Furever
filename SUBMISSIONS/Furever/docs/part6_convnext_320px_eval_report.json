@@ -1,0 +1,64 @@
+{
+  "run": "checkpoint:convnext_tiny_320px.pt",
+  "split": "val",
+  "n": 3059,
+  "top1": 0.8634,
+  "top3": 0.9631,
+  "top5": 0.9735,
+  "macro_f1": 0.8602,
+  "ece": 0.1221,
+  "ood_auroc": 0.9816,
+  "worst_10_classes_by_f1": {
+    "eskimo_dog": {
+      "precision": 0.5714,
+      "recall": 0.3636,
+      "f1": 0.4444
+    },
+    "collie": {
+      "precision": 0.6316,
+      "recall": 0.5455,
+      "f1": 0.5854
+    },
+    "miniature_poodle": {
+      "precision": 0.6667,
+      "recall": 0.5217,
+      "f1": 0.5854
+    },
+    "standard_schnauzer": {
+      "precision": 0.6522,
+      "recall": 0.6522,
+      "f1": 0.6522
+    },
+    "lhasa": {
+      "precision": 0.6923,
+      "recall": 0.6429,
+      "f1": 0.6667
+    },
+    "siberian_husky": {
+      "precision": 0.6452,
+      "recall": 0.6897,
+      "f1": 0.6667
+    },
+    "silky_terrier": {
+      "precision": 0.6452,
+      "recall": 0.7143,
+      "f1": 0.678
+    },
+    "appenzeller": {
+      "precision": 0.6667,
+      "recall": 0.6957,
+      "f1": 0.6809
+    },
+    "walker_hound": {
+      "precision": 0.6667,
+      "recall": 0.6957,
+      "f1": 0.6809
+    },
+    "english_foxhound": {
+      "precision": 0.7143,
+      "recall": 0.6522,
+      "f1": 0.6818
+    }
+  },
+  "reliability_diagram": "..\\docs\\part6_convnext_320px_eval_report.reliability.png"
+}

@@ -1,0 +1,288 @@
+"""Score the quality thresholds against hand-labelled fixtures.
+
+The roadmap is explicit that thresholds must be calibrated against labelled images rather
+than copied from a blog post. This script is how that claim is checked, and re-checked
+whenever the fixtures or the thresholds change.
+
+It reports a confusion matrix and, importantly, treats the two error types differently:
+
+* **False reject** - a usable photo turned away. The costly error. The user sees a refusal,
+  assumes the tool is broken, and leaves.
+* **False accept** - a poor photo analysed anyway. Cheap, because it produces a low-confidence
+  result with a visible warning rather than a lie.
+
+So the thresholds are tuned to keep false rejects near zero and tolerate false accepts.
+
+Run::
+
+    backend/.venv/Scripts/python.exe backend/scripts/calibrate_thresholds.py
+
+Add ``--real`` to include photographs from ``fixtures/real/``, once any exist. Those need
+labels in ``fixtures/real/labels.json`` as ``{"filename.jpg": true}``.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.imaging.metrics import measure  # noqa: E402
+from app.imaging.normalize import ANALYSIS_LONG_EDGE  # noqa: E402
+from app.imaging.thresholds import assess  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = REPO_ROOT / "backend" / "tests" / "fixtures" / "generated"
+MANIFEST = FIXTURES / "manifest.json"
+REAL_DIR = REPO_ROOT / "fixtures" / "real"
+REPORT = REPO_ROOT / "docs" / "quality_calibration.md"
+
+
+def _analysis_copy(path: Path) -> Image.Image:
+    """Load and downscale exactly as the pipeline does, so metrics are comparable."""
+    with Image.open(path) as img:
+        image = img.convert("RGB")
+    image.thumbnail((ANALYSIS_LONG_EDGE, ANALYSIS_LONG_EDGE), Image.Resampling.LANCZOS)
+    return image
+
+
+def load_cases(include_real: bool) -> list[dict[str, object]]:
+    cases: list[dict[str, object]] = []
+
+    if MANIFEST.exists():
+        for entry in json.loads(MANIFEST.read_text(encoding="utf-8")):
+            cases.append(
+                {
+                    "path": FIXTURES / str(entry["file"]),
+                    "expected": bool(entry["expected_usable"]),
+                    "category": entry["category"],
+                    "source": "synthetic",
+                }
+            )
+
+    if include_real:
+        labels_path = REAL_DIR / "labels.json"
+        labels: dict[str, bool] = {}
+        if labels_path.exists():
+            labels = json.loads(labels_path.read_text(encoding="utf-8"))
+        for path in sorted(REAL_DIR.iterdir()):
+            if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp", ".heic"}:
+                continue
+            if path.name not in labels:
+                print(f"  ! {path.name} has no label in labels.json - skipping")
+                continue
+            cases.append(
+                {
+                    "path": path,
+                    "expected": bool(labels[path.name]),
+                    "category": "real",
+                    "source": "real",
+                }
+            )
+
+    return cases
+
+
+def main() -> int:
+    include_real = "--real" in sys.argv
+    cases = load_cases(include_real)
+
+    if not cases:
+        print("No fixtures found. Run generate_fixtures.py first.", file=sys.stderr)
+        return 1
+
+    results = []
+    for case in cases:
+        path = case["path"]
+        assert isinstance(path, Path)
+        try:
+            metrics = measure(_analysis_copy(path))
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! {path.name}: {exc}")
+            continue
+        verdict = assess(metrics)
+        results.append(
+            {
+                "file": path.name,
+                "category": case["category"],
+                "source": case["source"],
+                "expected": case["expected"],
+                "actual": verdict.usable,
+                "degraded": verdict.degraded,
+                "issues": [str(i) for i in verdict.issues],
+                "metrics": asdict(metrics),
+            }
+        )
+
+    true_pos = [r for r in results if r["expected"] and r["actual"]]
+    true_neg = [r for r in results if not r["expected"] and not r["actual"]]
+    false_rej = [r for r in results if r["expected"] and not r["actual"]]
+    false_acc = [r for r in results if not r["expected"] and r["actual"]]
+
+    total = len(results)
+    correct = len(true_pos) + len(true_neg)
+    accuracy = correct / total if total else 0.0
+
+    # -- report ------------------------------------------------------------------------
+    lines: list[str] = []
+    add = lines.append
+
+    add("# Quality threshold calibration")
+    add("")
+    add("> Generated by `backend/scripts/calibrate_thresholds.py`. Re-run after changing")
+    add("> either the thresholds or the fixture set.")
+    add("")
+    add(f"**Run:** {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    add(f"**Fixtures:** {total} ({sum(1 for r in results if r['source'] == 'real')} real, "
+        f"{sum(1 for r in results if r['source'] == 'synthetic')} synthetic)")
+    add("")
+    add("## Confusion matrix")
+    add("")
+    add("| | predicted usable | predicted unusable |")
+    add("|---|---|---|")
+    add(f"| **actually usable** | {len(true_pos)} | {len(false_rej)} (false reject) |")
+    add(f"| **actually unusable** | {len(false_acc)} (false accept) | {len(true_neg)} |")
+    add("")
+    add(f"**Accuracy:** {accuracy:.1%} ({correct}/{total})")
+    add("")
+    add("The two errors are not equally bad. A **false reject** turns away a usable photo -")
+    add("the user concludes the tool is broken and leaves. A **false accept** analyses a poor")
+    add("photo and returns a low-confidence result with a visible warning. Thresholds are")
+    add("therefore tuned to drive false rejects toward zero and tolerate false accepts.")
+    add("")
+
+    if false_rej:
+        add("### False rejects (the ones that matter)")
+        add("")
+        add("| file | category | issues | blur (lap/ten) | luminance | contrast |")
+        add("|---|---|---|---|---|---|")
+        for r in false_rej:
+            m = r["metrics"]
+            add(
+                f"| {r['file']} | {r['category']} | {', '.join(r['issues'])} | "
+                f"{m['blur_laplacian']:.0f} / {m['blur_tenengrad']:.0f} | "
+                f"{m['mean_luminance']:.0f} | {m['contrast']:.0f} |"
+            )
+        add("")
+    else:
+        add("### False rejects")
+        add("")
+        add("**None.** No usable photo was turned away.")
+        add("")
+
+    if false_acc:
+        add("### False accepts (tolerated)")
+        add("")
+        add("| file | category | degraded? | blur (lap/ten) | luminance |")
+        add("|---|---|---|---|---|")
+        for r in false_acc:
+            m = r["metrics"]
+            add(
+                f"| {r['file']} | {r['category']} | {'yes' if r['degraded'] else 'NO'} | "
+                f"{m['blur_laplacian']:.0f} / {m['blur_tenengrad']:.0f} | "
+                f"{m['mean_luminance']:.0f} |"
+            )
+        add("")
+        add("A false accept marked `NO` under 'degraded' passed silently, which is the worse")
+        add("case - the user gets no warning at all. Those are worth a threshold adjustment.")
+        add("")
+
+    # -- over-warning ------------------------------------------------------------------
+    # A warning that fires on every good photo is worse than no warning at all: it teaches
+    # the user to ignore all of them. The first calibration pass flagged every sharp
+    # fixture as possibly blurry, which the pass/fail accuracy figure completely hid.
+    good_flagged = [r for r in results if r["expected"] and r["actual"] and r["degraded"]]
+    good_total = [r for r in results if r["expected"] and r["actual"]]
+    over_warn_rate = len(good_flagged) / len(good_total) if good_total else 0.0
+
+    add("## Over-warning check")
+    add("")
+    add(f"**{len(good_flagged)} of {len(good_total)}** accepted photos carry a degraded warning "
+        f"({over_warn_rate:.0%}).")
+    add("")
+    if good_flagged:
+        add("| file | category | issues |")
+        add("|---|---|---|")
+        for r in sorted(good_flagged, key=lambda r: str(r["category"])):
+            add(f"| {r['file']} | {r['category']} | {', '.join(r['issues'])} |")
+        add("")
+    add("Photos in the `good` category should not appear here. Anything else is a judgement")
+    add("call - a genuinely dim or slightly soft photo deserves its warning.")
+    add("")
+
+    # -- per-category breakdown --------------------------------------------------------
+    add("## By category")
+    add("")
+    add("| category | n | correct | notes |")
+    add("|---|---|---|---|")
+    categories = sorted({str(r["category"]) for r in results})
+    for category in categories:
+        subset = [r for r in results if r["category"] == category]
+        ok = sum(1 for r in subset if r["expected"] == r["actual"])
+        note = "" if ok == len(subset) else "**check**"
+        add(f"| {category} | {len(subset)} | {ok}/{len(subset)} | {note} |")
+    add("")
+
+    # -- measured ranges, to sanity-check the thresholds --------------------------------
+    add("## Measured ranges")
+    add("")
+    add("Useful for spotting a threshold sitting in the wrong place entirely.")
+    add("")
+    add("| metric | min | median | max |")
+    add("|---|---|---|---|")
+    for key in [
+        "blur_laplacian",
+        "blur_tenengrad",
+        "blur_normalised",
+        "tenengrad_normalised",
+        "mean_luminance",
+        "contrast",
+        "noise_sigma",
+        "colour_cast",
+        "shadow_clipping",
+        "highlight_clipping",
+    ]:
+        values = sorted(float(r["metrics"][key]) for r in results)
+        median = values[len(values) // 2]
+        add(f"| {key} | {values[0]:.2f} | {median:.2f} | {values[-1]:.2f} |")
+    add("")
+
+    if not any(r["source"] == "real" for r in results):
+        add("## Limitation")
+        add("")
+        add("**Every fixture here is synthetic.** Gaussian blur is not camera shake and a")
+        add("darkened render is not a backlit dog at dusk. These thresholds are provisional.")
+        add("")
+        add("Put real photographs in `fixtures/real/`, label them in `labels.json`, and re-run")
+        add("with `--real`. Part 24 is the final release point to redo this")
+        add("properly, measuring quality on the detected dog rather than the whole frame.")
+        add("")
+
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    good_category_flagged = [r for r in good_flagged if r["category"] == "good"]
+
+    print(f"Accuracy {accuracy:.1%} ({correct}/{total})")
+    print(f"  false rejects: {len(false_rej)}   false accepts: {len(false_acc)}")
+    print(f"  over-warning:  {len(good_flagged)}/{len(good_total)} accepted photos warned "
+          f"({over_warn_rate:.0%})")
+    if false_rej:
+        print("  FALSE REJECTS: " + ", ".join(str(r["file"]) for r in false_rej))
+    if good_category_flagged:
+        print("  WARNED ON GOOD PHOTOS: " + ", ".join(str(r["file"]) for r in good_category_flagged))
+    print(f"Report: {REPORT}")
+
+    # Two failure conditions worth blocking on: turning away a usable photo, and warning
+    # about a photo that has nothing wrong with it.
+    return 1 if (false_rej or good_category_flagged) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

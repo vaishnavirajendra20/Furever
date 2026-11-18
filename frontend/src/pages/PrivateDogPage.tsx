@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { LoadingStatus } from "../components/LoadingStatus";
 import { PhotoCapture } from "../components/PhotoCapture";
 import { ApiError, api, subscribeToProgress, type AnalysisResult } from "../lib/api";
-import { ownersApi, type LostDogCase, type PrivateDogProfile, type PrivatePassport, type PrivateTimelineEntry, type PrivateMoodEntry, type PrivateVeterinarianGrant, type PrivateVeterinaryRecord } from "../lib/ownersApi";
+import { ownersApi, type LostDogCase, type PrivateDogProfile, type PrivatePassport, type PrivateTimelineEntry, type PrivateMoodEntry, type PrivateVeterinarianGrant, type PrivateVeterinaryRecord, type PrivatePhotoIdentityCheck } from "../lib/ownersApi";
 import { prepareForUpload } from "../lib/downscale";
 import { MOOD_OPTIONS, moodLabel } from "../lib/moodsApi";
 
@@ -48,6 +48,8 @@ export function PrivateDogPage() {
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoMessage, setPhotoMessage] = useState("");
+  const [identityCheck, setIdentityCheck] = useState<PrivatePhotoIdentityCheck | null>(null);
+  const [pendingPreparedPhoto, setPendingPreparedPhoto] = useState<{ blob: Blob; filename: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [analysisBusy, setAnalysisBusy] = useState(false);
   const [analysisStage, setAnalysisStage] = useState("");
@@ -56,10 +58,8 @@ export function PrivateDogPage() {
   const [breedConfirmation, setBreedConfirmation] = useState("");
   const [passport, setPassport] = useState<PrivatePassport | null>(null);
   const [timeline, setTimeline] = useState<PrivateTimelineEntry[]>([]);
-  const [timelineOffset, setTimelineOffset] = useState(0);
   const [timelineHasMore, setTimelineHasMore] = useState(false);
   const [timelineFilter, setTimelineFilter] = useState("all");
-  const [timelineBusy, setTimelineBusy] = useState(false);
   const [moods, setMoods] = useState<PrivateMoodEntry[]>([]);
   const [moodOffset, setMoodOffset] = useState(0);
   const [moodHasMore, setMoodHasMore] = useState(false);
@@ -101,7 +101,7 @@ export function PrivateDogPage() {
         setBreed(selected.breed ?? ""); setSex(selected.sex ?? ""); setWeight(selected.weight_kg?.toString() ?? "");
         setAllergies(selected.allergies ?? ""); setMedicalConditions(selected.medical_conditions ?? "");
         setPassport(nextPassport);
-        setTimeline(nextPassport.timeline); setTimelineOffset(nextPassport.timeline.length); setTimelineHasMore(nextPassport.timeline_has_more);
+        setTimeline(nextPassport.timeline); setTimelineHasMore(nextPassport.timeline_has_more);
         void ownersApi.veterinaryRecords(token, dogId).then((items) => { if (!cancelled) setVetRecords(items); }).catch((err) => { if (!cancelled) setActionMessage(err instanceof ApiError ? err.message : "Veterinary history could not be loaded."); });
         if (nextPassport.permissions.is_owner) void ownersApi.veterinarianGrants(token, dogId).then((items) => { if (!cancelled) setVetGrants(items); }).catch((err) => { if (!cancelled) setActionMessage(err instanceof ApiError ? err.message : "Veterinarian access could not be loaded."); });
         void ownersApi.moods(token, dogId).then((page) => { if (!cancelled) { setMoods(page.entries); setMoodOffset(page.next_offset); setMoodHasMore(page.has_more); } });
@@ -126,7 +126,7 @@ export function PrivateDogPage() {
     return () => { cancelled = true; urls.forEach((url) => URL.revokeObjectURL(url)); };
   }, [passport, token]);
 
-  if (!token) return <Navigate to="/owner-login" replace />;
+  if (!token) return <Navigate to="/login" replace />;
   if (error) return <div className="flow-panel" role="alert"><h1>Pet profile unavailable</h1><p>{error}</p><div className="flow-actions"><button className="btn btn-primary" type="button" onClick={() => window.location.reload()}>Try again</button><Link className="registry-secondary-link" to="/my-dogs">Back to My Dogs</Link></div></div>;
   if (loading) return <div className="registry-page"><LoadingStatus active title="Loading pet profile" detail="Preparing the passport, private records, and lost-dog settings." /></div>;
   if (!dog) return <div className="flow-panel"><h1>Pet profile</h1><p>This pet profile could not be found in your account.</p><Link className="registry-secondary-link" to="/my-dogs">Back to My Dogs</Link></div>;
@@ -156,14 +156,25 @@ export function PrivateDogPage() {
     } catch (err) { setError(err instanceof ApiError ? err.message : "The pet profile could not be updated."); }
   }
 
-  async function uploadPhoto() {
-    if (!photo) return;
+  async function uploadPhoto(identityConfirmed = false) {
+    if (!photo && !pendingPreparedPhoto) return;
     setPhotoBusy(true); setAnalysisBusy(false); setAnalysis(null); setPhotoMessage(""); setError("");
     try {
-      const prepared = await prepareForUpload(photo);
-      const savedPhoto = await ownersApi.uploadPhoto(ownerToken, selectedDog.id, prepared.blob, prepared.filename);
+      const prepared = pendingPreparedPhoto ?? await prepareForUpload(photo as File);
+      if (!identityConfirmed && !pendingPreparedPhoto) {
+        const check = await ownersApi.checkPhotoIdentity(ownerToken, selectedDog.id, prepared.blob, prepared.filename);
+        setIdentityCheck(check);
+        if (check.state === "needs_confirmation") {
+          setPendingPreparedPhoto(prepared);
+          setPhotoBusy(false);
+          setPhotoMessage(check.message);
+          return;
+        }
+      }
+      const savedPhoto = await ownersApi.uploadPhoto(ownerToken, selectedDog.id, prepared.blob, prepared.filename, identityConfirmed);
       setAnalysisPhotoId(savedPhoto.id);
       setPhoto(null);
+      setPendingPreparedPhoto(null);
       setPhotoMessage("Pet photo saved privately. AI analysis is now checking breed and visible appearance details.");
       const analysisId = await api.upload(prepared.blob, prepared.filename);
       setPhotoBusy(false); setAnalysisBusy(true); setAnalysisStage("Preparing the photo");
@@ -183,6 +194,12 @@ export function PrivateDogPage() {
     }
   }
 
+  function cancelPhotoIdentityConfirmation() {
+    setPendingPreparedPhoto(null);
+    setIdentityCheck(null);
+    setPhotoMessage("Photo upload cancelled. Choose another photo or try this one again.");
+  }
+
   async function setPrimaryPhoto(photoId: string) {
     try { await ownersApi.setPrimaryPhoto(ownerToken, selectedDog.id, photoId); setPassport(await ownersApi.passport(ownerToken, selectedDog.id)); setPhotoMessage("Primary pet photo updated."); }
     catch (err) { setPhotoMessage(err instanceof ApiError ? err.message : "The primary photo could not be updated."); }
@@ -196,7 +213,7 @@ export function PrivateDogPage() {
 
   async function refreshPassport() {
     const next = await ownersApi.passport(ownerToken, selectedDog.id);
-    setPassport(next); setTimeline(next.timeline); setTimelineOffset(next.timeline.length); setTimelineHasMore(next.timeline_has_more);
+    setPassport(next); setTimeline(next.timeline); setTimelineHasMore(next.timeline_has_more);
   }
 
   async function addMood(event: FormEvent) {
@@ -208,18 +225,10 @@ export function PrivateDogPage() {
       setMoodNote("");
       const [page, nextPassport] = await Promise.all([ownersApi.moods(ownerToken, selectedDog.id), ownersApi.passport(ownerToken, selectedDog.id)]);
       setMoods(page.entries); setMoodOffset(page.next_offset); setMoodHasMore(page.has_more);
-      setPassport(nextPassport); setTimeline(nextPassport.timeline); setTimelineOffset(nextPassport.timeline.length); setTimelineHasMore(nextPassport.timeline_has_more);
+      setPassport(nextPassport); setTimeline(nextPassport.timeline); setTimelineHasMore(nextPassport.timeline_has_more);
       setMoodMessage("Mood observation saved to this pet's private timeline.");
     } catch (err) { setMoodMessage(err instanceof ApiError ? err.message : "The mood entry could not be saved. Please retry."); }
     finally { setMoodBusy(false); }
-  }
-
-  async function loadMoreTimeline() {
-    if (timelineBusy) return;
-    setTimelineBusy(true);
-    try { const page = await ownersApi.timeline(ownerToken, selectedDog.id, timelineOffset); setTimeline((items) => [...items, ...page.entries]); setTimelineOffset(page.next_offset); setTimelineHasMore(page.has_more); }
-    catch (err) { setActionMessage(err instanceof ApiError ? err.message : "More timeline entries could not be loaded. Please retry."); }
-    finally { setTimelineBusy(false); }
   }
 
   async function loadMoreMoods() {
@@ -237,7 +246,7 @@ export function PrivateDogPage() {
       await ownersApi.ownerVisitCompleted(ownerToken, selectedDog.id, { visit_at: new Date(vetVisitAt).toISOString(), original_text: vetSummary.trim(), treatment: vetTreatment.trim() || undefined, follow_up: vetFollowUp.trim() || undefined });
       setVetSummary(""); setVetTreatment(""); setVetFollowUp("");
       const [items, nextPassport] = await Promise.all([ownersApi.veterinaryRecords(ownerToken, selectedDog.id), ownersApi.passport(ownerToken, selectedDog.id)]);
-      setVetRecords(items); setPassport(nextPassport); setTimeline(nextPassport.timeline); setTimelineOffset(nextPassport.timeline.length); setTimelineHasMore(nextPassport.timeline_has_more);
+      setVetRecords(items); setPassport(nextPassport); setTimeline(nextPassport.timeline); setTimelineHasMore(nextPassport.timeline_has_more);
       setActionMessage("Visit summary saved as an owner-entered, unverified record.");
     } catch (err) { setActionMessage(err instanceof ApiError ? err.message : "The visit summary could not be saved. Please retry."); }
     finally { setActionBusy(false); }
@@ -270,8 +279,8 @@ export function PrivateDogPage() {
     <header className="private-dog-hero"><div className="private-dog-hero-copy"><p className="eyebrow">Pet dog passport</p><h1>{dog.name}</h1><p>Private to you and invited caregivers. Nothing here is published to the street-dog registry.</p><div className="private-dog-hero-meta"><span>{dog.breed || "Breed not confirmed"}</span><span>{dog.date_of_birth ? `Born ${dog.date_of_birth}` : "Birthday not added"}</span></div></div><div className="private-dog-hero-photo">{primaryPhoto && photoPreviews[primaryPhoto.id] ? <img src={photoPreviews[primaryPhoto.id]} alt={`${dog.name}, primary pet photo`} /> : <div className="private-dog-hero-placeholder" aria-label="No primary pet photo">Add a pet photo</div>}<button className="btn btn-secondary" type="button" onClick={() => document.getElementById("private-dog-photo")?.focus()}>Replace photo</button></div></header>
     <section className="registry-tool-card private-dog-section pet-details-summary"><div className="private-dog-section-heading"><div><h2>Pet details</h2><p className="muted">Your saved profile information.</p></div></div><div className="pet-details-grid"><span><strong>Birthday</strong>{birthday || "Not added"}</span><span><strong>Breed</strong>{breed || "Not confirmed"}</span><span><strong>Sex</strong>{sex || "Not added"}</span><span><strong>Weight</strong>{weight ? `${weight} kg` : "Not added"}</span><span className="private-dog-wide-field"><strong>Allergies</strong>{allergies || "None recorded"}</span><span className="private-dog-wide-field"><strong>Medical details</strong>{medicalConditions || "None recorded"}</span></div><button className="btn btn-secondary pet-details-edit-button" type="button" onClick={() => setEditing(true)}>Edit details</button></section>
     <section className="registry-tool-card private-dog-section pet-details-editor"><h2>Edit pet details</h2><form className="private-dog-details-form" onSubmit={(event) => void save(event)}><label className="field"><span className="field-label">Name</span><input className="field-input" value={name} onChange={(event) => setName(event.target.value)} required /></label><label className="field"><span className="field-label">Birthday</span><input className="field-input" type="date" value={birthday} onChange={(event) => setBirthday(event.target.value)} /></label><label className="field"><span className="field-label">Breed <span className="muted">(optional)</span></span><input className="field-input" value={breed} onChange={(event) => setBreed(event.target.value)} placeholder="Known breed or mix" /></label><label className="field"><span className="field-label">Sex <span className="muted">(optional)</span></span><input className="field-input" value={sex} onChange={(event) => setSex(event.target.value)} placeholder="e.g. female" /></label><label className="field"><span className="field-label">Weight in kg <span className="muted">(optional)</span></span><input className="field-input" type="number" min="0" step="0.1" value={weight} onChange={(event) => setWeight(event.target.value)} /></label><label className="field private-dog-wide-field"><span className="field-label">Allergies</span><textarea className="field-input" value={allergies} onChange={(event) => setAllergies(event.target.value)} placeholder="Known allergies or sensitivities" /></label><label className="field private-dog-wide-field"><span className="field-label">Medical details</span><textarea className="field-input" value={medicalConditions} onChange={(event) => setMedicalConditions(event.target.value)} placeholder="Diagnoses, ongoing conditions, or important history" /></label><div className="flow-actions private-dog-wide-field"><button className="btn btn-primary" type="submit">Save pet details</button><button className="btn btn-secondary" type="button" onClick={() => { setName(selectedDog.name); setBirthday(selectedDog.date_of_birth ?? ""); setBreed(selectedDog.breed ?? ""); setSex(selectedDog.sex ?? ""); setWeight(selectedDog.weight_kg?.toString() ?? ""); setAllergies(selectedDog.allergies ?? ""); setMedicalConditions(selectedDog.medical_conditions ?? ""); setEditing(false); }}>Cancel</button></div></form></section>
-    <section className="registry-tool-card private-dog-section"><h2>Photos and AI observations</h2><p className="muted">Every saved pet photo is analyzed for breed clues and visible appearance observations. These are advisory, not a diagnosis.</p><PhotoCapture id="private-dog-photo" file={photo} onChange={(next) => { setPhoto(next); setPhotoMessage(""); }} alt="Pet photo preview" title="Pet photo" help="Take a new photo or choose a file. The saved copy is rewritten without original metadata." /><LoadingStatus active={photoBusy || analysisBusy} title={photoBusy ? "Saving pet photo" : "Analyzing pet photo"} detail={analysisStage || "Checking breed clues, coat, posture, and image quality."} /><button className="btn btn-primary" type="button" disabled={!photo || photoBusy || analysisBusy} onClick={() => void uploadPhoto()}>{photoBusy ? "Saving photo…" : analysisBusy ? "Analyzing photo…" : "Save and analyze photo"}</button>{photoMessage && <p className="registry-message" role="status">{photoMessage}</p>}{analysis?.packet && <div className="private-analysis-result" aria-live="polite"><strong>Latest AI observations</strong><span>Breed clue: {analysis.packet.breed_prediction?.top_1?.breed ?? "Not enough evidence"}</span><span>Coat: {analysis.packet.appearance?.coat_pattern ?? "Not recorded"} · {analysis.packet.appearance?.coat_length ?? "length unknown"}</span><span>Decision: {analysis.packet.breed_prediction?.decision ?? "insufficient evidence"}</span><small>AI-generated observations are unconfirmed and should be reviewed with a veterinarian where relevant.</small><div className="breed-confirmation"><label className="field"><span className="field-label">Your breed confirmation (optional)</span><input className="field-input" value={breedConfirmation} onChange={(event) => setBreedConfirmation(event.target.value)} placeholder="Confirm, correct, or leave uncertain" /></label><button className="btn btn-secondary" type="button" onClick={() => void confirmBreed()}>Save breed decision</button></div></div>}<div className="private-photo-gallery" aria-label="Pet photo gallery">{passport?.photos.map((item) => <article className="private-photo-card" key={item.id}>{photoPreviews[item.id] ? <img src={photoPreviews[item.id]} alt={`${dog.name} pet photo`} /> : <div className="private-photo-placeholder">Loading private photo…</div>}<div><strong>{item.is_primary ? "Primary photo" : "Pet photo"}</strong><span>AI status: {item.analysis.state}</span>{item.analysis.ai_breed && <span>AI clue: {item.analysis.ai_breed}</span>}{item.analysis.owner_confirmed_breed && <span>Owner confirmed: {item.analysis.owner_confirmed_breed}</span>}{!item.is_primary && <button className="btn btn-secondary" type="button" onClick={() => void setPrimaryPhoto(item.id)}>Use as primary</button>}</div></article>)}</div></section>
-    <section className="registry-tool-card private-dog-section pet-timeline-section" aria-labelledby="pet-timeline-heading"><h2 id="pet-timeline-heading">Timeline</h2><p className="muted">A private chronological history for {dog.name}. Source and review status stay visible on every entry.</p><form className="auth-form" onSubmit={(event) => { event.preventDefault(); void addEvent(); }}><label className="field"><span className="field-label">Care event</span><input className="field-input" value={eventType} onChange={(event) => setEventType(event.target.value)} placeholder="e.g. Walk, grooming, or care note" /></label><label className="field"><span className="field-label">What happened?</span><textarea className="field-input" value={eventSummary} onChange={(event) => setEventSummary(event.target.value)} required /></label><button className="btn btn-primary" type="submit" disabled={actionBusy}>{actionBusy ? "Saving…" : "Add care event"}</button></form><div className="registry-timeline-filters pet-timeline-filters" role="group" aria-label="Filter pet timeline">{[["all", "All"], ["photos", "Photos"], ["care", "Care"], ["ai", "AI"], ["mood", "Mood"], ["veterinary", "Veterinary"]].map(([key, label]) => <button key={key} type="button" className={timelineFilter === key ? "active" : undefined} aria-pressed={timelineFilter === key} onClick={() => setTimelineFilter(key)}>{label}</button>)}</div>{filteredTimeline.length ? <div className="registry-timeline-list">{filteredTimeline.map((item) => <article className="registry-timeline-card pet-timeline-card" key={`${item.kind}-${item.id}-${item.occurred_at}`}><div className="registry-timeline-card-heading"><strong>{item.title}</strong><time dateTime={item.occurred_at}>{item.occurred_at.length === 10 ? new Date(`${item.occurred_at}T12:00:00`).toLocaleDateString() : new Date(item.occurred_at).toLocaleString()}</time></div>{item.kind === "photo" && item.photo_id && photoPreviews[item.photo_id] && <img className="pet-timeline-photo" src={photoPreviews[item.photo_id]} alt={`${dog.name} saved on ${new Date(item.occurred_at).toLocaleDateString()}`} />}{item.summary && <p>{item.summary}</p>}<small className="pet-timeline-provenance">{item.author_role && <>{item.author_role}{item.author_name ? `: ${item.author_name}` : ""} · </>}{item.source.replaceAll("_", " ")} · {item.verification_status.replaceAll("_", " ")} · {item.visibility}</small></article>)}</div> : <p className="registry-empty">{timeline.length ? "No entries in this timeline filter yet." : "Your pet timeline is empty. Add a care event, photo, or mood observation to begin."}</p>}{timelineHasMore && timelineFilter === "all" && <button className="btn btn-secondary" type="button" onClick={() => void loadMoreTimeline()} disabled={timelineBusy}>{timelineBusy ? "Loading timeline…" : "Load more timeline entries"}</button>}{timelineHasMore && timelineFilter !== "all" && <p className="muted">More history is available in All. Load it there to include older entries in this filter.</p>}</section>
+    <section className="registry-tool-card private-dog-section"><h2>Photos and AI observations</h2><p className="muted">Every saved pet photo is analyzed for breed clues and visible appearance observations. These are advisory, not a diagnosis. Each upload is also compared with this pet’s existing reference photos.</p><PhotoCapture id="private-dog-photo" file={photo} onChange={(next) => { setPhoto(next); setPendingPreparedPhoto(null); setIdentityCheck(null); setPhotoMessage(""); }} alt="Pet photo preview" title="Pet photo" help="Take a new photo or choose a file. The saved copy is rewritten without original metadata." /><LoadingStatus active={photoBusy || analysisBusy} title={photoBusy ? "Checking and saving pet photo" : "Analyzing pet photo"} detail={analysisStage || "Comparing identity, then checking breed clues, coat, posture, and image quality."} />{identityCheck?.state === "needs_confirmation" && <div className="identity-confirmation" role="alert" aria-live="assertive"><strong>Check this photo before saving</strong><p>{identityCheck.message}</p><small>The comparison is advisory and can be wrong. You decide whether to keep it in {dog.name}’s private profile.</small><div className="flow-actions"><button className="btn btn-primary" type="button" onClick={() => void uploadPhoto(true)} disabled={photoBusy}>Yes, upload it</button><button className="btn btn-secondary" type="button" onClick={cancelPhotoIdentityConfirmation} disabled={photoBusy}>Cancel</button></div></div>}<button className="btn btn-primary" type="button" disabled={(!photo && !pendingPreparedPhoto) || photoBusy || analysisBusy || identityCheck?.state === "needs_confirmation"} onClick={() => void uploadPhoto()}>{photoBusy ? "Checking photo…" : analysisBusy ? "Analyzing photo…" : "Save and analyze photo"}</button>{photoMessage && <p className="registry-message" role="status">{photoMessage}</p>}{analysis?.packet && <div className="private-analysis-result" aria-live="polite"><strong>Latest AI observations</strong><span>Breed clue: {analysis.packet.breed_prediction?.top_1?.breed ?? "Not enough evidence"}</span><span>Coat: {analysis.packet.appearance?.coat_pattern ?? "Not recorded"} · {analysis.packet.appearance?.coat_length ?? "length unknown"}</span><span>Decision: {analysis.packet.breed_prediction?.decision ?? "insufficient evidence"}</span><small>AI-generated observations are unconfirmed and should be reviewed with a veterinarian where relevant.</small><div className="breed-confirmation"><label className="field"><span className="field-label">Your breed confirmation (optional)</span><input className="field-input" value={breedConfirmation} onChange={(event) => setBreedConfirmation(event.target.value)} placeholder="Confirm, correct, or leave uncertain" /></label><button className="btn btn-secondary" type="button" onClick={() => void confirmBreed()}>Save breed decision</button></div></div>}<div className="private-photo-gallery" aria-label="Pet photo gallery">{passport?.photos.map((item) => <article className="private-photo-card" key={item.id}>{photoPreviews[item.id] ? <img src={photoPreviews[item.id]} alt={`${dog.name} pet photo`} /> : <div className="private-photo-placeholder">Loading private photo…</div>}<div><strong>{item.is_primary ? "Primary photo" : "Pet photo"}</strong><span>AI status: {item.analysis.state}</span><span className={`photo-identity-state photo-identity-${item.identity_check.state}`}>{item.identity_check.state === "no_reference" ? "Visual reference established" : item.identity_check.state === "consistent" ? "Identity check: consistent" : item.identity_check.state === "needs_confirmation" ? item.identity_check.user_confirmed ? "Identity check: uploaded after confirmation" : "Identity check: needs review" : "Identity check: unavailable"}</span>{item.analysis.ai_breed && <span>AI clue: {item.analysis.ai_breed}</span>}{item.analysis.owner_confirmed_breed && <span>Owner confirmed: {item.analysis.owner_confirmed_breed}</span>}{!item.is_primary && <button className="btn btn-secondary" type="button" onClick={() => void setPrimaryPhoto(item.id)}>Use as primary</button>}</div></article>)}</div></section>
+    <section className="registry-tool-card private-dog-section pet-timeline-section" aria-labelledby="pet-timeline-heading"><h2 id="pet-timeline-heading">Timeline</h2><p className="muted">The three newest records for {dog.name}. Open the full timeline for every saved entry.</p><form className="auth-form" onSubmit={(event) => { event.preventDefault(); void addEvent(); }}><label className="field"><span className="field-label">Care event</span><input className="field-input" value={eventType} onChange={(event) => setEventType(event.target.value)} placeholder="e.g. Walk, grooming, or care note" /></label><label className="field"><span className="field-label">What happened?</span><textarea className="field-input" value={eventSummary} onChange={(event) => setEventSummary(event.target.value)} required /></label><button className="btn btn-primary" type="submit" disabled={actionBusy}>{actionBusy ? "Saving…" : "Add care event"}</button></form><div className="registry-timeline-filters pet-timeline-filters" role="group" aria-label="Filter recent pet timeline">{[["all", "All"], ["photos", "Photos"], ["care", "Care"], ["ai", "AI"], ["mood", "Mood"], ["veterinary", "Veterinary"]].map(([key, label]) => <button key={key} type="button" className={timelineFilter === key ? "active" : undefined} aria-pressed={timelineFilter === key} onClick={() => setTimelineFilter(key)}>{label}</button>)}</div>{filteredTimeline.length ? <div className="registry-timeline-list">{filteredTimeline.slice(0, 3).map((item) => <article className="registry-timeline-card pet-timeline-card" key={`${item.kind}-${item.id}-${item.occurred_at}`}><div className="registry-timeline-card-heading"><strong>{item.title}</strong><time dateTime={item.occurred_at}>{item.occurred_at.length === 10 ? new Date(`${item.occurred_at}T12:00:00`).toLocaleDateString() : new Date(item.occurred_at).toLocaleString()}</time></div>{item.kind === "photo" && item.photo_id && photoPreviews[item.photo_id] && <img className="pet-timeline-photo" src={photoPreviews[item.photo_id]} alt={`${dog.name} saved on ${new Date(item.occurred_at).toLocaleDateString()}`} />}{item.summary && <p>{item.summary}</p>}<small className="pet-timeline-provenance">{item.author_role && <>{item.author_role}{item.author_name ? `: ${item.author_name}` : ""} · </>}{item.source.replaceAll("_", " ")} · {item.verification_status.replaceAll("_", " ")} · {item.visibility}</small></article>)}</div> : <p className="registry-empty">{timeline.length ? "No entries in this timeline filter yet." : "Your pet timeline is empty. Add a care event, photo, or mood observation to begin."}</p>}{(filteredTimeline.length > 3 || timelineHasMore) && <Link className="btn btn-secondary timeline-more-button" to={`/my-dogs/${dog.id}/timeline`}>View full timeline</Link>}</section>
     <section className="registry-tool-card private-dog-section pet-veterinary-section" aria-labelledby="pet-veterinary-heading">
       <h2 id="pet-veterinary-heading">Veterinary care</h2>
       <p className="muted">Keep veterinarian reports separate from your own notes. Owner summaries are saved in your words and are not verified diagnoses.</p>

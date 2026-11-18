@@ -44,6 +44,18 @@ Commit or push only when the user explicitly authorizes it.
 - Ignored-boundary check: generated `dist`, launcher binaries, model/data caches, databases, uploads, sessions, private media, and fixture outputs remain ignored; no generated binary, model, private photo, or archive was added to Git. No commit or push was made.
 - All ten parts are complete at the local-prototype boundary. The next AI/PC should read this file first; the only remaining action inside the plan is user-authorized Git publication or explicitly deferred production/device gates.
 
+### Post-plan navigation and sign-in refinement - 2026-11-13
+
+- Replaced the crowded public navigation with four community actions: Find a street dog, Add a sighting, Report found dog, and Sign in. Pet Dog profiles, veterinarian workspace, and Care assistant are reached through their relevant authenticated/profile flows instead of occupying the public nav.
+- Added a sign-in choice screen: Pet Dog account continues to the password-protected My Dogs area; Veterinarian account continues to the veterinarian workspace. The existing legacy contributor review login remains available at `/contributor-login` for governed registry review actions, but is no longer presented as the general Sign in destination.
+- Merged photo identification into the Registry page. `/find-dog` now redirects to `/registry`, where text search and street-dog photo identification are available together. Street-dog reporting and identification remain usable without an account.
+- Updated visible terminology to Pet Dogs/Pet Dog account; internal `PrivateDog` database/API names remain unchanged where migration compatibility requires them. Frontend typecheck, lint, and production build passed. No commit or push was made.
+- Improved the phone navigation menu: the open state now has clearer separation from the header, full-width left-aligned tap targets, consistent vertical spacing, stronger active/open styling, and a more compact rounded mobile panel. Frontend typecheck, lint, build, and `git diff --check` passed. No commit or push was made.
+- Corrected the desktop Registry identification section so the embedded photo tool no longer reserves an empty second column or repeats its own hero heading. The upload control now uses the available card width on desktop while retaining the single-column mobile layout. Frontend typecheck, lint, build, and `git diff --check` passed. No commit or push was made.
+- Changed the phone navigation from a full-width expanding second row into a compact right-anchored popover under the Menu button. The header remains compact while open, and the popover keeps full-width tap targets, spacing, focus behavior, and reduced-motion support. Frontend typecheck, lint, build, and `git diff --check` passed. No commit or push was made.
+- Changed each Pet Dog profile to show only the three newest timeline entries. Added an owner-authorized `/my-dogs/:dogId/timeline` page with the complete paginated timeline, filters, loading/recovery states, and load-more behavior. Frontend typecheck, lint, build, and `git diff --check` passed. No commit or push was made.
+- Persisted the selected account session across reloads using the existing owner/veterinarian local tokens plus an active-account marker. The public nav now shows Sign in only when signed out; after Pet Dog login it shows My Dogs and Log out, and after veterinarian login it shows Veterinarian workspace and Log out. Logging out clears only the active account session and returns to the Registry. Frontend typecheck, lint, build, and `git diff --check` passed. No commit or push was made.
+
 ### Part 7 completion - 2026-11-12
 
 - Added Ask AI Assistant links from each pet card and the selected pet profile. Private conversations continue to resolve the selected PetDog through the authenticated owner token; completed checks are saved to that pet and included in its existing private timeline.
@@ -1160,6 +1172,14 @@ only. New work must start at Part 1 and follow the ten parts in `PROJECT_PLAN.md
 - **Test-data cleanup:** Removed the exact test passport `FD-83CC8935`, its three registry rows/sightings, and the temporary smoke database. One old PNG remains locked by another local process and still needs removal once that handle is released; it is no longer referenced by the database or registry.
 - **Completion:** Part 6 and Phase 1 acceptance criteria are complete based on the user's browser verification. Work remains uncommitted pending explicit approval.
 - **Last updated:** 2026-10-31
+
+## Post-plan Pet Dog photo identity check — 2026-11-13
+
+- **Implementation:** Every private Pet Dog photo upload now performs a per-pet visual reference comparison before saving. The first photo establishes a reference; later photos are marked consistent, needs confirmation, or abstained. A needs-confirmation result pauses the upload and asks the user whether it is the same dog; the user can upload anyway or cancel. The decision and comparison metadata are persisted with the photo and shown in the private gallery.
+- **Integration:** The existing private-photo AI breed/appearance analysis still runs after the identity decision. Comparisons only use references belonging to the selected Pet Dog; street-dog registry photos are not used.
+- **Verification:** Added `backend/tests/test_private_photo_identity.py` (3 focused tests passed with the private-photo provenance tests); targeted Ruff passed; frontend typecheck, lint, and production build passed; `scripts/rehearse.ps1` passed with a clean Alembic upgrade through `f0a1b2c3d4e5` and frontend build; `git diff --check` passed.
+- **Boundary:** The comparison is advisory visual retrieval, not proof of identity. No health labels or disease predictions are introduced. Changes remain uncommitted pending explicit Git approval.
+- **Next action:** User should test a same-dog and clearly different-dog upload in the browser; commit/push only after explicit approval.
 
 ## Update procedure for every device
 

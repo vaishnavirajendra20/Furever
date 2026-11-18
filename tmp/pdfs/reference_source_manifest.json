@@ -1,0 +1,2162 @@
+[
+  {
+    "path": "AGENTS.md",
+    "lines": 78,
+    "sha256": "3587fd52a4c4ebf8292818116c664f96b899bef6f89756340a2832ae9b577f10"
+  },
+  {
+    "path": "ARCHITECTURE.md",
+    "lines": 253,
+    "sha256": "5dbf383cb6500f2b173f468e583dd04de7feb1c219d82b4bfab03edb7fd306df"
+  },
+  {
+    "path": "backend/alembic/env.py",
+    "lines": 77,
+    "sha256": "851fe9d7b4bfaa18d3c15d0d74993a52bb1598d6884ab1989d71358b12986fe1"
+  },
+  {
+    "path": "backend/alembic/script.py.mako",
+    "lines": 28,
+    "sha256": "a60ec52443699fdc2aec93254f06dfdcdfb7f9a5fc7432b7a7e12b9c253713db"
+  },
+  {
+    "path": "backend/alembic/versions/1d8c4a2e6f9b_create_medications_table.py",
+    "lines": 61,
+    "sha256": "e3fd52f5fa06473fed2131c66230e902b2f2a5b702449ec5054a4273cb5f590c"
+  },
+  {
+    "path": "backend/alembic/versions/4c8f2a9e6d1b_create_document_scan_tables.py",
+    "lines": 66,
+    "sha256": "7df58c2a7ea0c818eea2b7ef4a29a2f70818aae8857423394329afd78326592e"
+  },
+  {
+    "path": "backend/alembic/versions/5fdd28feb7ee_add_vet_location_cache_tables.py",
+    "lines": 47,
+    "sha256": "a39882c7bfce42300cbec893b42614f31147b49b954fe4e63de19da6469b9b9a"
+  },
+  {
+    "path": "backend/alembic/versions/6b2d8e4a0f3c_create_assessments_table.py",
+    "lines": 50,
+    "sha256": "90880e67f9931cb6ebc62bc27c9c78556a4b8fd28faf6067e1cb489798c6d28e"
+  },
+  {
+    "path": "backend/alembic/versions/7a1c9f3d5b2e_create_dogs_table.py",
+    "lines": 45,
+    "sha256": "861c9e753d89e02cc167a87475cb190e8bf7c73d80f9cbf2391d251378cb4944"
+  },
+  {
+    "path": "backend/alembic/versions/8f4d2c6a1e9b_add_visit_id_to_extractions.py",
+    "lines": 38,
+    "sha256": "c12a192f7e24d1d12f546cb7825820bb38d7fd4aff57bea34926cd309024dfd9"
+  },
+  {
+    "path": "backend/alembic/versions/9f3e5d7b1c2a_create_visit_tables.py",
+    "lines": 93,
+    "sha256": "62e0d5ba690999dcde810f3e950704367272c6cbf8c961e8e2ce7958a1dee7bc"
+  },
+  {
+    "path": "backend/alembic/versions/a1b2c3d4e5f6_add_private_assistant_checks.py",
+    "lines": 26,
+    "sha256": "eb948f45c8c42ccef619a3fcbca42a87922edaee6f27654e76568dce3b90ac13"
+  },
+  {
+    "path": "backend/alembic/versions/a1b2c3d4e5f6_create_mood_entries_table.py",
+    "lines": 42,
+    "sha256": "72545f662bc1d21cea61ee1f842f1127128d95fe45488b4fd7bfe19e8c9aba3c"
+  },
+  {
+    "path": "backend/alembic/versions/a6b7c8d9e0f1_add_registry_governance.py",
+    "lines": 57,
+    "sha256": "f8cd6c02ebbc9845e36e1578b214e5f5cf7fd1d368b7390456355c27ec57298c"
+  },
+  {
+    "path": "backend/alembic/versions/a7b8c9d0e1f2_add_owner_accounts_and_private_dogs.py",
+    "lines": 153,
+    "sha256": "ce2a2d186130ec0156dae390be5f39d66b40b26a4fef5aa90edf4dd1eecf5dc0"
+  },
+  {
+    "path": "backend/alembic/versions/b1c2d3e4f5a6_add_registry_followers_and_naming.py",
+    "lines": 71,
+    "sha256": "b6eef6a4460998c4603701f5f4d9411e0c89c72422ef021d0a4b5190e782edc3"
+  },
+  {
+    "path": "backend/alembic/versions/b7e3d9f2a1c4_create_extractions_table.py",
+    "lines": 43,
+    "sha256": "96b42532ab60c79bcc834d84e2376d69ec6f561c16f05de842e4fe83c40d8c08"
+  },
+  {
+    "path": "backend/alembic/versions/b8c9d0e1f2a3_add_registry_descriptor_version.py",
+    "lines": 20,
+    "sha256": "da06e7e56b4786e2349391d727e4f1631cde416cbb1f1980cbb751b9d69defd2"
+  },
+  {
+    "path": "backend/alembic/versions/c05eaefd4197_baseline_empty_schema.py",
+    "lines": 28,
+    "sha256": "88b9147b5f6b93f5af0d128f4ca5db61468f2a0487ed8f9d253eefd3a32f137a"
+  },
+  {
+    "path": "backend/alembic/versions/c1d2e3f4a5b6_add_private_passport_records.py",
+    "lines": 51,
+    "sha256": "3dc26108e3179e067f4ca84112b3f05d5228d2eb943eab99802d5dbda2fb0cb4"
+  },
+  {
+    "path": "backend/alembic/versions/c7e4a1b2d3f0_add_registry_photo_embeddings.py",
+    "lines": 11,
+    "sha256": "3944e6d044f144311b8d137b355e3113a284edf0cdee48a47b90620b8a96b928"
+  },
+  {
+    "path": "backend/alembic/versions/c8d9e0f1a2b3_add_private_photo_analysis_provenance.py",
+    "lines": 36,
+    "sha256": "90d00001b062df7d11b09db30fdc7e30dc83d27e45c4002b49de67a6dbd348f8"
+  },
+  {
+    "path": "backend/alembic/versions/c9d0e1f2a3b4_merge_governance_and_descriptor_heads.py",
+    "lines": 17,
+    "sha256": "29f4c66410370f9791494b95840809dcaada3770dc4d843424a926a1718a4ecc"
+  },
+  {
+    "path": "backend/alembic/versions/d1f4a8c2e6b0_create_shared_registry.py",
+    "lines": 164,
+    "sha256": "b877e8e3bd59432d33f6f6f9c3ef70060854820eba6256ee7a2ee58fe1a5823e"
+  },
+  {
+    "path": "backend/alembic/versions/d2e3f4a5b6c7_add_registry_assistant_checks.py",
+    "lines": 47,
+    "sha256": "7367cdabebbb879c998ea5f704ffeca1c9c25b8087e2beb56341a96cd8b39ca3"
+  },
+  {
+    "path": "backend/alembic/versions/d9e0f1a2b3c4_add_pet_dog_mood_entries.py",
+    "lines": 45,
+    "sha256": "932c1e9847fe1e379d2fa391a6839aeed453d13da6d413ace8596d63460cafee"
+  },
+  {
+    "path": "backend/alembic/versions/e0f1a2b3c4d5_add_private_veterinary_access_and_records.py",
+    "lines": 72,
+    "sha256": "ce870cf4179c0fb814587ef8ca367c0808e8895767b1f6c4e506490ce9af93f3"
+  },
+  {
+    "path": "backend/alembic/versions/e5a7c3d9f1b4_create_veterinarian_tables.py",
+    "lines": 106,
+    "sha256": "f1fd1281fd5bb62759c361f5fbde2977ac5b261ad1deebec8fadded183e5caf1"
+  },
+  {
+    "path": "backend/alembic/versions/e7f8a9b0c1d2_add_lost_dog_cases.py",
+    "lines": 54,
+    "sha256": "08d5faa3f65078b0e72a26f6527b8c9f05b2124f8d4458468b37d60b9c284b37"
+  },
+  {
+    "path": "backend/alembic/versions/e8f1b2c3d4a5_add_human_match_review.py",
+    "lines": 83,
+    "sha256": "55ce45663bac66a71a9a99836460187478f5e0d62a6a2f0c4059cfecfb6e761f"
+  },
+  {
+    "path": "backend/alembic/versions/f0a1b2c3d4e5_add_private_photo_identity_checks.py",
+    "lines": 34,
+    "sha256": "44e2a47ddffa67eed2ab757ed2aa00e63e13c493c301d311e7dd7df2b1fb7c9d"
+  },
+  {
+    "path": "backend/alembic/versions/f1a2b3c4d5e6_add_registry_health_observations.py",
+    "lines": 110,
+    "sha256": "3b68f5b7925c2b58dba1fd5a168cecb164e4308b3cbb03958747f9435a7b5a3c"
+  },
+  {
+    "path": "backend/alembic/versions/f2b6d0a4c8e1_merge_registry_and_mood_heads.py",
+    "lines": 16,
+    "sha256": "3b462afea6f5e5ba9367a29971b9c7d425937763c99be14bf1c63d03711aae55"
+  },
+  {
+    "path": "backend/alembic/versions/f8a9b0c1d2e3_add_found_reports_and_notifications.py",
+    "lines": 46,
+    "sha256": "1a199c9436487ff753b42def81b0e187774b7b1c58fa5a13021ca0176729bdd5"
+  },
+  {
+    "path": "backend/alembic.ini",
+    "lines": 149,
+    "sha256": "8a70641ffa66bb1c228e16a62d8b7a2111810888819c9c662c17ea72e2d70b49"
+  },
+  {
+    "path": "backend/app/__init__.py",
+    "lines": 1,
+    "sha256": "d8369d08b20ccd2b6aa404b5d4925c92c418c439c233e0f647227f459d94792e"
+  },
+  {
+    "path": "backend/app/accounts/__init__.py",
+    "lines": 32,
+    "sha256": "2006e3b7775f6475a3f833a36fa9eb3670a793e2ea69fc0f6ed10617e2602616"
+  },
+  {
+    "path": "backend/app/accounts/models.py",
+    "lines": 156,
+    "sha256": "32e06e78955ce3ab45c5dca3cf0a0cb7a0530f3f556366c36ea18b1350c0e716"
+  },
+  {
+    "path": "backend/app/accounts/schemas.py",
+    "lines": 132,
+    "sha256": "a0009d8e651d280fcb5b011abae99eda98df0ad6e94dc3429726093ca55d243b"
+  },
+  {
+    "path": "backend/app/accounts/storage.py",
+    "lines": 80,
+    "sha256": "9000ed5447efc65825ba28dd791b5d475760dfd1bf45e6943ad8047da2e5676f"
+  },
+  {
+    "path": "backend/app/api/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/api/analysis.py",
+    "lines": 183,
+    "sha256": "4843e06d64ce46e5222aa94ef59aa338711201156eecc86d53f224596c0fc321"
+  },
+  {
+    "path": "backend/app/api/assessments.py",
+    "lines": 81,
+    "sha256": "8e270552e98bfdfe893dd6ad820f0aa0141e2d595b7c75e1f841789cbef57a04"
+  },
+  {
+    "path": "backend/app/api/dogs.py",
+    "lines": 226,
+    "sha256": "a49ebe490bac653a8a3729f85b9117de3b1cc930a95c3878d69bb515cd8514b3"
+  },
+  {
+    "path": "backend/app/api/extractions.py",
+    "lines": 209,
+    "sha256": "1a5743f77b6e3e4b61546a191d8763508f20b2ad1676475503bb6b359a4af653"
+  },
+  {
+    "path": "backend/app/api/governance.py",
+    "lines": 71,
+    "sha256": "2074a3a58765cd413d6c0e6232bd5e6b20da284574dec8c5854cdf647f32c600"
+  },
+  {
+    "path": "backend/app/api/health.py",
+    "lines": 80,
+    "sha256": "d8aeafc97713300b294fbf56bf43dcbcea7512730d9080a3e14963edf7e02413"
+  },
+  {
+    "path": "backend/app/api/integration.py",
+    "lines": 43,
+    "sha256": "875b75dcd0c12f2b9e591caaa74fbf9a049c28507320fed02b79db6ce2d60926"
+  },
+  {
+    "path": "backend/app/api/lost_found.py",
+    "lines": 93,
+    "sha256": "47c78f50ca3e8767c485b48df1f3cb0996dd0bbc6d9df3fe9711e368cd0e7c7a"
+  },
+  {
+    "path": "backend/app/api/medications.py",
+    "lines": 290,
+    "sha256": "f259c730cbaf4f96c5c9e0a13e9f669c6ec4acfee54a68d6e24da92f60fad85a"
+  },
+  {
+    "path": "backend/app/api/moods.py",
+    "lines": 98,
+    "sha256": "d43c719a7504e8658aec9f2723d987451d42b29c0a51507b6ff19c4e48b50ef8"
+  },
+  {
+    "path": "backend/app/api/owners.py",
+    "lines": 827,
+    "sha256": "8e30062e421a6753deb7e80bbdc1b4778cafca262075799740f6b5b90b0f0987"
+  },
+  {
+    "path": "backend/app/api/private_veterinarians.py",
+    "lines": 265,
+    "sha256": "94db89c5d7ef6a43f1f58fa8f5b4557245742f193e82212a897fa940a9d1bb7b"
+  },
+  {
+    "path": "backend/app/api/progress.py",
+    "lines": 23,
+    "sha256": "218c7c4fb4970a9ab3ffda00e4156c681dc3b844aebe3e1b9c99edb80babbc81"
+  },
+  {
+    "path": "backend/app/api/registry.py",
+    "lines": 1083,
+    "sha256": "2d097fb18d01dfd387486eb688a0cfee64bc072e04008f3b030dee951426770b"
+  },
+  {
+    "path": "backend/app/api/scans.py",
+    "lines": 279,
+    "sha256": "ef9237c3e192fcf0e870ee6c60eeee68bbbced63d5705fb6ae43dd0def15292e"
+  },
+  {
+    "path": "backend/app/api/triage.py",
+    "lines": 476,
+    "sha256": "0ad8aecea98f1bd6303442b1c42536353df79c49f0e49957ac4e67dfc7a5dccc"
+  },
+  {
+    "path": "backend/app/api/vet.py",
+    "lines": 100,
+    "sha256": "9656ed7dc697599d8b42f8ff86b54282d57cab5b0b434eeadb2b7e23d4363f58"
+  },
+  {
+    "path": "backend/app/api/veterinarians.py",
+    "lines": 373,
+    "sha256": "b3dcd6ae41dddb7fd77c7e436fcd882ebf173481a3886c08e748c4f9ea063de2"
+  },
+  {
+    "path": "backend/app/api/visits.py",
+    "lines": 442,
+    "sha256": "c84e8a1e57ace50a2e3f52c74a3f98a56c4233ca4aeeed9d903e09369b4a31b7"
+  },
+  {
+    "path": "backend/app/assessments/__init__.py",
+    "lines": 5,
+    "sha256": "9702bd0a0bc48fb99414be5ba957ea0377eba828aa4c94647fee2e23d14a8a22"
+  },
+  {
+    "path": "backend/app/assessments/context.py",
+    "lines": 310,
+    "sha256": "8b8b1df1cb1a96b489b9e381a583d9aa830b6dc42386e9c9675920b953a5b49b"
+  },
+  {
+    "path": "backend/app/assessments/models.py",
+    "lines": 93,
+    "sha256": "017553aba46b252076f6c5af05dd3688d542a8322c73cf5cd3db4edd2ae58164"
+  },
+  {
+    "path": "backend/app/assessments/schemas.py",
+    "lines": 34,
+    "sha256": "665a544c70e18d3ce55f8e21d64fe11c5365374cfe3e131e894e7fcebe2fa9da"
+  },
+  {
+    "path": "backend/app/config.py",
+    "lines": 215,
+    "sha256": "2ec3dfe7cf61520a9540b6c4a72649c38bdf159253b7b34e088b36fa15adc2ce"
+  },
+  {
+    "path": "backend/app/cv/__init__.py",
+    "lines": 6,
+    "sha256": "ec0bccb77a0dd08bc3e78cf62d0cf2ed5f3d78f4baf22c3ff96ca0b80776f95a"
+  },
+  {
+    "path": "backend/app/cv/breed_classifier.py",
+    "lines": 140,
+    "sha256": "536594a081ed7b6b8412ee5c88fbde1465a8ee2d33c08c18b274d9811e272c34"
+  },
+  {
+    "path": "backend/app/cv/breed_decision.py",
+    "lines": 159,
+    "sha256": "9768403d671012bd94ea2b676cc470adfaa3493ffa14f7d7248d58d7359cba2c"
+  },
+  {
+    "path": "backend/app/cv/coat.py",
+    "lines": 193,
+    "sha256": "48384ef9c7a29661caa0cb0da38626b03a660e33e48c6271ef3c2424e86e883b"
+  },
+  {
+    "path": "backend/app/cv/coco.py",
+    "lines": 65,
+    "sha256": "e5532d2eb7a8065193d03ece0a1be488b6612679636a9251a3bf74789e760c05"
+  },
+  {
+    "path": "backend/app/cv/colour.py",
+    "lines": 277,
+    "sha256": "6b095e185cddf3b479fd2b20d3e2888a13a741febcc435189d4c7c721eef3ef7"
+  },
+  {
+    "path": "backend/app/cv/contour_features.py",
+    "lines": 228,
+    "sha256": "633c13b86c2908ee603476490a7728ca0875a91538a3ecd4c7e44b434ad1a2fa"
+  },
+  {
+    "path": "backend/app/cv/crops.py",
+    "lines": 89,
+    "sha256": "83e72b0abac8ae353debb9487e3188cb45545fb44838fd989ae0ae7ec3391bb8"
+  },
+  {
+    "path": "backend/app/cv/depth.py",
+    "lines": 180,
+    "sha256": "2f4a2715de7a637ffd78f106845bc905fbba82361e13b440b5c5aa1655a4f1c5"
+  },
+  {
+    "path": "backend/app/cv/detector.py",
+    "lines": 126,
+    "sha256": "5186250d3e3bfa6fa9aac9871c93bd9819f508aeceb0de6c85fd7b30b9c8734b"
+  },
+  {
+    "path": "backend/app/cv/energy.py",
+    "lines": 24,
+    "sha256": "bd28dbed4330dbd1e9d42b9fb06385e4cd3712414f768cb360f4c8a4716208c6"
+  },
+  {
+    "path": "backend/app/cv/feature_vector.py",
+    "lines": 151,
+    "sha256": "b46e3221a7cf74ddc51d1b2b252fcced1cebc941db1fc5849e15bc343ceb58da"
+  },
+  {
+    "path": "backend/app/cv/geometry.py",
+    "lines": 92,
+    "sha256": "848786d803f80d0608e7bb50dd628d9160aa178e9109bc5560b3116313c5364f"
+  },
+  {
+    "path": "backend/app/cv/health_screening.py",
+    "lines": 49,
+    "sha256": "3cb6b0a1eb72815812cd5f8ec72d0c5ee8ab607b2a185eb499cf3c604417de97"
+  },
+  {
+    "path": "backend/app/cv/masks.py",
+    "lines": 215,
+    "sha256": "693542efdc2e13e9ca0b9092f43060b973d324a280391d1ebb447df897333a5f"
+  },
+  {
+    "path": "backend/app/cv/morphometrics.py",
+    "lines": 365,
+    "sha256": "a3d46d04bf9bf0f082d8bb3ec8e0578b689310e5bef48e7b4bd0e983f479656a"
+  },
+  {
+    "path": "backend/app/cv/pattern.py",
+    "lines": 268,
+    "sha256": "3a5661a3fe88b2b9d1a3e9aef2635534288d668c5e912a2df1c69f828d24dd5c"
+  },
+  {
+    "path": "backend/app/cv/pose.py",
+    "lines": 220,
+    "sha256": "6d5ef464a072705d8613fd6650f654c739e487f5c9be457ef4d92a7a4ca3b8b0"
+  },
+  {
+    "path": "backend/app/cv/segmenter.py",
+    "lines": 98,
+    "sha256": "fa13e3d8a796054ea347b7865d6a87c92d3eccf52b43d13df670e34bcbf85617"
+  },
+  {
+    "path": "backend/app/cv/subject.py",
+    "lines": 98,
+    "sha256": "3efe43fcc001d3e70227ce2554fe2543bbb4c4c28b4ab66d6594ab08c4ca37e7"
+  },
+  {
+    "path": "backend/app/cv/view_posture.py",
+    "lines": 211,
+    "sha256": "040575d7e6736b2ed146644bb0ed0c3ac392203e1a2f2d4ab29953857a5fa83e"
+  },
+  {
+    "path": "backend/app/db/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/db/base.py",
+    "lines": 31,
+    "sha256": "7989b4f0f2717fadffbe5fe27bf7b883fb580e11375e1ec593bafdf5ea43bc30"
+  },
+  {
+    "path": "backend/app/db/session.py",
+    "lines": 21,
+    "sha256": "ac57bb63e8a0790230a918f3ce92f5e1efa71c0716ba7f085a9315a2bca466d0"
+  },
+  {
+    "path": "backend/app/dogs/__init__.py",
+    "lines": 5,
+    "sha256": "964b4405424721371dbbfe0f2e3d07580ef1b5b8fe4fc7fcbd0bb0a46c10cb40"
+  },
+  {
+    "path": "backend/app/dogs/models.py",
+    "lines": 49,
+    "sha256": "1d9cc9a07876eac1356b000e8b7eb2ab30e05ba459ab2ccc1a50d74c9097486d"
+  },
+  {
+    "path": "backend/app/dogs/schemas.py",
+    "lines": 56,
+    "sha256": "cb6b3de635b807ef0e30c21292903711b0ff442ea28ca1eeb7cdc493f58a5d20"
+  },
+  {
+    "path": "backend/app/dogs/security.py",
+    "lines": 126,
+    "sha256": "83422dc8c802088b8b8059476871bc1e499885592afda62eb19849c7a18f1be1"
+  },
+  {
+    "path": "backend/app/extractions/__init__.py",
+    "lines": 5,
+    "sha256": "238eb758adc25f182fd5de8ad292bd1dee8151061af1ae2abf0ab4a2444192a9"
+  },
+  {
+    "path": "backend/app/extractions/extractor.py",
+    "lines": 371,
+    "sha256": "3725d065a0f6a55f68756c11b5a4b3e45f10b784cf73f323db611ee1346be389"
+  },
+  {
+    "path": "backend/app/extractions/models.py",
+    "lines": 48,
+    "sha256": "b4268bd41b13d39bd50129c903f56ec8c223c7f8b40e936cee0d3588d9cb5bcc"
+  },
+  {
+    "path": "backend/app/extractions/save.py",
+    "lines": 292,
+    "sha256": "9225a57dde0165514129fea2fdca623fff2f372e56db5b935f50ed7dd05d3d13"
+  },
+  {
+    "path": "backend/app/extractions/schemas.py",
+    "lines": 100,
+    "sha256": "11c2275d05eeef88732830a39bfa4c9af9160a41594bf4c4d319d5e74c674b7a"
+  },
+  {
+    "path": "backend/app/imaging/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/imaging/metrics.py",
+    "lines": 236,
+    "sha256": "ccb55dd51698d5c3853aa6bac24e9967be48ec6dc614010090f97c5e77ae7c65"
+  },
+  {
+    "path": "backend/app/imaging/normalize.py",
+    "lines": 141,
+    "sha256": "85d162195beb3c142d7629fce3456555d6b4b6f1e13a2bb7ea679c841cc17953"
+  },
+  {
+    "path": "backend/app/imaging/thresholds.py",
+    "lines": 337,
+    "sha256": "39bc48d1e7fc1c22e7f10340e8248cb8180ef7f1dc187a7a017e851527cc74ad"
+  },
+  {
+    "path": "backend/app/imaging/validation.py",
+    "lines": 191,
+    "sha256": "cf3ed6a9835f2b7f16b9160bd51934c88a9d31db13e4bbdd56ae63e714a9dba6"
+  },
+  {
+    "path": "backend/app/llm/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/llm/client.py",
+    "lines": 151,
+    "sha256": "49598af82ff909f064d4364c2804ae9e511e55482c479cccef4a8c129375a97a"
+  },
+  {
+    "path": "backend/app/llm/guard.py",
+    "lines": 143,
+    "sha256": "52865018fd9782f14febd4fe908deace98a8caea01c77c9c6f9e7b0c33424f69"
+  },
+  {
+    "path": "backend/app/logging_config.py",
+    "lines": 43,
+    "sha256": "af27d3839c82f7c6a82b2f1f6005d76f78e6aec314badf24118170c6960dcbce"
+  },
+  {
+    "path": "backend/app/main.py",
+    "lines": 216,
+    "sha256": "d5f8a2fa3c346b17038374e1404124fabc586d59e8d2841d5cded1a50e433154"
+  },
+  {
+    "path": "backend/app/medications/__init__.py",
+    "lines": 5,
+    "sha256": "d8dd5b853dd3bf2616a2f46b74e1e6764a7d92e8ca7320979532178332df0e26"
+  },
+  {
+    "path": "backend/app/medications/models.py",
+    "lines": 80,
+    "sha256": "147d7b7edeaff3f9cd8bd27b346b69efd461e317e6f5ccfdd6c38003891570aa"
+  },
+  {
+    "path": "backend/app/medications/schemas.py",
+    "lines": 121,
+    "sha256": "fded56ffe4ff823b9115f7a0b34a015198b98233a4f3a8f8c3fec6ecace14137"
+  },
+  {
+    "path": "backend/app/moods/__init__.py",
+    "lines": 6,
+    "sha256": "f7b402265d7aba21da1380c225b833cf97c7842b78db4eec92c4a294fcdff7dd"
+  },
+  {
+    "path": "backend/app/moods/models.py",
+    "lines": 68,
+    "sha256": "07d2f8c9929f1e16b4e594dbea64115ab189e640e136bf06f45a463b2c7a150d"
+  },
+  {
+    "path": "backend/app/moods/schemas.py",
+    "lines": 73,
+    "sha256": "ec1685a201e97c4976f61e761aeb09b25dc954a6b1db70a71d433c108f07af84"
+  },
+  {
+    "path": "backend/app/observability.py",
+    "lines": 35,
+    "sha256": "4f8614f5b304bd4bfbe0b028d7136732c6d79752530197001d6fcc21aeacf72a"
+  },
+  {
+    "path": "backend/app/pipeline/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/pipeline/base.py",
+    "lines": 101,
+    "sha256": "143cc079a314f2a5c3cb630199147a19a8159ba4f60a39d8f6266fe8ec031ef9"
+  },
+  {
+    "path": "backend/app/pipeline/context.py",
+    "lines": 71,
+    "sha256": "6367e7bf37e9535b7470ff8cca291ff414f2e4a32857cc4fdea30bca73777e25"
+  },
+  {
+    "path": "backend/app/pipeline/model_manager.py",
+    "lines": 233,
+    "sha256": "dfa7e473e3440a5ed6265a121a72c2dcd9a452807bbce533e70e00551ad25c59"
+  },
+  {
+    "path": "backend/app/pipeline/progress.py",
+    "lines": 79,
+    "sha256": "2cd26e5fd19e077c01d3e0253eabfeb56bfa4e8d7112fff0aa2fa74b987b7690"
+  },
+  {
+    "path": "backend/app/pipeline/runner.py",
+    "lines": 92,
+    "sha256": "3edd4b9d1d7bcce6ca23a43e15ba43425435ffa73ae3a4a3fefb87ca96c934e0"
+  },
+  {
+    "path": "backend/app/pipeline/stages/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/pipeline/stages/appearance.py",
+    "lines": 104,
+    "sha256": "e8e11849ce8a9b23713ec4ad16c5f1b1edf6bde866c7f6be0d59e41541e6ce36"
+  },
+  {
+    "path": "backend/app/pipeline/stages/breed.py",
+    "lines": 105,
+    "sha256": "58ae1f119a32d0d5faca9feaf8c5557a4a7cc03eaf40b930ca54d4633c4976a9"
+  },
+  {
+    "path": "backend/app/pipeline/stages/depth.py",
+    "lines": 95,
+    "sha256": "342fd62f95ed849590a064e08a50e05442582edbbf9d66c36f184a03a8c3ae8f"
+  },
+  {
+    "path": "backend/app/pipeline/stages/detection.py",
+    "lines": 227,
+    "sha256": "0f03399180897565eea9fd59010519ec1e65717e846d4bddcbebca2aeffbb139"
+  },
+  {
+    "path": "backend/app/pipeline/stages/health_screening.py",
+    "lines": 82,
+    "sha256": "e2f62a1507499386ee44d8d229aefb53f08e906c7147bffdfdb6e95448dddbda"
+  },
+  {
+    "path": "backend/app/pipeline/stages/pose.py",
+    "lines": 163,
+    "sha256": "0d1443b407cd8e4e6d464df7b04cf1c86df9bea8a202f2d4f6cf45b967f2d65e"
+  },
+  {
+    "path": "backend/app/pipeline/stages/quality.py",
+    "lines": 102,
+    "sha256": "eb661dc79a20c3b42e5531c09b15857f2afbd122569d8a2333796aaecd260f94"
+  },
+  {
+    "path": "backend/app/pipeline/stages/segmentation.py",
+    "lines": 160,
+    "sha256": "7d863efe5484c1e37b4dece68be6772d7bd352b5cff7f4db7955c86daa2a0323"
+  },
+  {
+    "path": "backend/app/pipeline/stages/subject_quality.py",
+    "lines": 129,
+    "sha256": "0c950dafa293b3dc1b15faf1e56a291a943a72feace0583c35ab3d48c425e661"
+  },
+  {
+    "path": "backend/app/registry/__init__.py",
+    "lines": 53,
+    "sha256": "49c08d78a82c64f51a95b0ca5b1da31c4564e402a3a9abb87cc6fe870ecadd11"
+  },
+  {
+    "path": "backend/app/registry/escalation.py",
+    "lines": 171,
+    "sha256": "06c443b204cefa1a6e07400fd018e2e5e3089ed9d56c149b46d45b66e0267ea8"
+  },
+  {
+    "path": "backend/app/registry/governance.py",
+    "lines": 248,
+    "sha256": "c65173f9be4358bff7cdac7263cfe0ef0ff15eb35ba3aff4c0902239e03b81d8"
+  },
+  {
+    "path": "backend/app/registry/matching.py",
+    "lines": 239,
+    "sha256": "4ee017ec55d8139fc9a12230d0d3a1c819721af1cf0486bd054882e8c3591e63"
+  },
+  {
+    "path": "backend/app/registry/models.py",
+    "lines": 374,
+    "sha256": "8896d14158d01b937354355e1c9321d016e1be0b88f3a8cf678a3b6c7665b5b2"
+  },
+  {
+    "path": "backend/app/registry/repository.py",
+    "lines": 455,
+    "sha256": "90923bb007dc4de0479fdea8845027ca58dbfcc8fd3f8c20503778871d137816"
+  },
+  {
+    "path": "backend/app/registry/schemas.py",
+    "lines": 221,
+    "sha256": "cd1ff0017853329c76f09a8d899837578bd61f876fccbc2e35d99035c3b68e6a"
+  },
+  {
+    "path": "backend/app/registry/storage.py",
+    "lines": 145,
+    "sha256": "aa82d458a9406d3e782e6a91ca429ef4b82edfed658ac953a748f1b7dae34f6f"
+  },
+  {
+    "path": "backend/app/scans/__init__.py",
+    "lines": 10,
+    "sha256": "893039025dcda2b08f135dd10d354008bb0d867b9d187f34c406aa16351b23a4"
+  },
+  {
+    "path": "backend/app/scans/models.py",
+    "lines": 70,
+    "sha256": "8f24acc090b27fad88f59e772fa50282d49759f3e9cc092534618adf21ad24b4"
+  },
+  {
+    "path": "backend/app/scans/ocr.py",
+    "lines": 115,
+    "sha256": "164dbb283617314a7f3e136860af671d8d9c7d5853f5b1639944cc5b6b9796e7"
+  },
+  {
+    "path": "backend/app/scans/schemas.py",
+    "lines": 47,
+    "sha256": "3f885fe5f20c6e352439def6e16cfb1d80a0331c9221a84150abae9f89c3f4dd"
+  },
+  {
+    "path": "backend/app/scans/storage.py",
+    "lines": 38,
+    "sha256": "2c5f4a96bca1acca54c9e2fe153d96c2afa95909d7bb5b3c33a7fe413e4030ea"
+  },
+  {
+    "path": "backend/app/schemas/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/schemas/evidence.py",
+    "lines": 516,
+    "sha256": "6b4ee1630f56ef7b1876dce819a4b5851691f558deb8f0bd3ebc0c519dc7747b"
+  },
+  {
+    "path": "backend/app/schemas/triage.py",
+    "lines": 216,
+    "sha256": "ece9070e68594cf155289131db861a8b73d4c50919a8df3e9b684382f74ecc2d"
+  },
+  {
+    "path": "backend/app/schemas/verification.py",
+    "lines": 46,
+    "sha256": "1ed8e4b5cf3d4a859f12c8e1f3c21dde46f64e845d68a48095283de1de14e8be"
+  },
+  {
+    "path": "backend/app/schemas/vet.py",
+    "lines": 48,
+    "sha256": "38fac3268f355568f8abd45cff2309df4c3f62445851e849106396b26666a5cd"
+  },
+  {
+    "path": "backend/app/services/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/services/analysis_service.py",
+    "lines": 274,
+    "sha256": "b1a7463c3369e6f28e1f3b69afd4c4b11cbde6f48e0046ec6861d5aa7c519b3e"
+  },
+  {
+    "path": "backend/app/services/triage_service.py",
+    "lines": 200,
+    "sha256": "2542b2ef295c0282bc261266924f0a2c427d9161320b6417f9a6bfa40719f081"
+  },
+  {
+    "path": "backend/app/storage/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/storage/session_store.py",
+    "lines": 187,
+    "sha256": "8bac70b8e36705434f6d6b5e82176577ee7f8cf102a2b366a4ddc2e6117098e4"
+  },
+  {
+    "path": "backend/app/triage/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/triage/assessment.py",
+    "lines": 434,
+    "sha256": "2a915847e32f91031b3457bfef42a07a50f1ba44f79668332c513180055c3172"
+  },
+  {
+    "path": "backend/app/triage/breed_context.py",
+    "lines": 32,
+    "sha256": "783a87b7e453f488c96df41a691945defa6d380b101934bd8a60866b9a06bb98"
+  },
+  {
+    "path": "backend/app/triage/conditions.py",
+    "lines": 1311,
+    "sha256": "942616d2988ace990c0eaea53b505e866bc40ca57a73b4387f9ffe8f374c5945"
+  },
+  {
+    "path": "backend/app/triage/embeddings.py",
+    "lines": 114,
+    "sha256": "324d3288a9c5c5699bf8f32b162bdf6e0c27935fe857ae721c258aef3fddb4b2"
+  },
+  {
+    "path": "backend/app/triage/mock_verification.py",
+    "lines": 63,
+    "sha256": "ad736e622e6cd8f93344d2876a03f1e49a72c84a17c6a5bcced580f8cece9dc8"
+  },
+  {
+    "path": "backend/app/triage/ontology.py",
+    "lines": 440,
+    "sha256": "3c388db4220b1ce65eafc5705e234c619392d8b1c2c73fc7ff403a858d7c22c4"
+  },
+  {
+    "path": "backend/app/triage/output_filter.py",
+    "lines": 103,
+    "sha256": "a0444cd3d1cb58270c3d5181220ded7a7850f2d1b435876d1df33a0464a5033e"
+  },
+  {
+    "path": "backend/app/triage/question_selector.py",
+    "lines": 243,
+    "sha256": "2148c9be2de9539c868fa910e83929484e3745cf32a1f1a8b062e74c9efb2eec"
+  },
+  {
+    "path": "backend/app/triage/red_flags.py",
+    "lines": 125,
+    "sha256": "b95fabf3a3bfb6f80d63d57fe42f23c751613f61b72368d3607925d3db8b809a"
+  },
+  {
+    "path": "backend/app/triage/state_machine.py",
+    "lines": 297,
+    "sha256": "006392452a7c0fad905db36ee08104f4b9e0b4c8c67cf33fe2e24f32b1e6575c"
+  },
+  {
+    "path": "backend/app/triage/text_extraction.py",
+    "lines": 130,
+    "sha256": "1c8ee5d86e3ec4b0a9959b47aa7d69028cac0ec446a50ffff31b2731af52e7c4"
+  },
+  {
+    "path": "backend/app/vet/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/app/vet/cache.py",
+    "lines": 77,
+    "sha256": "cea6ae75962368ae42ccad21438709790c1221694071aa1f7724dce3c6d02817"
+  },
+  {
+    "path": "backend/app/vet/geo.py",
+    "lines": 32,
+    "sha256": "0f2d8c7742c3fd79786ae82d4cf246072c5a24e43cd13d0c4f0d95ea20572a98"
+  },
+  {
+    "path": "backend/app/vet/models.py",
+    "lines": 47,
+    "sha256": "4036d4171a9910817e35a2082c6f51ebaf3170d26c95a1d556891edea94ee1c2"
+  },
+  {
+    "path": "backend/app/vet/opening_hours.py",
+    "lines": 151,
+    "sha256": "1b90369902c9e972e0e753325d7309b78b3a72ce32c4eb4411e900b105bd3928"
+  },
+  {
+    "path": "backend/app/vet/osm_provider.py",
+    "lines": 260,
+    "sha256": "7657f44865a1fa8226740f51afafa125c13c5e7558c83a119b46080aa759dd34"
+  },
+  {
+    "path": "backend/app/vet/provider.py",
+    "lines": 42,
+    "sha256": "3429f585362024ce9bcc1becc329c4ccc691a26a6a17d1f28b82974c222311d7"
+  },
+  {
+    "path": "backend/app/vet/ranking.py",
+    "lines": 28,
+    "sha256": "6721ad74613d487a8993fb440556c0334241f49c21f4745fcf27102577e92e1a"
+  },
+  {
+    "path": "backend/app/vet/rate_limiter.py",
+    "lines": 35,
+    "sha256": "22929012a0297b7f99511aaf76406ffa88cfeabbb7543fbb7eca551872d44e64"
+  },
+  {
+    "path": "backend/app/veterinarians/__init__.py",
+    "lines": 5,
+    "sha256": "0df19795f9a6d933437f731e6e77a59245e5b345aab4571636715b687776e5af"
+  },
+  {
+    "path": "backend/app/veterinarians/matching.py",
+    "lines": 74,
+    "sha256": "92611d2d47904982f5aec886d3c699b26cb03a7c9edba6566ff61a847cd2566c"
+  },
+  {
+    "path": "backend/app/veterinarians/models.py",
+    "lines": 146,
+    "sha256": "ac5bcf9fd4d131a1042a21fe2f80c1981d2cb4f919edf440ded5fdb902a9d9b5"
+  },
+  {
+    "path": "backend/app/veterinarians/private_schemas.py",
+    "lines": 53,
+    "sha256": "7db6867dfc3b366297f3d8cf678b9bd3810e99c5e4b39c8e23ec4560485c47cc"
+  },
+  {
+    "path": "backend/app/veterinarians/schemas.py",
+    "lines": 188,
+    "sha256": "88e861a23948218d5bef1cd493e443dfd811ad92bdbb609904d4baebdab8ebde"
+  },
+  {
+    "path": "backend/app/visits/__init__.py",
+    "lines": 5,
+    "sha256": "c9d33c7655c1ab27344ec86bd610cbdce01208e24ba6bb75cc4ff96f37cd3cfa"
+  },
+  {
+    "path": "backend/app/visits/models.py",
+    "lines": 106,
+    "sha256": "2926f948582b4a094f2f7f5086ec91e0f6e36aa7098822b0f681eea51b969056"
+  },
+  {
+    "path": "backend/app/visits/schemas.py",
+    "lines": 119,
+    "sha256": "40c542dd2a3acdfa6792e1b8c3b97078689d92f5566e6c4d16a872389c004de4"
+  },
+  {
+    "path": "backend/app/visits/storage.py",
+    "lines": 39,
+    "sha256": "e31f3f4d2218dc5c5d4e4c989c29bd40423b98c68feca7c13e55e7babc36a77e"
+  },
+  {
+    "path": "backend/pyproject.toml",
+    "lines": 111,
+    "sha256": "f969bb880b9d1193cab0b95afbc1b788d1f6f4d02ef6c9381655452902d4b0c9"
+  },
+  {
+    "path": "backend/scripts/_diag_ocr.py",
+    "lines": 42,
+    "sha256": "1af49d0f1bc98b3fafbdbd06dfe51489753dc5dafeac10325f7ec6ebc6ef6fa6"
+  },
+  {
+    "path": "backend/scripts/_hf_weights.py",
+    "lines": 44,
+    "sha256": "5450a5b4d73efd71aac2cef73c8964e66e5f12e8fb7d6cd9281edba198c6f276"
+  },
+  {
+    "path": "backend/scripts/_repro_confirm.py",
+    "lines": 53,
+    "sha256": "9a45d4f5ad8e6b0a1c758a474c8b34b612fcbaa8a5447516b7089ecf2df375c9"
+  },
+  {
+    "path": "backend/scripts/annotate_health_dataset.py",
+    "lines": 82,
+    "sha256": "16e887e92845ef1e3a7fa0cdfa24d95d6f90ba5dcb3dd79e2f62231810eb4747"
+  },
+  {
+    "path": "backend/scripts/annotate_part4.py",
+    "lines": 313,
+    "sha256": "cc799e1543849e3dbe137bd37eeca4c070fa7b3cdd09201da7393d72bdf0dd0b"
+  },
+  {
+    "path": "backend/scripts/benchmark_registry_matching.py",
+    "lines": 223,
+    "sha256": "5f58ea3d3cfa2264a9eaab28eaaa5413adc2c90a156856ce96e6ac7ab8e591e2"
+  },
+  {
+    "path": "backend/scripts/calibrate_breed_classifier.py",
+    "lines": 129,
+    "sha256": "e2d56e68140716ff79a73e0ae46dbb5862dd898c5914694b00a9fcd7c47a499f"
+  },
+  {
+    "path": "backend/scripts/calibrate_identification_thresholds.py",
+    "lines": 116,
+    "sha256": "6a6b1ee32273e46bfc6672983e56e19a62869ede38132a8b1d63c4251cf966a5"
+  },
+  {
+    "path": "backend/scripts/calibrate_thresholds.py",
+    "lines": 288,
+    "sha256": "f4fff7b5bb59295967d9d317bf4e7f5c997b663b97adaf9960c9801047352af6"
+  },
+  {
+    "path": "backend/scripts/database_snapshot.py",
+    "lines": 52,
+    "sha256": "edd2babd0709dec80576983923b04275c21389419beae2a588f1805263ab2caf"
+  },
+  {
+    "path": "backend/scripts/depth_experiment.py",
+    "lines": 209,
+    "sha256": "11ede7e724d6a2625e904adfc10b077f453c7a16f7e99af6d89f12a5669088e8"
+  },
+  {
+    "path": "backend/scripts/evaluate_breed_classifier.py",
+    "lines": 374,
+    "sha256": "cc01bc584f3bfa1bb914ef187b8aed53e0feee003773c203d23c22e44bebeb8b"
+  },
+  {
+    "path": "backend/scripts/evaluate_detection.py",
+    "lines": 365,
+    "sha256": "a8fd4c661024a20fd0551bf71894abd6358a1e78d975128dba0940aa8feb5abf"
+  },
+  {
+    "path": "backend/scripts/evaluate_health_screening.py",
+    "lines": 75,
+    "sha256": "492f90134a5c704ef9008be1b5c2450255edd81e732016bc57ebaaf93907f263"
+  },
+  {
+    "path": "backend/scripts/evaluate_part16.py",
+    "lines": 123,
+    "sha256": "6f07b4146e1529d09ff5db450ebf020f88f128c9855bf2fc3a4c4eabaf2c902b"
+  },
+  {
+    "path": "backend/scripts/evaluate_part22_pilot.py",
+    "lines": 85,
+    "sha256": "3f5c20b3602321e2b1af6875d8610c9dc20c6322e1615d548c9eb89a22794289"
+  },
+  {
+    "path": "backend/scripts/evaluate_part4.py",
+    "lines": 214,
+    "sha256": "6030775806ba16a30b96d788a57af2a5645e9be8cb9a78e9636ae0d801ad2374"
+  },
+  {
+    "path": "backend/scripts/export_schema.py",
+    "lines": 62,
+    "sha256": "d57834ccbded5cd98c1e2e93300811cdc3a6ca0dc64b9ce1be1d63797898797f"
+  },
+  {
+    "path": "backend/scripts/extract_part4_features.py",
+    "lines": 201,
+    "sha256": "b73c8f88e48f573a640ff33095c560d50c651c6d6e08179795fb5c84d6bdeb43"
+  },
+  {
+    "path": "backend/scripts/fetch_breed_dataset.py",
+    "lines": 407,
+    "sha256": "639d6b88b0b3f7f0dd8aabaa7ff348252f7341bb491fdeb35bb09b78379b28a6"
+  },
+  {
+    "path": "backend/scripts/fetch_detection_fixtures.py",
+    "lines": 258,
+    "sha256": "243354a4b108d95d16da0f43d1d0a8addf5bb83815549142703ae2faadcc312c"
+  },
+  {
+    "path": "backend/scripts/generate_fixtures.py",
+    "lines": 461,
+    "sha256": "c3f9b23b9c805d1439e661a6d5f3e9d2fb01c42374dc42abc7d1ae5dcb98b160"
+  },
+  {
+    "path": "backend/scripts/generate_model_card.py",
+    "lines": 250,
+    "sha256": "75875f7b2b28753b0082587af7a77dac2902e896c285a58bb35a1be1cfabd472"
+  },
+  {
+    "path": "backend/scripts/health_dataset.py",
+    "lines": 213,
+    "sha256": "8d82fd5edcf00f35bc3b1611aca1e6409b7f4393d0834df89f0e27f694d9013d"
+  },
+  {
+    "path": "backend/scripts/llm_extract_test.py",
+    "lines": 113,
+    "sha256": "7f450f862116987a681ea502bb30be391bc1159c15c5fa7641abe287a7358969"
+  },
+  {
+    "path": "backend/scripts/migrate_legacy_registry.py",
+    "lines": 65,
+    "sha256": "f74b81c20ece8062e58d9085cdee870f89f40673da3ac6755dc012fa5b2a2e37"
+  },
+  {
+    "path": "backend/scripts/ocr_test.py",
+    "lines": 79,
+    "sha256": "063c5cfbd533ca653ce794e368d08e007a0a769534f846b00610689c051e5f14"
+  },
+  {
+    "path": "backend/scripts/pose_bakeoff.py",
+    "lines": 141,
+    "sha256": "f2e0511f674667b8ec45ca6c85e9df85e5b88c1e490113694e4f4c34cedb4b0c"
+  },
+  {
+    "path": "backend/scripts/prepare_dogfacenet_manifest.py",
+    "lines": 67,
+    "sha256": "95e54b35a1a822db2004b3851615edcea7d26bef36937d181eaf0f607249f9d0"
+  },
+  {
+    "path": "backend/scripts/prepare_mendeley_queue.py",
+    "lines": 68,
+    "sha256": "3e2ac19e1e2d37bde739d60d6c90e7bd145d1c4b1d31c971060007121d2e62f4"
+  },
+  {
+    "path": "backend/scripts/prepare_sibetan_manifest.py",
+    "lines": 67,
+    "sha256": "ca5a7281b02d4973a5895db079cef91a4115ca2057243bf7b4c147ffcbe750a7"
+  },
+  {
+    "path": "backend/scripts/preprocess_breed_dataset.py",
+    "lines": 127,
+    "sha256": "f87f1f0dc8a91acdb1df48f9482445765e145c9fee3b78fdb140820d0b65b793"
+  },
+  {
+    "path": "backend/scripts/registry_snapshot.py",
+    "lines": 134,
+    "sha256": "bce4ff0104337b491d36416dc730b1ea32b24eb516a88023039b9824607b7d3b"
+  },
+  {
+    "path": "backend/scripts/repair_registry_media.py",
+    "lines": 74,
+    "sha256": "e3c4094d1171731af9b10b3aa401a97b198881750bcc696fd483c328db3082f4"
+  },
+  {
+    "path": "backend/scripts/train_breed_baseline.py",
+    "lines": 311,
+    "sha256": "c56a1bed6ceb0255e2645e0b966962c707527b6307bcc07a6314405f40653ea8"
+  },
+  {
+    "path": "backend/scripts/train_breed_finetune.py",
+    "lines": 364,
+    "sha256": "6292f22c6e70ca21b397653d571a2bf5e67cc04a481768064691f0ceb469fe5a"
+  },
+  {
+    "path": "backend/scripts/train_breed_fusion.py",
+    "lines": 331,
+    "sha256": "0fce4d2a24b55b13062a8dc8bb4ac9793636bd705ab31c4295247fa9bceadd1e"
+  },
+  {
+    "path": "backend/scripts/tune_ood_rejection.py",
+    "lines": 161,
+    "sha256": "fb5e75e8bf6bf994976e0ba49b5040b295d40ddadeb955477869ebe478a509c8"
+  },
+  {
+    "path": "backend/scripts/vram_benchmark.py",
+    "lines": 232,
+    "sha256": "56bb1e63a71d34ec3e680bd05b55669e15842073b51dca8ceb69a31666422953"
+  },
+  {
+    "path": "backend/tests/__init__.py",
+    "lines": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "backend/tests/conftest.py",
+    "lines": 220,
+    "sha256": "9a9d7edb8ae3848b32e10d9724fbc54d1de0826e0c0ba9272a0b1309cebf8319"
+  },
+  {
+    "path": "backend/tests/test_analysis_api.py",
+    "lines": 431,
+    "sha256": "981315b7f15be7a3402af78c4c68e6a8c07887e805ef16ac68e5cb0b69e55dcd"
+  },
+  {
+    "path": "backend/tests/test_api.py",
+    "lines": 64,
+    "sha256": "e1c9a69ec795c53499c2acaac363528c3dd63b3c68021d9b5dced7dc15eec0c0"
+  },
+  {
+    "path": "backend/tests/test_assessments.py",
+    "lines": 315,
+    "sha256": "a72bf9a4fc9a0de8c71dffb9d2632afb879391100de8f0a817d8a205f4b95ae7"
+  },
+  {
+    "path": "backend/tests/test_benchmark_registry_matching.py",
+    "lines": 123,
+    "sha256": "9358fb73f11b9b1519d89217878f68f11284d41f6da9dc4c99f7efaa822572ff"
+  },
+  {
+    "path": "backend/tests/test_breed_classifier.py",
+    "lines": 57,
+    "sha256": "037348a266a54e54a2f830652ad6a009b13517936594677800d1683b4aefd26a"
+  },
+  {
+    "path": "backend/tests/test_detection.py",
+    "lines": 283,
+    "sha256": "c4a75863cccb387cdce30a27e3094bcdc8e0692071723a15ff24e1b676c0bc75"
+  },
+  {
+    "path": "backend/tests/test_detection_integration.py",
+    "lines": 98,
+    "sha256": "ab5ce2bea9f946bf793b22f07057f63b775846003e89e0df3be2ebb5872fc53c"
+  },
+  {
+    "path": "backend/tests/test_dogs.py",
+    "lines": 204,
+    "sha256": "ab2f9cf4953a481c5e876de39f59636ccb682769bce682417e15e91af9d9a699"
+  },
+  {
+    "path": "backend/tests/test_evidence_schema.py",
+    "lines": 164,
+    "sha256": "52f0161f90602dfa973055e74792bfd673302428a4ff9224f09840af3f802f19"
+  },
+  {
+    "path": "backend/tests/test_extraction_save.py",
+    "lines": 322,
+    "sha256": "1ffc79820694da28ed0f0e805453b7bc531d2355c55f511216c03977541de8be"
+  },
+  {
+    "path": "backend/tests/test_extractions.py",
+    "lines": 374,
+    "sha256": "bd5505d525c6cfb7695ec93d6e8dffd83c676c5e6c3d885fbf084eef765900d0"
+  },
+  {
+    "path": "backend/tests/test_health_screening_evaluation.py",
+    "lines": 32,
+    "sha256": "0d76af79848fa9dbe5015071a02e1fcdcd57cd43e56e53128c185182276a1a4a"
+  },
+  {
+    "path": "backend/tests/test_health_screening_rules.py",
+    "lines": 19,
+    "sha256": "550f0c590b1e8354a23c1035c4245c72ea1ea645c91a904e51fd68f133f20146"
+  },
+  {
+    "path": "backend/tests/test_health_screening_stage.py",
+    "lines": 96,
+    "sha256": "7f2ca628e12ef1d3fd9e8b28961b5851020d2eb90142cdc32b584a46ec68464e"
+  },
+  {
+    "path": "backend/tests/test_integration_contract.py",
+    "lines": 12,
+    "sha256": "f6db233437b474713b0b187a553b67bd9f5c8a0773abb5a40b1c5f8ebca106b8"
+  },
+  {
+    "path": "backend/tests/test_llm_guard.py",
+    "lines": 177,
+    "sha256": "50f03c134d9ed86c35eff8b2b4779c907dc8a7dd31b6e47a941b10ab0c259a1d"
+  },
+  {
+    "path": "backend/tests/test_medical_context.py",
+    "lines": 364,
+    "sha256": "4623f6e0b149454830f72d22a5760cb310e0cd9fb823701b02ca97d9d6ed2d63"
+  },
+  {
+    "path": "backend/tests/test_medications.py",
+    "lines": 251,
+    "sha256": "b955646b5d4d7414ef3c0ae6118141026b8657139b0ec72e4ae123c2cc38ef54"
+  },
+  {
+    "path": "backend/tests/test_moods.py",
+    "lines": 151,
+    "sha256": "e1055d9be59c9f7b7ee134edb5d2dc4ac3fcd8a49d2bf661ceafc454e3c48573"
+  },
+  {
+    "path": "backend/tests/test_normalize.py",
+    "lines": 180,
+    "sha256": "4c94badaffc90c9938ff201491fb3f488a3f6612cfae40ef242345432b0d451f"
+  },
+  {
+    "path": "backend/tests/test_owner_private_dog_foundation.py",
+    "lines": 112,
+    "sha256": "ef0f178ab944b8ad5480ef67aef45e830d17ffe52dd7220ff5840376d722f97f"
+  },
+  {
+    "path": "backend/tests/test_part12_escalation.py",
+    "lines": 70,
+    "sha256": "a45baf9d713a562785460dbfb4a72d5d199b0100b879b1e295015ce459bc0b73"
+  },
+  {
+    "path": "backend/tests/test_part13_governance.py",
+    "lines": 88,
+    "sha256": "385a6baee46b805e656d23818489436274d4a1f2f0f27209f53261dff4cec0a3"
+  },
+  {
+    "path": "backend/tests/test_part15_metrics.py",
+    "lines": 28,
+    "sha256": "b31f36ea926a9a2755786ba71cad4d417ed777100d04ccccea2e0307d02ee261"
+  },
+  {
+    "path": "backend/tests/test_part16_evaluation.py",
+    "lines": 45,
+    "sha256": "a391fb8855802118d8cb9710a8303f04f4ec0e6461377d726dce44d59c339512"
+  },
+  {
+    "path": "backend/tests/test_part22_pilot.py",
+    "lines": 52,
+    "sha256": "83afba4a47e67c940d87fe7f42352fa93a763e0903ce5f02e16d3371b3d545f2"
+  },
+  {
+    "path": "backend/tests/test_part4_features.py",
+    "lines": 379,
+    "sha256": "364f500ea7b844fadfd57cf0ef18e7501ab3f88c5009b12161a5d9fff16bb69c"
+  },
+  {
+    "path": "backend/tests/test_part4_invariants.py",
+    "lines": 217,
+    "sha256": "471889b4d7a000b1b53b5605955330586e2329ee3f87f342a0538822717f42fb"
+  },
+  {
+    "path": "backend/tests/test_part5_dataset.py",
+    "lines": 147,
+    "sha256": "01bed2e43928e40bfbb3efff7dc6af5d7be3fc13af193428d9694371e1543ba8"
+  },
+  {
+    "path": "backend/tests/test_part6_breed_decision.py",
+    "lines": 154,
+    "sha256": "fd1a8abc7150d1204dcbfeac5d0c0be0fec17d493561799552f6c096746d808c"
+  },
+  {
+    "path": "backend/tests/test_part6_private_veterinary.py",
+    "lines": 188,
+    "sha256": "a6af18c54a299bd346249159e7ae70d6030ea1d6dc97299ebe066f8b72e33996"
+  },
+  {
+    "path": "backend/tests/test_part7_assistant_context.py",
+    "lines": 103,
+    "sha256": "dec461889ca6d7bfb73881a4814dea5914421c163fb1188fcd4f54ceb4e2c228"
+  },
+  {
+    "path": "backend/tests/test_part8_health_dataset.py",
+    "lines": 131,
+    "sha256": "ac8fec39770c34248c8d9af7cffb857940ab6e8ea58849e70764977e313234bc"
+  },
+  {
+    "path": "backend/tests/test_pet_dog_accounts.py",
+    "lines": 133,
+    "sha256": "428312ff37748d8c86628f324ce6cd239a0a60564d2cc5e6fb1c6c82d298f3d4"
+  },
+  {
+    "path": "backend/tests/test_pipeline.py",
+    "lines": 200,
+    "sha256": "40a65c5de290b7f473593fec525115738f242d9d0ba518d94723d23cb250ae15"
+  },
+  {
+    "path": "backend/tests/test_private_pet_timeline.py",
+    "lines": 74,
+    "sha256": "2cbf2001f6a81a7cfe6961bd9f877f6d1f966204554f33b4289f0f0fb198746a"
+  },
+  {
+    "path": "backend/tests/test_private_photo_identity.py",
+    "lines": 72,
+    "sha256": "cfc7544841d3aa5f761af5296987ebf3e2d44929c6a281643b1aa64c0bc99b29"
+  },
+  {
+    "path": "backend/tests/test_private_photo_provenance.py",
+    "lines": 66,
+    "sha256": "d16508ce306368e055bb95b4d803ad730b9d32bf34a66788e9c197b1fa13bbd0"
+  },
+  {
+    "path": "backend/tests/test_quality.py",
+    "lines": 297,
+    "sha256": "d8f123765f4eef2b265ebd8084c7e7f557fab7abec3036147e99736660edcf9d"
+  },
+  {
+    "path": "backend/tests/test_registry_assistant_checks.py",
+    "lines": 47,
+    "sha256": "1cdc03d616e40753cbd6395b0ff9526892a54317e6c72ab7b16046820192087f"
+  },
+  {
+    "path": "backend/tests/test_registry_health_observations.py",
+    "lines": 243,
+    "sha256": "c5cd5b9939c2eca664b6062184406a55fc18fdf066f8176c034079514ebb92a8"
+  },
+  {
+    "path": "backend/tests/test_registry_match_candidate_visibility.py",
+    "lines": 48,
+    "sha256": "1f8423815ae2bfd2d598f8394b559ef1ac5625d0a8486287f0bad0b0888a5422"
+  },
+  {
+    "path": "backend/tests/test_registry_matching.py",
+    "lines": 77,
+    "sha256": "d78e2eda4f1ade0105ffcc8a41a570e9a23c437bb8430f6094fce09d75fca264"
+  },
+  {
+    "path": "backend/tests/test_registry_media.py",
+    "lines": 85,
+    "sha256": "d8066c3cd5dc5ffb7a6fbff792defe58bf9ff5b2fdaa3f1f8a9dc4ff52300262"
+  },
+  {
+    "path": "backend/tests/test_registry_models.py",
+    "lines": 305,
+    "sha256": "056e09e8702ea3e4d9023fb85c205d4a2f098b70951c7bb6e26454bd10f41166"
+  },
+  {
+    "path": "backend/tests/test_registry_snapshot.py",
+    "lines": 51,
+    "sha256": "8711c5e80dcbdbdf0362bb3b8b36d3f3123ca9e97865a16d431f40ca9ae6f8e9"
+  },
+  {
+    "path": "backend/tests/test_scans.py",
+    "lines": 260,
+    "sha256": "08952a07240fce2c3546bcbe296a61edd40dfdc6bdbb6d89ca96b40b404aea30"
+  },
+  {
+    "path": "backend/tests/test_segmentation.py",
+    "lines": 301,
+    "sha256": "b235c267706295b92780b114211822f89843c4214439414bf1efa6cb65f07f8e"
+  },
+  {
+    "path": "backend/tests/test_session_store.py",
+    "lines": 97,
+    "sha256": "1c1778c4f1459b4d52f3150115afe6797c0d489e3047645657789ce45be214a5"
+  },
+  {
+    "path": "backend/tests/test_triage_api.py",
+    "lines": 351,
+    "sha256": "49467a6c0c6a8e75dfe5dd1f8d6592e1317274736c9f619764f7150fd3c82116"
+  },
+  {
+    "path": "backend/tests/test_triage_assessment.py",
+    "lines": 279,
+    "sha256": "4d8e389cefa949abbacd8bbc6df71c1f5de69a146b4f39e448c659f75ea81d88"
+  },
+  {
+    "path": "backend/tests/test_triage_breed_context.py",
+    "lines": 40,
+    "sha256": "bc596dda49e807069642229851655a280bcac9fc504b7677eb83644350669e94"
+  },
+  {
+    "path": "backend/tests/test_triage_conditions.py",
+    "lines": 165,
+    "sha256": "c474b60f871e258166427580c4348c2167087ae5777e08c38ff477e72c96d558"
+  },
+  {
+    "path": "backend/tests/test_triage_embeddings.py",
+    "lines": 124,
+    "sha256": "5ade60f04309d788d5dc16663d0e21e9b3e0160ebbcf71d590549d8cae7bb397"
+  },
+  {
+    "path": "backend/tests/test_triage_ollama_live.py",
+    "lines": 112,
+    "sha256": "d635cf586a57ba2249494a12810b17f62fcfb4a1f1e6329404839240fa555833"
+  },
+  {
+    "path": "backend/tests/test_triage_ontology.py",
+    "lines": 96,
+    "sha256": "f806688ee624e18dee95047d7848aafbbb16b01f111f14be802b6ef9de00027d"
+  },
+  {
+    "path": "backend/tests/test_triage_output_filter.py",
+    "lines": 66,
+    "sha256": "87e55bbccddf5f150cc6ebcea75b43c121c850a2718269c4531582d1a37ddf8a"
+  },
+  {
+    "path": "backend/tests/test_triage_question_selector.py",
+    "lines": 133,
+    "sha256": "bf7105ccc1eda127deda4f6a1d38ae98bed7e8dd8f482495e3664634ee0b6bbb"
+  },
+  {
+    "path": "backend/tests/test_triage_safety.py",
+    "lines": 70,
+    "sha256": "7c10609f0ce82e2e896b3e7ec39080f75afd2377c31c5ca635a6477bc5387c45"
+  },
+  {
+    "path": "backend/tests/test_triage_state_machine.py",
+    "lines": 194,
+    "sha256": "febe0f041daea9e1eed100f7f40bffaab9dc1442e2553f45b1de2afab6ee7041"
+  },
+  {
+    "path": "backend/tests/test_triage_text_extraction.py",
+    "lines": 115,
+    "sha256": "18c9e06cfa2f212ee662b841093edfa0c05040f75e950d91578dd19a7417bebe"
+  },
+  {
+    "path": "backend/tests/test_validation.py",
+    "lines": 125,
+    "sha256": "ab5d18332ac730a41557dcf760c8dc3cdfe04d319535eeaff97ad31d21fb3af3"
+  },
+  {
+    "path": "backend/tests/test_vet_api.py",
+    "lines": 120,
+    "sha256": "3232f61befa28b2f154aa6079416d667a4d8abc3d3caf27617b1ac417acb873e"
+  },
+  {
+    "path": "backend/tests/test_vet_cache.py",
+    "lines": 67,
+    "sha256": "77ee6da3667b14b5ee9701b6021d457724aa979090d0c58a00ec3bc0f000fe88"
+  },
+  {
+    "path": "backend/tests/test_vet_geo.py",
+    "lines": 20,
+    "sha256": "7a7d50c536713ceee90745f368bfa9d0c4b471efeb56505d9c49f1ac3ea6eebc"
+  },
+  {
+    "path": "backend/tests/test_vet_live.py",
+    "lines": 59,
+    "sha256": "c04a0434d518a16e49ff2ceb986c649fd40df90a172f68019819749447e29797"
+  },
+  {
+    "path": "backend/tests/test_vet_opening_hours.py",
+    "lines": 104,
+    "sha256": "81e1683bb731c5fe07d7ce109f25d01cacb696fab825410e9a1879b7df9100f7"
+  },
+  {
+    "path": "backend/tests/test_vet_osm_provider.py",
+    "lines": 368,
+    "sha256": "60796de4bdc70e0683bf44d817cd93fe890b9349e60617ada319ceea23a840fc"
+  },
+  {
+    "path": "backend/tests/test_vet_ranking.py",
+    "lines": 55,
+    "sha256": "ff5839ccab32c19a91fb5c7661ac82bd236d603229c98c11435ea29812e36a75"
+  },
+  {
+    "path": "backend/tests/test_vet_rate_limiter.py",
+    "lines": 34,
+    "sha256": "602f8a1362831b666cd62b084766557bd03a8c4e9224c24cdf168b23159bf021"
+  },
+  {
+    "path": "backend/tests/test_veterinarians.py",
+    "lines": 377,
+    "sha256": "c1a13076a6eb738646174be31bdef661be117a920e0c41d2f2b3a28aa44f40a4"
+  },
+  {
+    "path": "backend/tests/test_visits.py",
+    "lines": 241,
+    "sha256": "48f7796382be2007fd1ed3464acadce64f6be6f6e69f7630ae29b424855fc942"
+  },
+  {
+    "path": "DATASET_CARD.md",
+    "lines": 64,
+    "sha256": "f01dfd2ed998553ce3cb065c399c6178cacbfe8342b0bd6731865490bdc190b5"
+  },
+  {
+    "path": "docs/ANIMATION_DESIGN.md",
+    "lines": 36,
+    "sha256": "4f6d641288bef6fca83b26e38f645c6dc8455c0527778c9dbd4d2f45728789aa"
+  },
+  {
+    "path": "docs/ARCHITECTURE.md",
+    "lines": 476,
+    "sha256": "7f62843fbbdf1920331740fbdf12c1c1fe293d2a419153b00e48d5a584e4fd92"
+  },
+  {
+    "path": "docs/COLD_START_PLAN.md",
+    "lines": 215,
+    "sha256": "7e514c2e9e8a3c1f6385f5a5f5ebb8f0a3f7af1a3ced2ec765a2f3c6fb82da4f"
+  },
+  {
+    "path": "docs/HACKATHON_RELEASE_SCOPE.md",
+    "lines": 26,
+    "sha256": "be29a047fc4235275f6e199dc72e5070a05a82de3f78a01982843c2db59763ca"
+  },
+  {
+    "path": "docs/IDENTITY_MIGRATION_CONTRACT.md",
+    "lines": 188,
+    "sha256": "6c96abd9ccbba01db235918f0b99254917a0e8fb8171202ec10ccfd82027c082"
+  },
+  {
+    "path": "docs/part13_governance.md",
+    "lines": 24,
+    "sha256": "5bb20c7108193ba90af5836e19ed8671e26ec69f5c56cbc90ca2d353e9ad508b"
+  },
+  {
+    "path": "docs/part14_end_to_end.md",
+    "lines": 32,
+    "sha256": "af5776c6b33322e849e54199e3436f5afc5f21f740661e5386cc4681d29e2b9e"
+  },
+  {
+    "path": "docs/part15_operations.md",
+    "lines": 64,
+    "sha256": "747902e6c215f19c81a953492cbc80c85ab491530cb9040f499bb225921686b2"
+  },
+  {
+    "path": "docs/part16_error_taxonomy.md",
+    "lines": 17,
+    "sha256": "809a89d287a2ab6ff19b95d40de99437d87220f15fe756c56c30cf654bcfe05a"
+  },
+  {
+    "path": "docs/part16_evaluation_protocol.md",
+    "lines": 48,
+    "sha256": "dd951da6ebc6920c8552ee9f1e2859581516ec3eafea356cddc58087e8b9d367"
+  },
+  {
+    "path": "docs/part16_known_limitations.md",
+    "lines": 22,
+    "sha256": "9a0df6f8eb2b1be0502e6c3b8d815240e36f77290521e9550f40043a3fbdc9a4"
+  },
+  {
+    "path": "docs/part16_safety_signoff.md",
+    "lines": 23,
+    "sha256": "f82a5a8d46d134f74f3b68f48aa2f743ef37afd08b546a952cc3603e2cd2e462"
+  },
+  {
+    "path": "docs/part17_accessibility_checklist.md",
+    "lines": 22,
+    "sha256": "b7a247d5a1301ecb9fbb9d5b58a887a76c54a7a4e2404fa1acd3f2b7631d573b"
+  },
+  {
+    "path": "docs/part17_demo_script.md",
+    "lines": 41,
+    "sha256": "4c9f5a597bcdc3c5d123be1dda59b10b3ff96493cc3cbc7ea740aeb1bd61b48e"
+  },
+  {
+    "path": "docs/part17_judge_faq.md",
+    "lines": 38,
+    "sha256": "68f15f47f7d9c6d548f226798a56c9cc251aa601577a36db529c4ceebabd01e5"
+  },
+  {
+    "path": "docs/part17_safety_one_pager.md",
+    "lines": 29,
+    "sha256": "d244e5ca64be96f838f5389c330430f193267b5819cb8384b207f0e0e1c9d65d"
+  },
+  {
+    "path": "docs/part17_visual_capture_plan.md",
+    "lines": 15,
+    "sha256": "1162b5cfb0a152a3f180e6bc6181b0037b9e59224bd8af581c61bab82012deef"
+  },
+  {
+    "path": "docs/part18_final_demo_script.md",
+    "lines": 28,
+    "sha256": "537f75327cf3f6a7a4e6c35622cc89e692f84b281e30d6467c899a922ce6b28b"
+  },
+  {
+    "path": "docs/part18_release_checklist.md",
+    "lines": 71,
+    "sha256": "1b90ca3cfb7f692b3d2862dccb03646527b283698b3dbf4ddb2ae4c6fb856f4b"
+  },
+  {
+    "path": "docs/part18_submission_description.md",
+    "lines": 19,
+    "sha256": "762cfbc434564f853f1e5428f77634a2b999608b4b326bff9e7db86b93f92afe"
+  },
+  {
+    "path": "docs/part18_technical_appendix.md",
+    "lines": 36,
+    "sha256": "a4e54dd21f91fe6189b936f1fa83cb2c64f9707eb549575b7b5fca94ad414401"
+  },
+  {
+    "path": "docs/part19_identification_calibration.md",
+    "lines": 45,
+    "sha256": "a751b19f2f78b3fbf3fe7a0496ea5c6788bf60e9de7e160df88a8eefe6038f14"
+  },
+  {
+    "path": "docs/part22_field_pilot.md",
+    "lines": 33,
+    "sha256": "dc5fb0ae7211e21d4064c5a29dc0658a84551aba351cfeb2ad0559bd32b73a47"
+  },
+  {
+    "path": "docs/part23_competition_package.md",
+    "lines": 31,
+    "sha256": "0cd3fa2bf12bf1d5c16d201fdbff7fc50dd426f69add3d060859e4e35325d80d"
+  },
+  {
+    "path": "docs/part24_final_release_report.md",
+    "lines": 54,
+    "sha256": "422ebe8855fbfbfaaab8a0fbd15f41dadb2a5b38b17009a96cfd96732c2bc55c"
+  },
+  {
+    "path": "docs/part3_detection.md",
+    "lines": 135,
+    "sha256": "789520b32090300d6bdfaec024a9c70a356edfa54fab3c25cb816478422182a6"
+  },
+  {
+    "path": "docs/part3_measurements.md",
+    "lines": 55,
+    "sha256": "0a90f5d8694e53573dc9237b3bf126d73eeb268f15a63bd311021a9be7f410db"
+  },
+  {
+    "path": "docs/part4_accuracy.json",
+    "lines": 41,
+    "sha256": "94fdb335dab9e42f91194a633447bf4a79e2ad03b37d685d41349d175b5148b9"
+  },
+  {
+    "path": "docs/part4_depth_gate.md",
+    "lines": 82,
+    "sha256": "45b414abbdfe819959e9270a3646cf92510f90c581f069b2c6e3f3808b2a86c5"
+  },
+  {
+    "path": "docs/part4_external_resources.md",
+    "lines": 51,
+    "sha256": "0525a09539709947f8940ba7578bbabe2b733b534ee48fd00d4c571653328bd5"
+  },
+  {
+    "path": "docs/part4_features.md",
+    "lines": 228,
+    "sha256": "54f5fb3575d9cd01e0b8d0dcd614f2bc6579c56956aeaa284940cc3edef03465"
+  },
+  {
+    "path": "docs/part4_provisional_benchmark.md",
+    "lines": 39,
+    "sha256": "01331350effa91e606130c616e18b64598e907622963726a0bd7b683d4083c64"
+  },
+  {
+    "path": "docs/part5_eval_report.json",
+    "lines": 64,
+    "sha256": "6a73c8ea81223b618782a73beae05069561342d621dd1e874e7238616ae04fa3"
+  },
+  {
+    "path": "docs/part6_baseline_dinov2_eval_report.json",
+    "lines": 64,
+    "sha256": "6186195940e016ca50daa00ac6a72c3dcefb8517f91e10f987c196379682fa78"
+  },
+  {
+    "path": "docs/part6_convnext_320px_eval_report.json",
+    "lines": 64,
+    "sha256": "7704d1d1a16503fbc55a9413222c2ecb265f1aceb3ef9a4dfdc39109d95ee235"
+  },
+  {
+    "path": "docs/part6_effnetv2s_eval_report.json",
+    "lines": 64,
+    "sha256": "1c1923f99d9a776b16c6d1c1157758d5a414501d7254c905b13493ebe65f04c0"
+  },
+  {
+    "path": "docs/part6_final_test_report.json",
+    "lines": 64,
+    "sha256": "0fd18d2e21dc9af5183edfc598d56cce66b21513321fd0756acbe96696f683ef"
+  },
+  {
+    "path": "docs/part6_final_val_report.json",
+    "lines": 64,
+    "sha256": "3d2f3f3c84fe398a04153a46315dbc733ab48ccbaf178d7428905ee3fff7ef71"
+  },
+  {
+    "path": "docs/part6_fusion_experiment.json",
+    "lines": 11,
+    "sha256": "53be4dc6a8910ee32bacbfd5f1123966bfc806642fc22d3c2f0104daac973c57"
+  },
+  {
+    "path": "docs/PART7_HEALTH_EVIDENCE_CONTRACT.md",
+    "lines": 63,
+    "sha256": "d393c74a81f2217e86b5885e6021945a026da947e5f23030de54b9d09a6d4a99"
+  },
+  {
+    "path": "docs/PART8_DATASET_CARD.md",
+    "lines": 66,
+    "sha256": "2ff8c2a646c453e19f462b89ee41ee8bd2f9ca93012da1292b4a8835355267c4"
+  },
+  {
+    "path": "docs/PART8_EXTERNAL_DATA_REVIEW.md",
+    "lines": 50,
+    "sha256": "8490112075045025e6b97bba52ee76f4451f23adbb94b06bd6f6bf8e623d0d44"
+  },
+  {
+    "path": "docs/PART8_MENDELEY_REANNOTATION.md",
+    "lines": 37,
+    "sha256": "a369b368939a91572f569b4f39495bc23bcce93518dd37f597992054f33c3e45"
+  },
+  {
+    "path": "docs/PART9_CALIBRATION_REPORT.md",
+    "lines": 16,
+    "sha256": "0f773de6e8e8cad990dff52e86bb3b18897289ee566de7a299b2e9bd125f4d37"
+  },
+  {
+    "path": "docs/PART9_HEALTH_SCREENING_MODEL_CARD.md",
+    "lines": 19,
+    "sha256": "512477c808af12b31910e3e855380c91b1e35dd45e2fc68c16d77d34fa1351d6"
+  },
+  {
+    "path": "docs/PARTS_8_10_HANDOFF.md",
+    "lines": 16,
+    "sha256": "a000b1e3bd43c1074040a9f79170c46e639c2b001b31f6056ec54079e56a2d6a"
+  },
+  {
+    "path": "docs/pose_bakeoff.md",
+    "lines": 150,
+    "sha256": "d94215c33624c0c6f73b242b534290600c4c271620555c016b64c31f5ef58024"
+  },
+  {
+    "path": "docs/quality_calibration.md",
+    "lines": 105,
+    "sha256": "04b6190cc0d43e23c5bd23ae7e08dae71320f420c78fad4bc59338045ba7cea3"
+  },
+  {
+    "path": "docs/SHARED_DATASETS.md",
+    "lines": 41,
+    "sha256": "ca787aafed9ee0dda67a2b783108d07fac5965327f5bb0cffd108bb4d5024e3e"
+  },
+  {
+    "path": "evaluation/part17_demo_profiles.json",
+    "lines": 17,
+    "sha256": "d1efc4a599cabc847d24056c250dc196f059dbd84a043ece8d9bf3f55e8dd049"
+  },
+  {
+    "path": "evaluation/part19_manifest.schema.json",
+    "lines": 23,
+    "sha256": "27c922682c7f7cedc52e726f2890824f210c051fc9f8295eaf42acca7a875418"
+  },
+  {
+    "path": "evaluation/part22_pilot_manifest.schema.json",
+    "lines": 32,
+    "sha256": "ce3f663f4c6a82c6873ed1bf8c454fd32b7fb4b80a1c83ec875a7f99e8c0e79d"
+  },
+  {
+    "path": "frontend/package-lock.json",
+    "lines": 1502,
+    "sha256": "1ef5bc22131ec17165447a0c7b8aad5d1e540b0387f392f0b7025388cf24a536"
+  },
+  {
+    "path": "frontend/package.json",
+    "lines": 29,
+    "sha256": "1232ab66dc106b166d916207482cfc12fb0187faf733b72bd16f4cd37442c33d"
+  },
+  {
+    "path": "frontend/src/App.tsx",
+    "lines": 81,
+    "sha256": "2526627ddd1b45065a8e325cb41ba6b99bbb65c162bb081efbf51d8be5cdf6cd"
+  },
+  {
+    "path": "frontend/src/components/AuthProvider.tsx",
+    "lines": 108,
+    "sha256": "e47e72cfeffe070801ff2385ae9befdea97ee2f2bde3651c9f455887ca1b236b"
+  },
+  {
+    "path": "frontend/src/components/CareEscalationPanel.tsx",
+    "lines": 85,
+    "sha256": "0cb4182f2a8b8504ee5a2fe852bdc5725eeebdbb58bcaea1f0410bd9e1104efb"
+  },
+  {
+    "path": "frontend/src/components/ClickPaw.tsx",
+    "lines": 70,
+    "sha256": "4e1cb54826724c9d24095eff9a0cd5034ebfae4fea20fbdf81ec029cc52cdcf4"
+  },
+  {
+    "path": "frontend/src/components/ClinicList.tsx",
+    "lines": 78,
+    "sha256": "e02d4633544d3bb1fd45557f20844ab7b5ad230b37b14f970b9dab0960c1f2c8"
+  },
+  {
+    "path": "frontend/src/components/LoadingStatus.tsx",
+    "lines": 41,
+    "sha256": "038eaa5f7a882423647f460ce29e1b0fbea6590a19d14b4b8f3fd87b8a6b1c66"
+  },
+  {
+    "path": "frontend/src/components/MainNav.tsx",
+    "lines": 93,
+    "sha256": "1355603868ad69fde9c116e8e84dca86496624f7cf69fb9a9337e300aba05088"
+  },
+  {
+    "path": "frontend/src/components/OfflineBanner.tsx",
+    "lines": 25,
+    "sha256": "27a105948773427a5fc7be95d1a757a512c133c2e06286956d1c607be151f9a0"
+  },
+  {
+    "path": "frontend/src/components/PhotoCapture.tsx",
+    "lines": 31,
+    "sha256": "09051b8b4b0d55b0d0dfcee126e6609aae750c31f0a9336270cf8f598bbfba80"
+  },
+  {
+    "path": "frontend/src/components/RegistryJourney.tsx",
+    "lines": 38,
+    "sha256": "950b8b5b05139c81e67f0371046eaca46b2bed01d33ddb54bf332c1ea1b36d85"
+  },
+  {
+    "path": "frontend/src/components/StarBorder.tsx",
+    "lines": 66,
+    "sha256": "426ec8a3868a1ec96d88594cb0d477bbd662c698422829de685d891667413705"
+  },
+  {
+    "path": "frontend/src/components/Strands.tsx",
+    "lines": 142,
+    "sha256": "e53eb0822b3385f24ab55a1b870215a481465d7b6a2561c443ab085d2e8b9cca"
+  },
+  {
+    "path": "frontend/src/components/ThemeToggle.tsx",
+    "lines": 48,
+    "sha256": "f60060ed429f04d89ffc497b9ce7b7893962d99e4eb046dc9e16722587608cca"
+  },
+  {
+    "path": "frontend/src/components/UrgencyBadge.tsx",
+    "lines": 76,
+    "sha256": "49ea1d397ac29a0c394a85f50810dda364d2078d471c5dd395a31c74ebccaa4b"
+  },
+  {
+    "path": "frontend/src/components/VetLinkSection.tsx",
+    "lines": 175,
+    "sha256": "05e97737beed677acc970f00dd589fecb16fd377bd026b517aa75aac3fbf968d"
+  },
+  {
+    "path": "frontend/src/components/VisitForm.tsx",
+    "lines": 142,
+    "sha256": "5cf560b60902b0ad8429d555e53a7337a687aceaf0843beb8c82477cbf686357"
+  },
+  {
+    "path": "frontend/src/hooks/useAuth.ts",
+    "lines": 31,
+    "sha256": "f51b847671c59b6c539a16f250b4743b9d644ef2e69590114ccaa07cb6f1fc11"
+  },
+  {
+    "path": "frontend/src/hooks/useSectionReveals.ts",
+    "lines": 48,
+    "sha256": "a234a55d3effee66387b8a49df76fbb3065cda24752d6024b0edd0057787e252"
+  },
+  {
+    "path": "frontend/src/hooks/useTheme.ts",
+    "lines": 52,
+    "sha256": "ff9f7aa1565a03fd541bc9022cac121f3aed4da0303da592f96934f439d504cb"
+  },
+  {
+    "path": "frontend/src/hooks/useTriage.ts",
+    "lines": 118,
+    "sha256": "a0f582cd04c221e4a227cab0f9079e0f8958ca17fc14af39c8a85f465586004f"
+  },
+  {
+    "path": "frontend/src/hooks/useVetLocator.ts",
+    "lines": 107,
+    "sha256": "3a69eaabdb294c3f54e860eab0593a10cc6a1d602002ec5ec792743b2e178b4e"
+  },
+  {
+    "path": "frontend/src/lib/api.ts",
+    "lines": 438,
+    "sha256": "91febe352b0be77f36de6a468ed2dd28cef5c81e36f356849b31d2aa32ec44f0"
+  },
+  {
+    "path": "frontend/src/lib/assessmentsApi.ts",
+    "lines": 45,
+    "sha256": "7243d8263ebf66a583603cf1ffc666ba67a06cbd3ee1c70c41c156d24df64ac1"
+  },
+  {
+    "path": "frontend/src/lib/dogsApi.ts",
+    "lines": 76,
+    "sha256": "a3569476ccaf63282e12ed6ac46b2fb00d02806fb38dcc0c413fa1982b6ca50f"
+  },
+  {
+    "path": "frontend/src/lib/downscale.ts",
+    "lines": 77,
+    "sha256": "437aa8d86273e908213482dc46b31124ffe7a4bd244cf60ba0d7368fb68e3ffe"
+  },
+  {
+    "path": "frontend/src/lib/extractionsApi.ts",
+    "lines": 95,
+    "sha256": "60e37932993d5fffceb65c14723984bccf325405192107cc64f62bbaae694b03"
+  },
+  {
+    "path": "frontend/src/lib/moodsApi.ts",
+    "lines": 57,
+    "sha256": "d9db6278a4a0d969a89c368665587462b8e895bec37b03b6c489b9edcc20e1ab"
+  },
+  {
+    "path": "frontend/src/lib/offlineQueue.ts",
+    "lines": 59,
+    "sha256": "6d63bc4ca460c5da936281d2ac669685d39cd8e9697ac27406ee2bf050a54d59"
+  },
+  {
+    "path": "frontend/src/lib/ownersApi.ts",
+    "lines": 116,
+    "sha256": "a610a3f59c39fbd9404c7a1889a1baa066687ee8fa0807aa7fd48b9cb069cdd0"
+  },
+  {
+    "path": "frontend/src/lib/privateVeterinariansApi.ts",
+    "lines": 17,
+    "sha256": "c229d66c6648de48a47b77e791ef6e299bd4addab982b53369ee3db424dba9ad"
+  },
+  {
+    "path": "frontend/src/lib/triageApi.ts",
+    "lines": 164,
+    "sha256": "4c3989acb24dc2bb6e9f69ee428d4f05408a7e55c8e81af3181e302092009eb1"
+  },
+  {
+    "path": "frontend/src/lib/vetApi.ts",
+    "lines": 52,
+    "sha256": "7a877190c0d38205c993bb8114342303cdeefa902a08ea9277dcaefac31c9bfc"
+  },
+  {
+    "path": "frontend/src/lib/veterinariansApi.ts",
+    "lines": 214,
+    "sha256": "870ab907880557c407582c99674eacc6ad371c6c2236118023cb83ddcf0c5a71"
+  },
+  {
+    "path": "frontend/src/lib/visitsApi.ts",
+    "lines": 134,
+    "sha256": "b70c641d6ea7477f1bd7f774a9f72730678dc05ee0b9c87aa0b9c4521a830391"
+  },
+  {
+    "path": "frontend/src/main.tsx",
+    "lines": 15,
+    "sha256": "418739059671be428cc95ab5c85d9a17ee984a7f55b174f741d70a966ec6b259"
+  },
+  {
+    "path": "frontend/src/pages/FoundReportPage.tsx",
+    "lines": 33,
+    "sha256": "5d8611f75aac46ab04bbfb87e1bfbf876b42ce4056ef8c7d261e38735b28704d"
+  },
+  {
+    "path": "frontend/src/pages/LoginPage.tsx",
+    "lines": 92,
+    "sha256": "64a30bf34315f6d210ac41271218fe97ea0bfc96095fb255bb07e606b6686df0"
+  },
+  {
+    "path": "frontend/src/pages/MyDogsPage.tsx",
+    "lines": 77,
+    "sha256": "015e483c3f35312b1bf18995a94f3f7578584c66d1e43a1f280e935b0a8003b8"
+  },
+  {
+    "path": "frontend/src/pages/OwnerLoginPage.tsx",
+    "lines": 55,
+    "sha256": "b4a45e17d0d3d48be98f737bb7fda9f75e0dcb8f7932219a85f379d6aac73af8"
+  },
+  {
+    "path": "frontend/src/pages/PrivateDogPage.tsx",
+    "lines": 309,
+    "sha256": "6fa853013e167d702cf95626f5d7e1d1bf3ab9a94f914f00094b12dc0d28c8e2"
+  },
+  {
+    "path": "frontend/src/pages/PrivateDogTimelinePage.tsx",
+    "lines": 85,
+    "sha256": "cdba3ae87eda8a8fae6ca7609c2042e0ac8b86f17d1814455321d60c5d5d6d4d"
+  },
+  {
+    "path": "frontend/src/pages/PrivateVeterinarianPage.tsx",
+    "lines": 75,
+    "sha256": "2c3b695f185caad0ed4b79424bb048386f4cfb78cc3315a7f449569548b9935f"
+  },
+  {
+    "path": "frontend/src/pages/RegistryFollowPage.tsx",
+    "lines": 81,
+    "sha256": "d5412742ccc6a52b41a9aaf1526d0fcfd382a8e6f8bfc9abd070739465e1ec67"
+  },
+  {
+    "path": "frontend/src/pages/RegistryMatchPage.tsx",
+    "lines": 117,
+    "sha256": "bc51ebc84e44a97cb33a51d27de5974c411eb1b7e91cca998acb5a3a833d347d"
+  },
+  {
+    "path": "frontend/src/pages/RegistryPage.tsx",
+    "lines": 82,
+    "sha256": "198c1b3e15e9d7805b72a2a6540ef149a22ffc08780f3f4c6d15d99200e0ccbd"
+  },
+  {
+    "path": "frontend/src/pages/RegistryProfilePage.tsx",
+    "lines": 229,
+    "sha256": "44e67d2d4f28f4107e43c69e2e0d899c92b338614ed7e3209f66a728d82b912d"
+  },
+  {
+    "path": "frontend/src/pages/SightingCapturePage.tsx",
+    "lines": 181,
+    "sha256": "d5f0c29f3bd8fb9dfb079ff1fcec94e210ecffa42ba04f18ef9a810f23e4521f"
+  },
+  {
+    "path": "frontend/src/pages/SignInPage.tsx",
+    "lines": 27,
+    "sha256": "2ba4580aaf804cbb68b6d484ae17d91dae42bc98af3216d5b8672c7e418ee369"
+  },
+  {
+    "path": "frontend/src/pages/TriagePage.tsx",
+    "lines": 655,
+    "sha256": "217c72f7336186dfdcea493af2e30c260700f48b4e9a31a4bd80b0b99b7584cc"
+  },
+  {
+    "path": "frontend/src/styles/app.css",
+    "lines": 1613,
+    "sha256": "a8c9cf2d4300dd410b1ebb73c7b3f28922c58dcf1eab7dea7bba948abeca068c"
+  },
+  {
+    "path": "frontend/src/styles/clay.css",
+    "lines": 414,
+    "sha256": "c89862339cd2ba8e924ab67b0dbd45e067e9f8ca76cab6c0384eb4206fb10348"
+  },
+  {
+    "path": "frontend/src/styles/motion.css",
+    "lines": 91,
+    "sha256": "2ab51af7bf6f9d8a7ae9688e23afbeb280eab6a65b49db38657dbe370caac31e"
+  },
+  {
+    "path": "frontend/src/styles/redesign.css",
+    "lines": 664,
+    "sha256": "3685a11f630c4783637790229a9ba5d593aace734a997c5da982b407cdeed822"
+  },
+  {
+    "path": "frontend/src/styles/theme.css",
+    "lines": 292,
+    "sha256": "98edea3ca1b1870ce95e50b77167087dc9fc584ab503a40a53b76cc864647300"
+  },
+  {
+    "path": "frontend/src/types/evidence.ts",
+    "lines": 356,
+    "sha256": "794b2e33f19155401fed77b04c13d8d395982f8874f9f1125fc262901d3da01a"
+  },
+  {
+    "path": "frontend/vite.config.ts",
+    "lines": 18,
+    "sha256": "035e1dfe6d62093b62c6cdc8746af950cc8fc7d626dc0790ac21f75312203b21"
+  },
+  {
+    "path": "HARDWARE_BASELINE.md",
+    "lines": 75,
+    "sha256": "75cd7e7754cf46e628f99f9d005b1cf9c8b341c22496b2e09b03f15b6efc922d"
+  },
+  {
+    "path": "KNOWN_LIMITATIONS.md",
+    "lines": 83,
+    "sha256": "87cfea76709d349036bdc674c3a0d4aec55fcbbc77507c9af6e2c234b2d47e63"
+  },
+  {
+    "path": "launcher/FureverLauncher.csproj",
+    "lines": 11,
+    "sha256": "f8eacab57bc1b8cccdd9b91bdfc82bdd353d5ee649ec2bd99fc3baa82437e09c"
+  },
+  {
+    "path": "launcher/Program.cs",
+    "lines": 183,
+    "sha256": "120cd42ee110c23483e5963a63711ee9c9e09a6a262a99afcdefba9fff07256e"
+  },
+  {
+    "path": "MODEL_CARD.md",
+    "lines": 165,
+    "sha256": "28f296233b863620449e477d2bce424a6d4c7c3fb236910c862ea3b0037c1a83"
+  },
+  {
+    "path": "PRODUCT_CONTRACT.md",
+    "lines": 108,
+    "sha256": "4f6608a4752087d55ad6d9a7284c82cea8743f006de501c094621defe4da667b"
+  },
+  {
+    "path": "PROJECT_PLAN.md",
+    "lines": 245,
+    "sha256": "8de78d6b0e010a5ddac2929fccf8e83c0ace462ad5a6bc2cffc27a05588c397e"
+  },
+  {
+    "path": "PROJECT_STATE.md",
+    "lines": 1190,
+    "sha256": "1a6bf3b4699b2eb396f834c112323530343781ee94b965cd8e2995a2b16db2ea"
+  },
+  {
+    "path": "README.md",
+    "lines": 221,
+    "sha256": "b98d9229c920ca5c069c70ca4bb3baf2c3b538185f637579b431b70ff87f3589"
+  },
+  {
+    "path": "scripts/backup.ps1",
+    "lines": 9,
+    "sha256": "71408ec626b57dcbfe1792f78cbf2f60fc25135caf8eea619fbd09aef726f9bf"
+  },
+  {
+    "path": "scripts/benchmark.ps1",
+    "lines": 22,
+    "sha256": "d5c30b3f1d70e7aaf63b3b5070f570828ee3b6349c479f5fc7a35df937c97498"
+  },
+  {
+    "path": "scripts/build-launcher.ps1",
+    "lines": 13,
+    "sha256": "89fdc0431c51ad9fc65bd36671377bef584925f18df21c95a77bd3eff42eab2c"
+  },
+  {
+    "path": "scripts/check.ps1",
+    "lines": 98,
+    "sha256": "8ee43bf52c42b23c59c5edb7696c098fd4a1a18fad96317dce4d55ecac226828"
+  },
+  {
+    "path": "scripts/dev.ps1",
+    "lines": 82,
+    "sha256": "58fa6cc18800b6daf8996a53f38e7a495d85a33f088dc18e5d34f92124577e55"
+  },
+  {
+    "path": "scripts/rehearse.ps1",
+    "lines": 29,
+    "sha256": "e2da7ae251a2bcd381f1243e400200d22dfb607d71d4e2d4f389e4881e024e8d"
+  },
+  {
+    "path": "scripts/restore.ps1",
+    "lines": 11,
+    "sha256": "096469c55a7521c8db664a5f552c218600328c50a5a001840405dcbf57469d9d"
+  },
+  {
+    "path": "scripts/seed_demo.ps1",
+    "lines": 14,
+    "sha256": "b70f1196df8a23b18de90178932bb8374e07e1dc2af543b8314cb3c5fcd57fff"
+  },
+  {
+    "path": "scripts/setup.ps1",
+    "lines": 69,
+    "sha256": "a2088db17c57a120bed5fed071da2dca923de1b39214a8daa3fdd939ccb58821"
+  },
+  {
+    "path": "scripts/setup_certs.ps1",
+    "lines": 62,
+    "sha256": "9a1d378ee50a569430964ee06fd002f5ab797a34ae677d37774e40f66a686aba"
+  },
+  {
+    "path": "SETUP.md",
+    "lines": 109,
+    "sha256": "d2d8137edd6e2dc590138025c18eb88ada2bc41febdb59d5dba6bcba9bf05fc2"
+  },
+  {
+    "path": "shared/evidence_packet.schema.json",
+    "lines": 1173,
+    "sha256": "f3e8b133a2fd922e4d24f9972dd147d169309ef61d5edc7c2e033b7c2e580f50"
+  },
+  {
+    "path": "TEST_REPORT.md",
+    "lines": 142,
+    "sha256": "5975c7e645b270d2d2506b468d5a38da59b7c59d1b537070919e278ca5363c78"
+  },
+  {
+    "path": "UI_SPEC.md",
+    "lines": 340,
+    "sha256": "28b3a256ca005d8a9ab9e905204a4956dfae259cafed7383a2af13e96cc55d0a"
+  }
+]

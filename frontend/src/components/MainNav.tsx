@@ -1,23 +1,57 @@
-import { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
-const links = [
-  { to: "/registry", label: "Registry" },
-  { to: "/find-dog", label: "Identify a dog" },
+const publicLinks = [
+  { to: "/registry", label: "Find a street dog" },
   { to: "/report", label: "Add a sighting" },
   { to: "/found-report", label: "Report found dog" },
-  { to: "/login", label: "Sign in" },
-  { to: "/my-dogs", label: "My Dogs" },
-  { to: "/veterinarian-portal", label: "Veterinarian workspace" },
-  { to: "/triage", label: "Care assistant" },
 ];
+
+type SessionKind = "owner" | "veterinarian" | null;
+
+function sessionKind(): SessionKind {
+  try {
+    const active = window.localStorage.getItem("furever-active-account");
+    if (active === "owner" && window.localStorage.getItem("furever-owner-token")) return "owner";
+    if (active === "veterinarian" && window.localStorage.getItem("furever-veterinarian-token")) return "veterinarian";
+    if (window.localStorage.getItem("furever-owner-token")) return "owner";
+    if (window.localStorage.getItem("furever-veterinarian-token")) return "veterinarian";
+  } catch { /* localStorage may be unavailable; show the public nav safely. */ }
+  return null;
+}
 
 export function MainNav() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [menu, setMenu] = useState({ open: false, location: "" });
+  const [, setSessionVersion] = useState(0);
+  const account = sessionKind();
   const locationKey = location.pathname + location.search;
   const open = menu.open && menu.location === locationKey;
   const setOpen = (next: boolean) => setMenu({ open: next, location: locationKey });
+  useEffect(() => {
+    const refresh = () => setSessionVersion((value) => value + 1);
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, []);
+
+  function logout() {
+    if (account === "owner") window.localStorage.removeItem("furever-owner-token");
+    if (account === "veterinarian") {
+      window.localStorage.removeItem("furever-veterinarian-token");
+      window.localStorage.removeItem("furever-veterinarian-session");
+    }
+    window.localStorage.removeItem("furever-active-account");
+    setSessionVersion((value) => value + 1);
+    setOpen(false);
+    navigate("/registry");
+  }
+
+  const links = account === "owner"
+    ? [...publicLinks, { to: "/my-dogs", label: "My Dogs" }]
+    : account === "veterinarian"
+      ? [...publicLinks, { to: "/veterinarian-portal", label: "Veterinarian workspace" }]
+      : [...publicLinks, { to: "/login", label: "Sign in" }];
 
   return (
     <header className="main-nav-shell">
@@ -50,6 +84,7 @@ export function MainNav() {
               {label}
             </NavLink>
           ))}
+          {account && <button className="main-nav-link main-nav-logout" type="button" onClick={logout}>Log out</button>}
           </div>
         </nav>
       </div>

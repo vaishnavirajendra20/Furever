@@ -1,0 +1,91 @@
+/* Purposeful motion; all content is visible even without these enhancements. */
+:root {
+  --motion-ease-out: cubic-bezier(.2, .7, .2, 1);
+  --motion-feedback: 180ms;
+  --motion-press: 120ms;
+  --motion-menu: 220ms;
+  --motion-reveal: 400ms;
+}
+
+.main-nav-links-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
+.main-nav-links { display: block; }
+.main-nav-link { transition: background-color var(--motion-feedback) var(--motion-ease-out), transform var(--motion-feedback) var(--motion-ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .registry-result-card:hover { transform: translateY(-3px); }
+  .main-nav-link:hover { transform: translateY(-2px); }
+  .registry-primary-link:hover, .registry-secondary-link:hover,
+  .registry-primary-button:hover:not(:disabled), .btn:hover:not(:disabled),
+  .capture-card button:hover:not(:disabled), .registry-search button:hover:not(:disabled) { transform: translateY(-2px); }
+}
+@media (hover: none) {
+  .registry-result-card:hover, .registry-primary-link:hover, .registry-secondary-link:hover,
+  button:hover:not(:disabled) { transform: none; }
+}
+
+.registry-result-card, .registry-primary-link, .registry-secondary-link,
+.registry-primary-button, .btn, .capture-card button, .registry-search button,
+.main-nav-toggle, .registry-timeline-filters button {
+  transition: transform var(--motion-feedback) var(--motion-ease-out), background-color var(--motion-feedback) var(--motion-ease-out);
+}
+.registry-primary-link:active, .registry-secondary-link:active,
+.registry-primary-button:active:not(:disabled), .btn:active:not(:disabled),
+.capture-card button:active:not(:disabled), .registry-search button:active:not(:disabled),
+.main-nav-toggle:active, .registry-timeline-filters button:active {
+  transform: translateY(1px) scale(.985);
+  transition-duration: var(--motion-press);
+}
+.field-input, .registry-search input, .capture-card input:not([type="radio"]):not([type="checkbox"]):not([type="file"]) {
+  transition: border-color 150ms var(--motion-ease-out), background-color 150ms var(--motion-ease-out);
+}
+
+@keyframes clay-settle {
+  from { opacity: .94; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes clay-feedback {
+  from { opacity: .9; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* The hero's decorative objects drift independently inside their reserved area.
+   Keep their original rotations and keep movement small enough for phone layouts. */
+@keyframes clay-float-left {
+  0%, 100% { transform: translateY(0) rotate(-15deg); }
+  50% { transform: translateY(-6px) rotate(-15deg); }
+}
+@keyframes clay-float-right {
+  0%, 100% { transform: translateY(0) rotate(19deg); }
+  50% { transform: translateY(-5px) rotate(19deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clay-sculpture-orb { animation: clay-float-left 9s ease-in-out infinite; }
+  .clay-sculpture-paw { animation: clay-float-left 7s ease-in-out -2s infinite; }
+  .clay-sculpture-small { animation: clay-float-right 8s ease-in-out -4s infinite; }
+}
+.motion-revealed { animation: clay-settle var(--motion-reveal) var(--motion-ease-out) both; }
+.registry-match-result, .capture-message, .registry-alert, .capture-preview-summary, .capture-photo-preview, .auth-error {
+  animation: clay-feedback 260ms var(--motion-ease-out) both;
+}
+
+@media (max-width: 760px) {
+  .main-nav-links { visibility: hidden; opacity: 0; transform: translateY(-.35rem); transition: opacity var(--motion-menu) var(--motion-ease-out), transform var(--motion-menu) var(--motion-ease-out), visibility 0s linear var(--motion-menu); }
+  .main-nav-links.is-open { visibility: visible; opacity: 1; transform: translateY(0); transition: opacity var(--motion-menu) var(--motion-ease-out), transform var(--motion-menu) var(--motion-ease-out), visibility 0s; }
+  .main-nav-links-inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; gap: .35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-revealed, .registry-match-result, .capture-message, .registry-alert,
+  .capture-preview-summary, .capture-photo-preview, .auth-error { animation: none; }
+  .main-nav-links, .main-nav-link, .registry-result-card, .registry-primary-link,
+  .registry-secondary-link, .registry-primary-button, .btn, .capture-card button,
+  .registry-search button, .main-nav-toggle, .registry-timeline-filters button,
+  .field-input, .registry-search input, .capture-card input { transition: none; }
+  .registry-result-card:hover, .main-nav-link:hover, .registry-primary-link:hover,
+  .registry-secondary-link:hover, .registry-primary-button:hover:not(:disabled),
+  .btn:hover:not(:disabled), .capture-card button:hover:not(:disabled),
+  .registry-search button:hover:not(:disabled), .main-nav-toggle:active,
+  .registry-primary-link:active, .registry-secondary-link:active,
+  .registry-primary-button:active:not(:disabled), .btn:active:not(:disabled),
+  .capture-card button:active:not(:disabled), .registry-search button:active:not(:disabled),
+  .registry-timeline-filters button:active { transform: none; }
+}

@@ -91,6 +91,12 @@ class PrivateDogPhoto(Base):
     ai_decision: Mapped[str | None] = mapped_column(String, nullable=True)
     owner_confirmed_breed: Mapped[str | None] = mapped_column(String, nullable=True)
     owner_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    identity_embedding_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    identity_state: Mapped[str] = mapped_column(String, nullable=False, default="no_reference")
+    identity_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    identity_reference_photo_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("private_dog_photos.id"), nullable=True)
+    identity_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    identity_user_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 

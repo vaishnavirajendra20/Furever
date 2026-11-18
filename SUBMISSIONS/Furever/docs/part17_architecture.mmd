@@ -1,0 +1,18 @@
+flowchart LR
+    A[Phone photo] --> B[Metadata-free upload]
+    B --> C[Dog validation and descriptor]
+    C --> D{Identity confidence}
+    D -->|match candidate| E[Human confirmation]
+    D -->|uncertain / non-dog| F[Abstain or new sighting]
+    E --> G[Shared care passport]
+    F --> G
+    G --> H[Provenance and correction history]
+    G --> I[Visible-sign screening]
+    I --> J[Structured observations only]
+    J --> K[Safety-bounded assistant]
+    K --> L{Urgency}
+    L -->|routine| M[Monitor and record]
+    L -->|serious| N[Vet / rescue escalation]
+    O[Privacy and governance] -.-> B
+    O -.-> G
+    O -.-> J

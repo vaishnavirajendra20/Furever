@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { LoadingStatus } from "../components/LoadingStatus";
 import { api, ApiError } from "../lib/api";
 import type { RegistrySearchResult } from "../lib/api";
+import { RegistryMatchPage } from "./RegistryMatchPage";
 
 export function RegistryPage() {
   const [query, setQuery] = useState("");
@@ -65,6 +66,16 @@ export function RegistryPage() {
             {dog.aliases.length > 0 && <small>Also known as {dog.aliases.join(", ")}</small>}
           </Link>
         ))}
+      </section>
+      <section className="registry-identification-section" aria-labelledby="identify-dog-heading">
+        <div className="registry-section-heading">
+          <div>
+            <p className="eyebrow">Photo identification</p>
+            <h2 id="identify-dog-heading">Identify a street dog by photo</h2>
+            <p className="registry-help">Search by text above or upload one clear dog photo here. Both paths open the same shared registry passport.</p>
+          </div>
+        </div>
+        <RegistryMatchPage embedded />
       </section>
     </div>
   );

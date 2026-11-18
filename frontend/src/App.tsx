@@ -5,13 +5,14 @@ import { AuthProvider } from "./components/AuthProvider";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { MainNav } from "./components/MainNav";
 import { LoginPage } from "./pages/LoginPage";
+import { SignInPage } from "./pages/SignInPage";
 import { MyDogsPage } from "./pages/MyDogsPage";
 import { OwnerLoginPage } from "./pages/OwnerLoginPage";
 import { PrivateVeterinarianPage } from "./pages/PrivateVeterinarianPage";
 import { PrivateDogPage } from "./pages/PrivateDogPage";
+import { PrivateDogTimelinePage } from "./pages/PrivateDogTimelinePage";
 import { TriagePage } from "./pages/TriagePage";
 import { SightingCapturePage } from "./pages/SightingCapturePage";
-import { RegistryMatchPage } from "./pages/RegistryMatchPage";
 import { RegistryPage } from "./pages/RegistryPage";
 import { RegistryProfilePage } from "./pages/RegistryProfilePage";
 import { RegistryFollowPage } from "./pages/RegistryFollowPage";
@@ -39,14 +40,16 @@ function RouteFocusShell() {
         {authStatus === "loading" && <LoadingStatus active title="Checking your sign-in" detail="Revalidating your account session before showing private actions." variant="inline" />}
         <Routes>
           <Route path="/" element={<Navigate to="/registry" replace />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<SignInPage />} />
+          <Route path="/contributor-login" element={<LoginPage />} />
           <Route path="/owner-login" element={<OwnerLoginPage />} />
           <Route path="/veterinarian-portal" element={<PrivateVeterinarianPage />} />
           <Route path="/my-dogs" element={<MyDogsPage />} />
           <Route path="/my-dogs/:dogId" element={<PrivateDogPage />} />
+          <Route path="/my-dogs/:dogId/timeline" element={<PrivateDogTimelinePage />} />
           <Route path="/report" element={<SightingCapturePage />} />
           <Route path="/found-report" element={<FoundReportPage />} />
-          <Route path="/find-dog" element={<RegistryMatchPage />} />
+          <Route path="/find-dog" element={<Navigate to="/registry" replace />} />
           <Route path="/registry" element={<RegistryPage />} />
           <Route path="/registry/dogs/:dogId" element={<RegistryProfilePage />} />
           <Route path="/registry/follows/:trackingToken" element={<RegistryFollowPage />} />

@@ -25,7 +25,8 @@ export interface PrivateTimelinePage { entries: PrivateTimelineEntry[]; has_more
 export interface PrivateMoodPage { entries: PrivateMoodEntry[]; has_more: boolean; next_offset: number; }
 export interface PrivateVeterinarianGrant { id: string; login_id: string; full_name: string; granted_at: string; }
 export interface PrivateVeterinaryRecord { id: string; private_dog_id: string; record_type: "owner_visit_summary" | "veterinary_report"; visit_at: string; original_text: string; treatment: string | null; follow_up: string | null; source: string; verification_status: string; author_role: string; author_name: string | null; created_at: string; }
-export interface PrivatePhoto { id: string; created_at: string; url: string; is_primary: boolean; analysis: { state: string; analysis_id: string | null; ai_breed: string | null; ai_decision: string | null; owner_confirmed_breed: string | null; owner_confirmed_at: string | null; packet: Record<string, unknown> | null } }
+export interface PrivatePhotoIdentityCheck { state: "no_reference" | "consistent" | "needs_confirmation" | "abstained"; score: number | null; reference_photo_id: string | null; checked_at?: string | null; user_confirmed?: boolean; message: string }
+export interface PrivatePhoto { id: string; created_at: string; url: string; is_primary: boolean; analysis: { state: string; analysis_id: string | null; ai_breed: string | null; ai_decision: string | null; owner_confirmed_breed: string | null; owner_confirmed_at: string | null; packet: Record<string, unknown> | null }; identity_check: PrivatePhotoIdentityCheck }
 export interface PrivatePassport { dog: PrivateDogProfile; permissions: { is_owner: boolean }; visibility: { mode: string; public: boolean; description: string }; photos: PrivatePhoto[]; care_events: { id: string; event_type: string; summary: string; event_at: string | null; source: string; verification_status: string; visibility: string }[]; reminders: { id: string; title: string; due_at: string; completed_at: string | null }[]; timeline: PrivateTimelineEntry[]; timeline_has_more: boolean; }
 export interface LostDogCase { id: string; public_code: string; status: string; public_name: string | null; public_markings: string; general_area: string; contact_method: string; photo_ids: string[]; expires_at: string | null; created_at: string; updated_at: string; }
 
@@ -79,9 +80,15 @@ export const ownersApi = {
       method: "DELETE",
       headers: bearer(token),
     }),
-  uploadPhoto: (token: string, dogId: string, file: Blob, filename: string) => {
+  checkPhotoIdentity: (token: string, dogId: string, file: Blob, filename: string) => {
     const body = new FormData();
     body.append("file", file, filename);
+    return request<PrivatePhotoIdentityCheck>(`/owners/private-dogs/${dogId}/photos/check`, { method: "POST", headers: bearer(token), body });
+  },
+  uploadPhoto: (token: string, dogId: string, file: Blob, filename: string, identityConfirmed = false) => {
+    const body = new FormData();
+    body.append("file", file, filename);
+    body.append("identity_confirmed", String(identityConfirmed));
     return request<PrivatePhoto>(`/owners/private-dogs/${dogId}/photos`, {
       method: "POST",
       headers: bearer(token),
