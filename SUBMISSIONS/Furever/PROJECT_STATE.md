@@ -6,6 +6,13 @@ Commit or push only when the user explicitly authorizes it.
 
 ## Current position
 
+Submission-package operations update, 2026-11-19: `START-HERE.ps1` provides a single
+PowerShell entry point for prerequisite installation, dependencies, migrations, frontend
+build, assistant-model pulls and service launch. This is a packaging addition only; the
+application feature status is unchanged. The trained breed/retrieval checkpoint must be
+transferred separately. PowerShell syntax is checked during packaging; clean-machine
+installation and live inference on the recipient's PC remain to be verified there.
+
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
 - **Current part:** Part 10 - Full verification, migration rehearsal, deployment, and cross-PC handoff (complete at local-prototype boundary)
 - **Status:** Parts 1-10 are complete at the documented local-prototype boundary. Production release, target-device certification, and Git publication remain explicitly deferred.

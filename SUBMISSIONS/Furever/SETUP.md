@@ -1,5 +1,11 @@
 # SETUP — Furever hackathon showcase
 
+For automatic setup and launch, run `powershell -NoProfile -ExecutionPolicy Bypass -File
+.\START-HERE.ps1` from this folder. Missing prerequisites are installed using winget.
+The custom `models/breed_classifier/convnext_tiny_finetuned.pt` must be transferred separately
+from the original workstation; it is not downloaded automatically. The later legacy comment
+about all CV weights downloading automatically does not apply to this custom checkpoint.
+
 This file documents installation, configuration, model setup, and instructions for running
 the project.
 

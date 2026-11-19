@@ -1,5 +1,26 @@
 # Furever — Shared Street-Dog Care Registry
 
+## One-command setup on a new Windows PC
+
+Open PowerShell in this extracted folder and run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\START-HERE.ps1
+```
+
+The script installs missing Python 3.12, Node and Ollama through winget, installs project
+dependencies, migrates the database, builds the frontend, pulls the assistant models, starts
+services and opens the website. Internet access, download time and Windows installation
+approvals may be required. It stops on failed native commands. It does not run the full test
+suite against the application database.
+
+The custom trained checkpoint does **not** download automatically. Transfer the trusted
+original `convnext_tiny_finetuned.pt` to `models/breed_classifier/` inside this folder.
+Alternatively pass `-ModelSource 'C:\path\convnext_tiny_finetuned.pt'` to the script.
+Without it, the website can start but public photo identification and breed analysis are not
+ready. Other pretrained CV components may download on first use. A photo smoke test is still
+required to verify this PC's inference hardware. See `SETUP.md` for detailed configuration.
+
 Upload a street-dog photo, find or register a reviewable identity, preserve shared care
 history, record cautious visible observations, and escalate serious cases to professional
 support.

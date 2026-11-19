@@ -23,6 +23,16 @@ This is the contents and boundary of the prepared source package.
 
 ## Verification commands for the recipient
 
+Automatic setup and launch (Windows with winget):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\START-HERE.ps1
+```
+
+Supply the trusted custom checkpoint separately at
+`models/breed_classifier/convnext_tiny_finetuned.pt`; the script reports it if missing.
+First-use CV model loading and a real photo smoke test are still required.
+
 From this package root on Windows PowerShell:
 
 ```powershell
