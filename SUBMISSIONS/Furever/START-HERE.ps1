@@ -45,8 +45,10 @@ function Find-Python312 {
 
 function Test-Node {
     if (-not (Get-Command node.exe -ErrorAction SilentlyContinue)) { return $false }
-    & node.exe -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=12)?0:1)'
-    return $LASTEXITCODE -eq 0
+    $nodeVersion = & node.exe -p process.versions.node
+    if ($LASTEXITCODE -ne 0) { return $false }
+    try { return ([version]([string]$nodeVersion).Trim()) -ge [version]'22.12.0' }
+    catch { return $false }
 }
 
 function Find-Ollama {
@@ -97,7 +99,7 @@ try {
         if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) { $index = 'https://download.pytorch.org/whl/cu126' }
         Invoke-Native $python @('-m', 'pip', 'install', 'torch', 'torchvision', '--index-url', $index)
     }
-    Invoke-Native $python @('-c', 'import torch; print("CUDA available:", torch.cuda.is_available()); print("CPU inference can be slow; this PC still needs a model smoke test.")')
+    Invoke-Native $python @('-c', "import torch; print('CUDA available:', torch.cuda.is_available()); print('CPU inference can be slow; this PC still needs a model smoke test.')")
 
     Write-Progress -Activity 'Furever setup' -Status '4/7 - Backend and database' -PercentComplete 40
     Push-Location (Join-Path $repo 'backend')

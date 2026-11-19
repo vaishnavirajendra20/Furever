@@ -13,6 +13,12 @@ application feature status is unchanged. The trained breed/retrieval checkpoint 
 transferred separately. PowerShell syntax is checked during packaging; clean-machine
 installation and live inference on the recipient's PC remain to be verified there.
 
+2026-11-20 packaging fix: the Node version check now reads `node -p process.versions.node`
+and compares versions in PowerShell, avoiding Windows PowerShell's native JavaScript quote
+stripping. The Python CUDA status command uses single quotes within Python for the same
+reason. Syntax and actual Windows PowerShell Node/Python invocation checks passed locally;
+this does not claim a clean recipient-PC installation pass.
+
 - **Active plan:** `PROJECT_PLAN.md` (10-part pet portfolio and community registry plan)
 - **Current part:** Part 10 - Full verification, migration rehearsal, deployment, and cross-PC handoff (complete at local-prototype boundary)
 - **Status:** Parts 1-10 are complete at the documented local-prototype boundary. Production release, target-device certification, and Git publication remain explicitly deferred.
