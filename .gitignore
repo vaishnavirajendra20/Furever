@@ -86,3 +86,10 @@ ivp_showcase/weights/*
 !ivp_showcase/weights/.gitkeep
 ivp_showcase/outputs/*
 !ivp_showcase/outputs/.gitkeep
+
+# Generated judge distributions contain a trained model and executables. Build from
+# packaging/judges; do not publish these binary artifacts as Git source files.
+/SUBMISSIONS/Furever/
+/SUBMISSIONS/Furever-Judges-Windows.zip
+/SUBMISSIONS/.build-*/
+/tmp/submission-replaced-*/

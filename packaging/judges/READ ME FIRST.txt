@@ -1,0 +1,43 @@
+FUREVER - WINDOWS JUDGE PACKAGE
+
+1. Extract the entire ZIP into a normal writable folder.
+2. Double-click Setup.exe. Keep its window open while it installs and downloads.
+3. When it says preparation finished, double-click Run Furever.exe.
+4. The browser opens automatically. Create a demo account and start using Furever.
+5. Double-click Stop Furever.exe when finished.
+
+No PowerShell commands, Node.js installation, manual model transfers or frontend build
+are needed. The trained breed/identity model is INCLUDED. Setup downloads Python and
+all other enabled vision, OCR and assistant models and tests their actual loaders.
+Download time depends on your connection. Allow at least 12 GB free disk space; an
+internet connection is needed for initial preparation. Windows 10/11 x64 is required.
+Windows may request permission for a Microsoft runtime installation. This executable
+is not commercially code-signed, so Windows reputation warnings are possible.
+
+Setup shows live details and elapsed time. If a download or dependency fails, the
+window explains the error and offers Retry. Completed downloads/installations can
+be reused. Do not move the extracted folder after Setup; extract a fresh copy if
+you need a different location. Do not run the application inside the ZIP viewer.
+
+The website is prebuilt. Vision runs on CPU for compatibility, avoiding CUDA and GPU
+driver setup. Photo analysis may take several minutes on a slower PC. Ollama may
+use an available GPU independently. The app shows ongoing processing feedback.
+The health-image predictor intentionally abstains; no disease-diagnosis model is claimed.
+
+Logs are in logs/. Your new local demo database/photos/settings are in .furever/.
+The original author's accounts, private photos and medical records are not included.
+Run/Stop identify processes belonging to this folder and leave unrelated services alone.
+If another development copy occupies ports 8000 or 5173, stop that copy first.
+Closing the website tab does not shut down its servers; use Stop Furever.exe.
+
+Try: public Registry -> search or identify a clear dog photo -> view a passport;
+Sign in -> Pet Dog account -> add a pet -> photo analysis -> timeline -> care assistant.
+AI matching is advisory. The assistant provides observation-only support, not diagnosis,
+prescriptions or dosage instructions. Use synthetic/demo data for public presentations.
+
+Source: app/backend and app/frontend. Website build: app/web.
+Original repository: https://github.com/vaishnavirajendra20/Furever
+Credits and artifact provenance: CREDITS.md and app/docs/SHARED_DATASETS.md.
+
+A successful Setup means its prerequisite/model checks passed on that computer.
+A judge should still test the actual photo and assistant journeys before presenting.

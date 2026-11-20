@@ -14,3 +14,8 @@ if ($statusCall.Count -ne 1) { throw 'Could not find the Python status call.' }
 $python = 'E:\Furever\backend\.venv\Scripts\python.exe'
 Invoke-Expression $statusCall[0].Extent.Text
 Write-Output 'Python native quoting passed.'
+$caughtNativeFailure = $false
+try { Invoke-Native $python @('-B', '-c', 'import furever_missing_probe_123') }
+catch { $caughtNativeFailure = $_.Exception.Message.Contains('exit 1') }
+if (-not $caughtNativeFailure) { throw 'Native stderr incorrectly terminated before exit-code handling.' }
+Write-Output 'Missing-module stderr and exit-code handling passed.'
