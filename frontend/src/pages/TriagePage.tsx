@@ -29,16 +29,17 @@ export function TriagePage() {
   const privateDogId = query.get("privateDogId") ?? undefined;
   const lostCaseCode = query.get("lost") ?? undefined;
   const foundReportCode = query.get("found") ?? undefined;
-  return <DogTriageConversation key={dogId ?? privateDogId ?? lostCaseCode ?? foundReportCode ?? "anonymous"} registryDogId={dogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} />;
+  const emergency = query.get("emergency") === "1";
+  return <DogTriageConversation key={dogId ?? privateDogId ?? lostCaseCode ?? foundReportCode ?? (emergency ? "emergency" : "anonymous")} registryDogId={dogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} emergency={emergency} />;
 }
 
-function DogTriageConversation({ registryDogId, privateDogId, lostCaseCode, foundReportCode }: { registryDogId?: string; privateDogId?: string; lostCaseCode?: string; foundReportCode?: string }) {
+function DogTriageConversation({ registryDogId, privateDogId, lostCaseCode, foundReportCode, emergency }: { registryDogId?: string; privateDogId?: string; lostCaseCode?: string; foundReportCode?: string; emergency?: boolean }) {
   const { token } = useAuth();
   const ownerToken = privateDogId ? localStorage.getItem("furever-owner-token") : null;
   const { phase, state, error, busy, start, submitScreen, submitOpenText, submitAnswer, reset } =
     useTriage(ownerToken ?? token);
 
-  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId, privateDogId, lostCaseCode, foundReportCode })} busy={busy} error={error} registryDogId={registryDogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} />;
+  if (phase === "setup") return <SetupStep onStart={(options) => start({ ...options, registryDogId, privateDogId, lostCaseCode, foundReportCode })} busy={busy} error={error} registryDogId={registryDogId} privateDogId={privateDogId} lostCaseCode={lostCaseCode} foundReportCode={foundReportCode} emergency={emergency} />;
 
   if (phase === "error") {
     return (
@@ -129,6 +130,7 @@ function SetupStep({
   privateDogId,
   lostCaseCode,
   foundReportCode,
+  emergency,
 }: {
   onStart: (options: {
     ageGroup?: AgeGroup;
@@ -140,6 +142,7 @@ function SetupStep({
   privateDogId?: string;
   lostCaseCode?: string;
   foundReportCode?: string;
+  emergency?: boolean;
 }) {
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
   const [pregnant, setPregnant] = useState(false);
@@ -149,12 +152,11 @@ function SetupStep({
     <TriageFrame registryDogId={registryDogId} error={error}>
       <div className="card flow-panel">
         <div className="flow-text">
-          <h1 className="flow-heading">Care assistant</h1>
+          <h1 className="flow-heading">{emergency ? "Emergency care check" : "Care assistant"}</h1>
           <p className="muted">
-            A few questions about your dog&apos;s condition, so we can suggest how urgently
-            they may need to see a vet.
+            {emergency ? "Answer the urgent symptom questions first, then we will show nearby-vet guidance." : "A few questions about your dog's condition, so we can suggest how urgently they may need to see a vet."}
           </p>
-          <p className="registry-chat-context">{privateDogId ? "Pet profile context: only your selected dog and owner-authorized records are used." : lostCaseCode ? "Lost-alert context: markings and safe next steps only; no ownership decision is made." : foundReportCode ? "Found-report context: evidence organization and uncertainty only; no ownership decision is made." : registryDogId ? "This conversation will use the shared passport's visible observations as context. They are not diagnoses." : "Observation-only guidance: this assistant does not diagnose or prescribe."}</p>
+          <p className="registry-chat-context">{emergency ? "Emergency pathway: if the dog is struggling to breathe, collapsing, bleeding heavily, or unresponsive, contact an emergency veterinarian immediately." : privateDogId ? "Pet profile context: only your selected dog and owner-authorized records are used." : lostCaseCode ? "Lost-alert context: markings and safe next steps only; no ownership decision is made." : foundReportCode ? "Found-report context: evidence organization and uncertainty only; no ownership decision is made." : registryDogId ? "This conversation will use the shared passport's visible observations as context. They are not diagnoses." : "Observation-only guidance: this assistant does not diagnose or prescribe."}</p>
         </div>
 
         <label className="field">

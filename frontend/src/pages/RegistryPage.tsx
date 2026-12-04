@@ -72,7 +72,7 @@ export function RegistryPage() {
           <div>
             <p className="eyebrow">Photo identification</p>
             <h2 id="identify-dog-heading">Identify a street dog by photo</h2>
-            <p className="registry-help">Search by text above or upload one clear dog photo here. Both paths open the same shared registry passport.</p>
+            <p className="registry-help">Use a registry search or take one clear photo to find a shared passport.</p>
           </div>
         </div>
         <RegistryMatchPage embedded />

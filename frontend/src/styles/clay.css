@@ -133,6 +133,7 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
 .main-nav-mark { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: 0 0 2.6rem; border-radius: 50%; color: var(--dp-color-ink); background: var(--dp-color-accent); box-shadow: var(--clay-small-shadow); }
 .main-nav-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
 .main-nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem 1rem; border-radius: var(--dp-radius-control); color: var(--dp-color-ink); font-size: .94rem; font-weight: 700; text-decoration: none; }
+.main-nav-link-icon { display: inline-grid; place-items: center; width: 1.35rem; margin-right: .45rem; font-size: 1.15rem; line-height: 1; }
 .main-nav-link:hover { background: var(--dp-color-surface-support); }
 .main-nav-link.is-active { background: var(--dp-color-surface-compare); box-shadow: inset 2px 2px 6px rgba(83, 63, 86, .13), inset -2px -2px 5px rgba(255, 255, 255, .65); }
 .main-nav-logout { border: 0; background: transparent; font: inherit; cursor: pointer; }
@@ -411,4 +412,33 @@ h1, h2, h3 { color: var(--dp-color-ink); font-weight: var(--dp-typography-emphas
 @media (prefers-reduced-motion: reduce) {
   .registry-result-card, .registry-primary-link, .registry-secondary-link, button { transition: none; }
   .registry-result-card:hover, .registry-primary-link:hover, .registry-secondary-link:hover, button:hover:not(:disabled), .registry-primary-link:active, .registry-secondary-link:active, button:active:not(:disabled) { transform: none; }
+}
+
+/* Focused mobile-friendly entry points for the sighting and Pet Dog flows. */
+.emergency-sighting-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem) auto; align-items: center; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border: 2px solid #d8799f; border-radius: var(--dp-radius-surface); background: linear-gradient(135deg, #fff0f5, #f5e7fb); box-shadow: var(--clay-shadow); }
+.emergency-sighting-card h2 { margin: .2rem 0 .35rem; }
+.emergency-sighting-card p { margin: 0; color: var(--dp-color-ink-secondary); }
+.emergency-sighting-card .capture-field { min-width: 0; }
+.emergency-sighting-card .file-picker { min-height: 5.25rem; padding: .85rem; border-radius: 20px; }
+.emergency-sighting-card .file-picker-icon { width: 2.35rem; height: 2.35rem; font-size: 1.35rem; }
+.emergency-sighting-button { min-height: 3.1rem; white-space: nowrap; background: #553c58; color: #fffdf7; }
+.emergency-sighting-button:disabled { opacity: .5; cursor: not-allowed; }
+.have-pet-dog-panel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1rem 1.15rem; border-radius: 20px; background: #eee4fb; }
+.have-pet-dog-panel div { display: grid; gap: .2rem; }
+.have-pet-dog-panel span { color: var(--dp-color-ink-secondary); font-size: .9rem; }
+.pet-profile-shortcuts { position: sticky; top: .75rem; z-index: 5; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; padding: .65rem; border-radius: 24px; background: rgba(255, 253, 247, .9); box-shadow: var(--clay-small-shadow); backdrop-filter: blur(12px); }
+.pet-profile-shortcuts button { display: grid; place-items: center; gap: .25rem; min-height: 4rem; border: 0; border-radius: 18px; background: #f2e8f2; color: var(--dp-color-ink); font: inherit; cursor: pointer; }
+.pet-profile-shortcuts button:hover { background: var(--dp-color-surface-compare); transform: translateY(-2px); }
+.pet-profile-shortcuts button span { font-size: 1.35rem; line-height: 1; }
+.pet-profile-shortcuts button small { font-size: .72rem; font-weight: 750; }
+.private-dog-section { scroll-margin-top: 6rem; }
+@media (max-width: 760px) {
+  .emergency-sighting-card { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .emergency-sighting-button { width: 100%; }
+  .have-pet-dog-panel { align-items: stretch; flex-direction: column; }
+  .have-pet-dog-panel .btn { width: 100%; }
+  .pet-profile-shortcuts { top: .45rem; gap: .35rem; padding: .45rem; }
+  .pet-profile-shortcuts button { min-height: 3.5rem; border-radius: 15px; }
+  .pet-profile-shortcuts button span { font-size: 1.1rem; }
+  .pet-profile-shortcuts button small { font-size: .62rem; }
 }

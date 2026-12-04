@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const publicLinks = [
-  { to: "/registry", label: "Find a street dog" },
-  { to: "/report", label: "Add a sighting" },
-  { to: "/found-report", label: "Report found dog" },
+  { to: "/registry", label: "Find a street dog", icon: "⌕" },
+  { to: "/report", label: "Add a sighting", icon: "＋" },
+  { to: "/found-report", label: "Report found dog", icon: "♥" },
 ];
 
 type SessionKind = "owner" | "veterinarian" | null;
@@ -48,10 +48,10 @@ export function MainNav() {
   }
 
   const links = account === "owner"
-    ? [...publicLinks, { to: "/my-dogs", label: "My Dogs" }]
+    ? [...publicLinks, { to: "/my-dogs", label: "My Dogs", icon: "🐾" }]
     : account === "veterinarian"
-      ? [...publicLinks, { to: "/veterinarian-portal", label: "Veterinarian workspace" }]
-      : [...publicLinks, { to: "/login", label: "Sign in" }];
+      ? [...publicLinks, { to: "/veterinarian-portal", label: "Veterinarian workspace", icon: "✚" }]
+      : [...publicLinks, { to: "/login", label: "Sign in", icon: "→" }];
 
   return (
     <header className="main-nav-shell">
@@ -79,8 +79,9 @@ export function MainNav() {
           }
         }}>
           <div className="main-nav-links-inner">
-          {links.map(({ to, label }) => (
+          {links.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} end={to === "/registry"} className={({ isActive }) => `main-nav-link${isActive ? " is-active" : ""}`} onClick={() => setOpen(false)}>
+              <span className="main-nav-link-icon" aria-hidden="true">{icon}</span>
               {label}
             </NavLink>
           ))}

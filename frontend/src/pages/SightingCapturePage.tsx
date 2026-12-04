@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { LoadingStatus } from "../components/LoadingStatus";
 import { PhotoCapture } from "../components/PhotoCapture";
@@ -9,6 +9,7 @@ import { prepareForUpload } from "../lib/downscale";
 import { enqueueSighting, listQueuedSightings, removeQueuedSighting } from "../lib/offlineQueue";
 
 export function SightingCapturePage() {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const [file, setFile] = useState<File | null>(null);
   const [workflow, setWorkflow] = useState(params.get("workflow") === "existing" || params.has("code") ? "existing" : "new");
@@ -25,6 +26,7 @@ export function SightingCapturePage() {
   const [previewReady, setPreviewReady] = useState(false);
   const [saveConsent, setSaveConsent] = useState(false);
   const [previewData, setPreviewData] = useState<{ dog_confidence?: number; location_label?: string | null; health_observation_summary?: string } | null>(null);
+  const [emergencyPhoto, setEmergencyPhoto] = useState<File | null>(null);
 
   const invalidatePreview = () => {
     setPreviewReady(false);
@@ -148,6 +150,15 @@ export function SightingCapturePage() {
     }
   };
   return <div className="capture-page">
+    <section className="emergency-sighting-card" aria-labelledby="emergency-sighting-heading">
+      <div>
+        <p className="eyebrow">Urgent help</p>
+        <h2 id="emergency-sighting-heading">Is this dog in danger?</h2>
+        <p>Take a photo and go straight to the symptom check and nearby-vet guidance.</p>
+      </div>
+      <PhotoCapture id="emergency-photo" file={emergencyPhoto} disabled={saving} onChange={setEmergencyPhoto} title="Emergency photo" alt="Emergency dog photo" help="One clear photo helps you describe what you see." />
+      <button className="btn emergency-sighting-button" type="button" disabled={!emergencyPhoto} onClick={() => { sessionStorage.setItem("furever-emergency-photo-ready", "true"); navigate("/triage?emergency=1"); }}>Start emergency check</button>
+    </section>
     <section className="capture-card">
       <p className="eyebrow">Furever community registry</p><h1>Register a street dog</h1>
       <p className="capture-intro">Add one clear photo to create or update a shared care passport. The same photo can be searched again later; repeat checks are allowed.</p>
@@ -176,6 +187,7 @@ export function SightingCapturePage() {
       {queuedCount > 0 && <p className="registry-help" role="status">{queuedCount} sighting {queuedCount === 1 ? "is" : "are"} queued on this device and will retry when online.</p>}
       {suggestedDog && <div className="registry-code-panel"><span>Suggested existing passport</span><strong>{suggestedDog.public_code}</strong><div className="registry-code-actions"><Link className="registry-inline-link" to={`/report?workflow=existing&code=${suggestedDog.public_code}`}>Use this passport</Link><Link className="registry-inline-link" to={`/registry/dogs/${suggestedDog.dog_id}/chat`}>Ask the care assistant about this dog</Link></div></div>}
       {savedCode && <div className="registry-code-panel"><span>Your registry code</span><strong>{savedCode}</strong><small>Save this code so others can find the same dog.</small><div className="registry-code-actions"><Link className="registry-inline-link" to={`/registry/dogs/${savedDogId}`}>Open the care passport</Link><Link className="registry-inline-link" to={`/registry/dogs/${savedDogId}/chat`}>Ask the care assistant about this dog</Link></div></div>}
+      <div className="have-pet-dog-panel"><div><strong>Have a Pet Dog?</strong><span>Create a private profile for your own dog, with photos, reminders, and care history.</span></div><Link className="btn btn-secondary" to="/login">Open Pet Dog login</Link></div>
     </section>
   </div>;
 }
